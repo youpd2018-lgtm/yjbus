@@ -139,7 +139,7 @@ function doGet(e) {
     const targetKey = e.parameter.targetKey || "";
     let res = { success: false, content: "" };
     try {
-      res = typeof loadBoardMemo === 'function' ? loadBoardMemo(category, targetKey) : { success: false, content: "" };
+      res = typeof loadBoardMemo === 'function' ? loadBoardMemo(category, targetKey, viewer && viewer.name) : { success: false, content: "" };
     } catch(err) {
       res = { success: false, error: err.toString(), content: "" };
     }
@@ -657,7 +657,7 @@ function doPost(e) {
       return ContentService.createTextOutput(JSON.stringify({ success: true })).setMimeType(ContentService.MimeType.JSON);
     }
     if (postData && postData.action === 'load_board_memo') {
-      const res = typeof loadBoardMemo === 'function' ? loadBoardMemo(postData.category, postData.targetKey) : { success: false, content: "" };
+      const res = typeof loadBoardMemo === 'function' ? loadBoardMemo(postData.category, postData.targetKey, viewer && viewer.name) : { success: false, content: "" };
       return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
     }
     if (postData && (postData.action === 'save_board_memo' || postData.action === 'save_board_item')) {

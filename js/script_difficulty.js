@@ -5,7 +5,7 @@
 //  - 저장: 시트 '색선택' 한 곳에만 (날짜 | 노선+순번 | 이름 | 색 | 시각, 고를 때마다 한 줄, ColorLog.js)
 //          BOARD_DB 에는 쓰지 않음 (2026-10-12)
 //    묶음 키 = 노선+평일/휴일+대수+순번 (예: 202평일16대1순번)
-//    표시: 서버 기록에서 고른 사람이 가장 많은 색 (한 사람 한 표, 2026-12-14)
+//    표시: 개인별 — 이 묶음에서 내가 마지막으로 고른 색 (2026-12-14). 기록은 서버 시트에 모두 쌓임
 //  - 누구나 바꿀 수 있음
 // ================================================================
 (function () {
@@ -145,7 +145,7 @@
       // 하루가 바뀌면 서버가 전날 가장 많이 고른 색으로 바꿔 준다.
       var k = currentKey;
       google.script.run
-        .withSuccessHandler(function () { if (k === currentKey) { currentKey = ''; load(); } })   // 저장 뒤 서버의 '많이 고른 색'으로 다시 표시
+        .withSuccessHandler(function () { if (k === currentKey) { currentKey = ''; load(); } })   // 저장 뒤 서버 값으로 다시 표시
         .withFailureHandler(function () {})
         .saveBoardMemo(CATEGORY, k, color, writer);
     }
