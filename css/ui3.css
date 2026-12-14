@@ -132,3 +132,6 @@ html .yb2-tile-v.red, html.ui2.senior .yb2-tile-v.red { color: #FF5A5A; }
 /* 이름 옆 간선/지선 단추 모양 표시 */
 .yb4-line { font-style: normal; font-size: calc(var(--u) * 15); font-weight: 900; line-height: 1; padding: calc(var(--u) * 5) calc(var(--u) * 12); border-radius: 999px; color: #fff; white-space: nowrap; box-shadow: 0 2px 0 rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35); background: linear-gradient(180deg,#3b82f6,#1d4ed8); }
 .yb4-line[data-line="jiseon"] { background: linear-gradient(180deg,#22c55e,#15803d); }
+
+/* 색 고르기 단추 아래 설명(2026-12-14 사용자 지시): 5분 이상 여유 / 3분 여유 / 3분 지연 / 5분 이상 지연 */
+.yb4-pick-row small { font-size: calc(var(--u) * 13); font-weight: 700; color: #cbd5e1; line-height: 1.25; text-align: center; white-space: nowrap; }
