@@ -25,6 +25,16 @@
         try { n = (typeof getLoggedInDriverName === 'function' ? getLoggedInDriverName() : '') || window.currentDriver || ''; } catch (e) {}
         n = String(n || '').trim();
         setTxt('yb4Name', n ? n + ' 기사님' : '');
+        // 이름 옆 간선/지선 표시 (가족 계정은 표시 안 함)
+        var lb = document.getElementById('yb4Line');
+        if (lb) {
+            var me = null;
+            try { me = (typeof getUsersList === 'function' ? getUsersList() : []).find(function (u) { return u && u.name === n; }); } catch (e) {}
+            if (n && me && me.userType !== 'family') {
+                var ln = me.line === 'jiseon' ? 'jiseon' : 'ganseon';
+                lb.setAttribute('data-line', ln); lb.textContent = ln === 'jiseon' ? '지선' : '간선'; lb.style.display = '';
+            } else { lb.style.display = 'none'; }
+        }
     }
 
     // ---- 노선·순번·대수·차량번호 ----
@@ -328,6 +338,7 @@
         initDateInput();
         renderBus(); renderTimes(); renderCd(); renderDateBits();
         setInterval(function () { renderArc(); renderName(); }, 30000);
+        window.addEventListener('yb-userinfo', renderName);   // 사용자 정보 수정 직후 간선/지선 표시 갱신
         setInterval(renderStops, 5000);
         initPartner();
         setTimeout(renderName, 1500); setTimeout(renderName, 5000);   // 로그인 직후 이름 늦게 채워질 때 대비

@@ -218,6 +218,11 @@
             <input type="tel" inputmode="numeric" pattern="[0-9]*" id="gatewayNewPin" maxlength="6"
               placeholder="기사번호 6자리 (비밀번호로 사용)"
               style="width: 100%; height: 46px; font-size: 16px; font-weight: bold; text-align: center; border: 2px solid #475569; border-radius: 8px; box-sizing: border-box; background: #0f172a; color: #ffffff; -webkit-text-security: disc;">
+            <select id="gatewayNewLine"
+              style="width: 100%; height: 46px; font-size: 16px; font-weight: bold; text-align: center; border: 2px solid #475569; border-radius: 8px; box-sizing: border-box; background: #0f172a; color: #ffffff;">
+              <option value="ganseon" selected>간선 기사님</option>
+              <option value="jiseon">지선 기사님</option>
+            </select>
             <input type="tel" inputmode="numeric" pattern="[0-9]*" id="gatewayNewPhone" maxlength="13"
               placeholder="전화번호 (숫자만, 예: 01012345678)"
               style="width: 100%; height: 46px; font-size: 16px; font-weight: bold; text-align: center; border: 2px solid #475569; border-radius: 8px; box-sizing: border-box; background: #0f172a; color: #ffffff;">
@@ -331,7 +336,7 @@
         <!-- 🆕 새 메인 화면 "버스 콕핏"(ui3, 노안모드 아닐 때만 보임) — 값은 아래 기존 박스(숨김)를 js/script_ui3.js 가 따라 적음 -->
         <div id="yb4Drive">
           <div id="yb4Bus">
-            <div class="yb4-who"><img src="icons/logo-128.png" alt="영종운수"><span id="yb4Name"></span></div>
+            <div class="yb4-who"><img src="icons/logo-128.png" alt="영종운수"><span id="yb4Name"></span><i id="yb4Line" class="yb4-line" style="display:none"></i></div>
             <div class="yb4-card">
               <div class="yb4-face"></div>
               <svg class="yb4-ring" viewBox="0 0 362 266" aria-hidden="true">
@@ -938,6 +943,14 @@
       </div> <!-- scheduleBody 닫기 -->
       </div>
 
+      <!-- 사용자 정보 수정: 간선/지선 · 연락처 (근무일정 바로 아래) -->
+      <div class="set-card" id="setMyInfoCard" style="margin-top: 12px;">
+        <button type="button" class="set-row set-link" id="btnMyInfo" onclick="openMyInfoEdit()">
+          <div class="set-label" style="font-size: 16px; font-weight: 900;">사용자 정보 수정<div class="set-sub" id="myInfoSub">간선·지선, 연락처를 수정합니다</div></div>
+          <span class="set-arrow">›</span>
+        </button>
+      </div>
+
       <!-- 기타 설정: 알림 · 효과음 · 연락처 · 새로고침 · 로그아웃 -->
       <div class="set-card">
         <div class="set-row">
@@ -966,9 +979,6 @@
           <label class="switch"><input type="checkbox" id="ui2Switch" onchange="setUi2Mode(this.checked)"><span class="slider"></span></label>
         </div>
         <div class="set-mini-row">
-          <button type="button" class="set-mini" id="btnSetContact" onclick="openContactEdit()">
-            <iconify-icon icon="mdi:phone-outline" style="font-size: 16px; color: #94a3b8;"></iconify-icon> 연락처 수정
-          </button>
           <button type="button" class="set-mini" id="btnSetRefresh" onclick="hardRefreshApp()">
             <iconify-icon icon="mdi:refresh" style="font-size: 16px; color: #94a3b8;"></iconify-icon> 새로고침
           </button>

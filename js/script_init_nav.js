@@ -315,6 +315,8 @@
     function gatewaySaveDriver() {
         const name = document.getElementById('gatewayNewName').value.trim();
         const pin = document.getElementById('gatewayNewPin').value.trim();
+        const lineEl = document.getElementById('gatewayNewLine');
+        const line = lineEl && lineEl.value === 'jiseon' ? 'jiseon' : 'ganseon';
         const phone = (document.getElementById('gatewayNewPhone').value || '').replace(/[^0-9]/g, '');
 
         if (!name) { alert("이름을 입력해주세요."); return; }
@@ -333,7 +335,7 @@
                 initGateway();
             })
             .withFailureHandler(function () { alert("서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해주세요."); })
-            .registerDriver(name, pin, phone);
+            .registerDriver(name, pin, phone, line);
     }
 
     function gatewaySaveUsers(type) {
@@ -556,7 +558,7 @@
             div.style.padding = '10px 6px';
             div.style.borderBottom = '1px solid #475569';
 
-            let kind = u.userType === 'family' ? `<span style="color:#fbbf24; font-size:16px; font-weight:bold;">가족(${u.targetDriver || ''})</span>` : '<span style="color:#38bdf8; font-size:16px; font-weight:bold;">기사</span>';
+            let kind = u.userType === 'family' ? `<span style="color:#fbbf24; font-size:16px; font-weight:bold;">가족(${u.targetDriver || ''})</span>` : `<span style="color:#38bdf8; font-size:16px; font-weight:bold;">기사(${u.line === 'jiseon' ? '지선' : '간선'})</span>`;
             let flags = '';
             if (u.active === false) flags += ' <span style="color:#ef4444; font-size:16px; font-weight:bold; white-space:nowrap;">승인 대기</span>';
             if (u.userType !== 'family' && !isDriverV2(u)) flags += ' <span style="color:#ef4444; font-size:16px; font-weight:bold; white-space:nowrap;">재가입 필요</span>';

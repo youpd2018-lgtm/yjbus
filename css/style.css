@@ -3652,3 +3652,9 @@ html .yb2-trip-t.b, html.ui2.senior .yb2-trip-t.b { background: transparent !imp
 .yb-wheel[data-g="4"] { filter: drop-shadow(0 0 .11em rgba(217,83,79,.55)); }
 @keyframes ybWheelBreathe { 0%, 100% { filter: drop-shadow(0 0 .06em rgba(230,236,242,.4)); } 50% { filter: drop-shadow(0 0 .14em rgba(241,245,249,.75)); } }
 @media (prefers-reduced-motion: reduce) { .yb-wheel[data-g="1"] { animation: none; } }
+
+/* 사용자 정보 수정 팝업: 간선/지선 단추 */
+.myinfo-seg { display: flex; gap: 8px; margin: 6px 0 14px; }
+.myinfo-seg button { flex: 1; height: 46px; border-radius: 999px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; font-size: 17px; font-weight: 900; cursor: pointer; font-family: inherit; }
+.myinfo-seg button.on[data-line="ganseon"] { background: linear-gradient(180deg,#3b82f6,#1d4ed8); border-color: #93c5fd; color: #fff; box-shadow: 0 3px 8px rgba(59,130,246,.45); }
+.myinfo-seg button.on[data-line="jiseon"] { background: linear-gradient(180deg,#22c55e,#15803d); border-color: #86efac; color: #fff; box-shadow: 0 3px 8px rgba(34,197,94,.45); }

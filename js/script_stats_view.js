@@ -468,52 +468,57 @@
         updatePushSettingsUI();
     }
 
-    // 나의 연락처 팝업: 보고 고치고 저장
-    function openContactEdit() {
+    // 사용자 정보 수정 팝업: 간선/지선 단추 + 연락처, 저장
+    function openMyInfoEdit() {
         const name = window.currentDriver || '';
         const list = (typeof getUsersList === 'function') ? getUsersList() : [];
         const me = list.find(u => u.name === name);
         if (!me) { alert('사용자 정보를 찾지 못했습니다.'); return; }
-        const save = (val) => {
-            // 서버가 본인 확인 후 저장하고, 성공하면 이 기기의 사본도 고친다
-            if (typeof google === 'undefined' || !google.script || !google.script.run) { alert('서버에 연결하지 못했습니다.'); return; }
-            google.script.run
-                .withSuccessHandler(function (res) {
-                    if (!res || !res.success) { alert((res && res.message) || '저장하지 못했습니다.'); return; }
-                    me.phone = String(val || '').replace(/[^0-9]/g, '');
-                    if (typeof saveUsersList === 'function') saveUsersList(list);
-                })
-                .withFailureHandler(function () { alert('서버에 연결하지 못했습니다.'); })
-                .updateMyPhone(val);
-        };
-        if (typeof Swal === 'undefined') {
-            const v = prompt('나의 연락처 (숫자만)', me.phone || '');
-            if (v !== null) save(String(v).replace(/[^0-9]/g, ''));
-            return;
-        }
+        if (me.userType === 'family') { alert('가족 사용자는 사용할 수 없습니다.'); return; }
+        if (typeof Swal === 'undefined') { alert('화면을 불러오지 못했습니다. 새로고침 후 다시 해 주세요.'); return; }
+        let line = me.line === 'jiseon' ? 'jiseon' : 'ganseon';
         Swal.fire({
-            title: '나의 연락처',
-            input: 'tel',
-            inputValue: me.phone || '',
-            inputPlaceholder: '예: 01012345678 (숫자만)',
-            inputAttributes: { inputmode: 'numeric', maxlength: 13 },
+            title: '사용자 정보 수정',
+            html: '<div style="text-align:left;font-size:14px;color:#94a3b8;font-weight:bold;margin-bottom:4px;">소속</div>' +
+                '<div class="myinfo-seg" id="myInfoSeg">' +
+                '<button type="button" data-line="ganseon" class="' + (line === 'ganseon' ? 'on' : '') + '">간선</button>' +
+                '<button type="button" data-line="jiseon" class="' + (line === 'jiseon' ? 'on' : '') + '">지선</button></div>' +
+                '<div style="text-align:left;font-size:14px;color:#94a3b8;font-weight:bold;margin-bottom:4px;">연락처 (숫자만)</div>' +
+                '<input id="myInfoPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="예: 01012345678" value="' + String(me.phone || '').replace(/[^0-9]/g, '') + '" ' +
+                'style="width:100%;height:46px;box-sizing:border-box;font-size:17px;font-weight:bold;text-align:center;border:2px solid #475569;border-radius:8px;background:#0f172a;color:#fff;">',
+            didOpen: () => {
+                document.querySelectorAll('#myInfoSeg button').forEach(btn => btn.addEventListener('click', () => {
+                    line = btn.getAttribute('data-line');
+                    document.querySelectorAll('#myInfoSeg button').forEach(x => x.classList.toggle('on', x === btn));
+                }));
+            },
             showCancelButton: true,
             confirmButtonText: '저장',
             cancelButtonText: '취소',
             confirmButtonColor: '#10b981',
             background: '#1e293b',
             color: '#fff',
-            preConfirm: (v) => {
-                const digits = String(v || '').replace(/[^0-9]/g, '');
+            preConfirm: () => {
+                const digits = String(document.getElementById('myInfoPhone').value || '').replace(/[^0-9]/g, '');
                 if (!/^\d{10,11}$/.test(digits)) { Swal.showValidationMessage('전화번호를 숫자 10~11자리로 입력해주세요'); return false; }
-                return digits;
+                return { phone: digits, line: line };
             }
         }).then(r => {
             if (!r.isConfirmed) return;
-            save(r.value);
-            Swal.fire({ icon: 'success', title: '저장했어요', timer: 1200, showConfirmButton: false, background: '#1e293b', color: '#fff' });
+            if (typeof google === 'undefined' || !google.script || !google.script.run) { alert('서버에 연결하지 못했습니다.'); return; }
+            google.script.run
+                .withSuccessHandler(function (res) {
+                    if (!res || !res.success) { alert((res && res.message) || '저장하지 못했습니다.'); return; }
+                    me.phone = r.value.phone; me.line = r.value.line;
+                    if (typeof saveUsersList === 'function') saveUsersList(list);
+                    try { if (typeof renderName === 'function') renderName(); window.dispatchEvent(new Event('yb-userinfo')); } catch (e) {}
+                    Swal.fire({ icon: 'success', title: '저장했어요', timer: 1200, showConfirmButton: false, background: '#1e293b', color: '#fff' });
+                })
+                .withFailureHandler(function () { alert('서버에 연결하지 못했습니다.'); })
+                .updateMyInfo(r.value.phone, r.value.line);
         });
     }
+    window.openMyInfoEdit = openMyInfoEdit;
 
     // 강력한 새로고침: 서비스 워커·저장된 파일 캐시·노선 캐시를 지우고 다시 불러옴 (로그인과 근무기록은 그대로)
     async function hardRefreshApp() {

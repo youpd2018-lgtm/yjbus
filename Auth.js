@@ -85,6 +85,9 @@ function authGate_(p) {
   return { user: u };
 }
 
+// 간선 'ganseon' / 지선 'jiseon'. 값이 없거나 이상하면 간선
+function authLineOf_(u) { return u && u.line === 'jiseon' ? 'jiseon' : 'ganseon'; }
+
 function authIsAdmin_(u) { return !!u && u.name === AUTH_ADMIN_NAME && u.userType !== 'family'; }
 
 // ---------- 내보낼 사용자 정보 (다른 사람 번호는 가린다) ----------
@@ -96,6 +99,8 @@ function authPublicUser_(u, withPin) {
     active: u.active !== false,
     v2: !isFamily && /^\d{6}$/.test(String(u.pin || '').trim())
   };
+  // 간선/지선 구분: 값이 없는 기존 사용자는 모두 간선으로 본다 (DB를 따로 고칠 필요 없음)
+  if (!isFamily) o.line = authLineOf_(u);
   if (u.targetDriver) o.targetDriver = u.targetDriver;
   if (!isFamily && u.phone) o.phone = u.phone;
   if (u.registeredAt) o.registeredAt = u.registeredAt;
@@ -190,6 +195,7 @@ function authRegisterDriver_(p) {
   const name = authCleanName_(p.name);
   const pin = String(p.pin || '').trim();
   const phone = String(p.phone || '').replace(/[^0-9]/g, '');
+  const line = p.line === 'jiseon' ? 'jiseon' : 'ganseon';
   if (!name || name.length > 20) return { success: false, message: '이름을 확인해 주세요.' };
   if (!/^\d{6}$/.test(pin)) return { success: false, message: '기사번호는 숫자 6자리입니다.' };
   if (phone && !/^\d{9,11}$/.test(phone)) return { success: false, message: '연락처는 숫자 9~11자리로 입력해 주세요.' };
@@ -205,9 +211,9 @@ function authRegisterDriver_(p) {
     }
     const now = new Date().toISOString();
     if (exist) {
-      exist.pin = pin; exist.phone = phone; exist.userType = 'driver'; exist.registeredAt = now;
+      exist.pin = pin; exist.phone = phone; exist.userType = 'driver'; exist.line = line; exist.registeredAt = now;
     } else {
-      list.push({ name: name, pin: pin, phone: phone, active: name === AUTH_ADMIN_NAME, userType: 'driver', registeredAt: now });
+      list.push({ name: name, pin: pin, phone: phone, active: name === AUTH_ADMIN_NAME, userType: 'driver', line: line, registeredAt: now });
     }
     const me = list.find(function (u) { return u && u.name === name; });
     return { success: true, save: true, pending: me.active === false };
@@ -253,6 +259,22 @@ function authUpdateMyPhone_(viewer, phoneRaw) {
     if (!me) return { success: false, message: '사용자를 찾지 못했습니다.' };
     me.phone = phone;
     return { success: true, save: true };
+  });
+}
+
+// 사용자 정보 수정: 연락처(phone 키가 있을 때만)와 간선/지선(line 키가 있을 때만)
+function authUpdateMyInfo_(viewer, p) {
+  if (!viewer || viewer.userType === 'family') return { success: false, message: '가족 사용자는 사용할 수 없습니다.' };
+  const hasPhone = p.phone !== undefined && p.phone !== null;
+  const phone = String(p.phone || '').replace(/[^0-9]/g, '');
+  if (hasPhone && phone && !/^\d{9,11}$/.test(phone)) return { success: false, message: '연락처는 숫자 9~11자리로 입력해 주세요.' };
+  const hasLine = p.line === 'ganseon' || p.line === 'jiseon';
+  return authUpdateUsers_(function (list) {
+    const me = list.find(function (u) { return u && u.name === viewer.name; });
+    if (!me) return { success: false, message: '사용자를 찾지 못했습니다.' };
+    if (hasPhone) me.phone = phone;
+    if (hasLine) me.line = p.line;
+    return { success: true, save: true, line: authLineOf_(me) };
   });
 }
 
@@ -398,6 +420,7 @@ function authHandle_(p, viewer) {
     case 'login_by_pin': return authLoginByPin_(p.pin);
     case 'register_driver': return authRegisterDriver_(p);
     case 'register_family': return authRegisterFamily_(p);
+    case 'update_my_info': return authUpdateMyInfo_(viewer, p);
     case 'update_my_phone': return authUpdateMyPhone_(viewer, p.phone);
     case 'get_notice': return authGetNotice_(viewer);
     case 'admin_publish_notice': return authAdminPublishNotice_(viewer, p);
