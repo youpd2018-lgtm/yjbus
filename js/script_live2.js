@@ -175,7 +175,7 @@
   function segOf(list, i) {   // list[i-1] → list[i] 구간의 {trip, leg}
     var a = list[i - 1], b = list[i]; if (!a || !b) return null;
     var ta = String(a.key).split('-')[0], tb = String(b.key).split('-')[0];
-    if (ta !== tb) return { rest: true, time: b.time };   // 회차 사이 = 휴식(하얀 버스 + 다음 출발까지 남은 시간)
+    if (ta !== tb) return { rest: true, from: a.time, time: b.time };   // 회차 사이 = 휴식(하얀 버스 + 휴식 분, 줄어들지 않음)
     var n = 0; for (var j = 0; j < list.length; j++) if (String(list[j].key).split('-')[0] === tb) n++;
     var c = +String(b.key).split('-')[1];
     return { trip: +tb, leg: n >= 3 ? (c <= 2 ? '가는길' : '오는길') : '' };
@@ -186,7 +186,7 @@
     if (seg.rest) {
       if (el.hidden) el.hidden = false;
       if (el.getAttribute('data-c') !== 'rest') { el.setAttribute('data-c', 'rest'); var rp = el.querySelector('path'); if (rp) rp.setAttribute('fill', '#F8FAFC'); }
-      setText(el.querySelector('b'), leftTo(seg.time));
+      setText(el.querySelector('b'), restMin(seg.from, seg.time));
       return;
     }
     var api = window.ybDiffApi, c = api && api.colorOf ? api.colorOf(seg.trip, seg.leg) : '';
@@ -198,14 +198,11 @@
       setText(el.querySelector('b'), DIFF_TXT[c]);
     }
   }
-  function leftTo(t) {   // 다음 출발까지 남은 시간 '12분' / '1시간5분' (24:10 같은 자정 넘김 시각 포함)
-    var m = String(t || '').match(/^(\d+):(\d+)/); if (!m) return '';
-    var now = new Date(), cur = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-    var d = (+m[1]) * 60 + (+m[2]) - cur;
+  function restMin(f, t) {   // 휴식 = 앞 회차 도착 → 다음 회차 출발, 항상 분으로만 '75분' (사용자 지시: 줄어들지 않음)
+    var x = String(f || '').match(/^(\d+):(\d+)/), y = String(t || '').match(/^(\d+):(\d+)/); if (!x || !y) return '';
+    var d = (+y[1]) * 60 + (+y[2]) - ((+x[1]) * 60 + (+x[2]));
     if (d < -12 * 60) d += 24 * 60;
-    if (d <= 0) return '출발';
-    d = Math.ceil(d);
-    return d < 60 ? d + '분' : Math.floor(d / 60) + '시간' + (d % 60 ? (d % 60) + '분' : '');
+    return Math.max(0, d) + '분';
   }
   function syncDiff() {
     var list = window.todayStopSeq, ni = window.todayStopNext;
