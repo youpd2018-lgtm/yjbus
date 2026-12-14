@@ -135,3 +135,10 @@ html .yb2-tile-v.red, html.ui2.senior .yb2-tile-v.red { color: #FF5A5A; }
 
 /* 색 고르기 단추 아래 설명(2026-12-14 사용자 지시): 5분 이상 여유 / 3분 여유 / 3분 지연 / 5분 이상 지연 */
 .yb4-pick-row small { font-size: calc(var(--u) * 13); font-weight: 700; color: #cbd5e1; line-height: 1.25; text-align: center; white-space: nowrap; }
+
+/* 색 고르는 창: 지금 회차의 가는길/오는길 고르기 (2026-12-14) */
+.yb4-pick-leg { display: flex; gap: calc(var(--u) * 10); justify-content: center; }
+.yb4-pick-leg[hidden] { display: none; }
+.yb4-pick-leg button { min-width: calc(var(--u) * 110); height: calc(var(--u) * 44); border-radius: 999px; border: 2px solid rgba(255,255,255,0.25); background: transparent; color: #cbd5e1; font-family: inherit; font-size: calc(var(--u) * 18); font-weight: 900; cursor: pointer; }
+.yb4-pick-leg button.on { background: #fff; border-color: #fff; color: #0f172a; }
+.yb4-pick { height: auto; min-height: calc(var(--u) * 266); padding: calc(var(--u) * 14) 0; }
