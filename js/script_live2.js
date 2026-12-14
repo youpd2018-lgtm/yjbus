@@ -170,14 +170,33 @@
   // ---- 신호등 알약 안 버스 아이콘: 메인 화면에서 고른 난이도 색(요일·회차·편도별)을 보여 주기만 함 (2026-12-14) ----
   var DIFF_FILL = { green: '#4ADE80', blue: '#60A5FA', yellow: '#FCD34D', red: '#F87171' };
   var DIFF_TXT = { green: '여유', blue: '보통', yellow: '바쁨', red: '힘듦' };
-  function syncDiff() {
-    var box = $('yb3Diff'); if (!box) return;
-    var api = window.ybDiffApi, c = api && api.color ? api.color() : '';
+  // 포인트 시간 사이 버스(2026-12-14 사용자 지시): 왼쪽 칸 = 지금 달리는 구간, 오른쪽 칸 = 다음 구간.
+  //   왕복 회차는 기점까지 '가는길', 기점 뒤 '오는길'. 회차가 바뀌는 칸(전 회차 도착 → 다음 회차 출발)은 버스 없음.
+  function segOf(list, i) {   // list[i-1] → list[i] 구간의 {trip, leg}
+    var a = list[i - 1], b = list[i]; if (!a || !b) return null;
+    var ta = String(a.key).split('-')[0], tb = String(b.key).split('-')[0];
+    if (ta !== tb) return null;
+    var n = 0; for (var j = 0; j < list.length; j++) if (String(list[j].key).split('-')[0] === tb) n++;
+    var c = +String(b.key).split('-')[1];
+    return { trip: +tb, leg: n >= 3 ? (c <= 2 ? '가는길' : '오는길') : '' };
+  }
+  function paintBus(el, seg) {
+    if (!el) return;
+    if (!seg) { if (!el.hidden) el.hidden = true; return; }
+    var api = window.ybDiffApi, c = api && api.colorOf ? api.colorOf(seg.trip, seg.leg) : '';
     if (!DIFF_FILL[c]) c = 'blue';   // 아직 고른 색이 없으면 기본 파랑
-    if (box.getAttribute('data-c') === c) return;
-    box.setAttribute('data-c', c);
-    var ic = $('yb3DiffIcon'); if (ic) ic.setAttribute('fill', DIFF_FILL[c]);
-    setText($('yb3DiffTxt'), DIFF_TXT[c]);
+    if (el.hidden) el.hidden = false;
+    if (el.getAttribute('data-c') !== c) {
+      el.setAttribute('data-c', c);
+      var p = el.querySelector('path'); if (p) p.setAttribute('fill', DIFF_FILL[c]);
+      setText(el.querySelector('b'), DIFF_TXT[c]);
+    }
+  }
+  function syncDiff() {
+    var list = window.todayStopSeq, ni = window.todayStopNext;
+    var ok = list && list.length && typeof ni === 'number' && ni >= 0;
+    paintBus($('yb3Sb1'), ok ? segOf(list, ni) : null);
+    paintBus($('yb3Sb2'), ok ? segOf(list, ni + 1) : null);
   }
   document.addEventListener('yb-diff-change', syncDiff);
   setInterval(syncDiff, 3000);

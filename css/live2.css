@@ -72,9 +72,9 @@ html.lv2 #yb3 { display: flex; flex-direction: column; gap: 12px; font-family: '
 .yb3-node.on .yb3-nm { color: #fff; font-weight: 800; }
 .yb3-node.on .yb3-tm { color: #fff; font-size: 30px; }
 /* 가운데 거점은 +1px */
-.yb3-node:nth-child(2) .yb3-nm { font-size: 18px; }
-.yb3-node:nth-child(2) .yb3-tm { font-size: 25px; }
-.yb3-node:nth-child(2).on .yb3-tm { font-size: 31px; }
+#yb3N2 .yb3-nm { font-size: 18px; }
+#yb3N2 .yb3-tm { font-size: 25px; }
+#yb3N2.on .yb3-tm { font-size: 31px; }
 
 /* 현재 · 다음 정류장 (표준시간) */
 .yb3-stops { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center; border-top: 1px solid rgba(255,255,255,0.22); padding-top: 10px; }
@@ -274,3 +274,18 @@ html.lv2 .yb3-gap-val { color: #94a3b8; }
 
 /* 배차간격 칸 가운데 = 핸들 (2026-12-14, 옛 버스 그림 자리) */
 html.lv2 .yb3-gap-me .yb3-grade { top: 0; font-size: 38px; }
+
+/* 2026-12-14 사용자 지시: 버스 난이도 색을 포인트 시간 사이에. 가운데 시간 크기는 그대로, 좌우 시간은 바깥으로 밀고 조금 작게 */
+.yb3-seq { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr) auto minmax(0, 1fr); }
+.yb3-seq::before { left: 12%; right: 12%; }
+#yb3N1 .yb3-nm, #yb3N3 .yb3-nm { font-size: 15px; }
+#yb3N1 .yb3-tm, #yb3N3 .yb3-tm { font-size: 21px; }
+#yb3N1.on .yb3-tm, #yb3N3.on .yb3-tm { font-size: 26px; }
+.yb3-sb { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0; align-self: start; margin-top: 20px; line-height: 1; }
+.yb3-sb[hidden] { display: none; }
+.yb3-sb svg { width: 32px; height: 32px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
+.yb3-sb b { font-size: 13px; font-weight: 900; color: #fff; white-space: nowrap; text-shadow: 0 0 4px #000; }
+#yb3Sb2 { opacity: 0.6; }   /* 다음 구간은 조금 흐리게, 지금 달리는 구간(왼쪽)은 밝게 */
+@media (orientation: landscape) and (max-height: 520px) {
+    html.lv2 .yb3-sb { margin-top: 31px; }
+}
