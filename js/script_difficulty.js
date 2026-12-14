@@ -43,11 +43,30 @@
   function getTrip() {
     try { return typeof window.ybCurrentTrip === 'function' ? (window.ybCurrentTrip() || 0) : 0; } catch (e) { return 0; }
   }
+  // 2026-12-14 사용자 지시: 요일 + 회차 + 편도를 한 묶음으로 기록 예) 202평일16대1순번월3회차가는길
+  //   요일 = 근무정보에서 고른 날짜의 요일, 편도 = 왕복 회차의 가는길/오는길(편도만 있는 회차는 없음)
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  function getDow() {
+    var v = (document.getElementById('searchDate') || {}).value || '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return '';
+    return DOW[new Date(+m[1], +m[2] - 1, +m[3]).getDay()];
+  }
+  function getLeg() {
+    try { return typeof window.ybCurrentLeg === 'function' ? (window.ybCurrentLeg() || '') : ''; } catch (e) { return ''; }
+  }
   function getKey() {
     var b = getBaseKey();
     if (!b) return '';
-    var t = getTrip();
-    return t ? b + t + '회차' : b;
+    var t = getTrip(), d = getDow();
+    if (!t || !d) return b;
+    return b + d + t + '회차' + getLeg();
+  }
+  // 화면용 이름 예) '월 3회차 가는길'
+  function getLabel() {
+    var t = getTrip(), d = getDow(), l = getLeg();
+    if (!t || !d) return '';
+    return d + ' ' + t + '회차' + (l ? ' ' + l : '');
   }
 
   function getWriter() {
@@ -81,6 +100,7 @@
   window.ybDiffApi = {
     color: function () { return current; },
     hasKey: function () { return !!currentKey; },
+    label: getLabel,
     set: function (c) { if (COLORS[c] && currentKey) save(c); },
     colors: COLORS
   };
@@ -90,10 +110,8 @@
     if (key === currentKey) return;
     currentKey = key;
     open = false;
-    var base = getBaseKey();
     var cached = '';
     try { cached = localStorage.getItem('yb_diff_' + key) || ''; } catch (e) {}
-    if (!COLORS[cached] && base && base !== key) { try { cached = localStorage.getItem('yb_diff_' + base) || ''; } catch (e) {} }   // 이 회차 색이 없으면 순번 색
     current = COLORS[cached] ? cached : '';
     render();
     if (!key) return;
@@ -111,8 +129,8 @@
         .withFailureHandler(function () {})
         .loadBoardMemo(CATEGORY, k);
     }
-    // 먼저 이 회차의 색, 없으면 순번(전체) 색을 보여 줌
-    ask(key, (base && base !== key) ? function () { ask(base, null); } : null);
+    // 이 묶음(요일·회차·편도)의 색만 봄. 없으면 기본 파랑 (2026-12-14 사용자 지시)
+    ask(key, null);
   }
 
   function save(color) {
@@ -152,7 +170,7 @@
       if (el) obs.observe(el, { childList: true, characterData: true, subtree: true });
     });
     load();
-    setInterval(load, 20000);   // 회차가 바뀌면 그 회차의 색으로
+    setInterval(load, 20000);   // 회차·편도가 바뀌면 그 묶음의 색으로
     document.addEventListener('yb-trip-change', load);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

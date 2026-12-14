@@ -171,6 +171,20 @@
             return (+String(stops[ni].key).split('-')[0]) + 1;
         } catch (e) { return 0; }
     };
+    // 지금(또는 다음으로 갈) 편도: 왕복 회차(출발·기점·도착이 다 있는 회차)에서 기점 전이면 '가는길', 기점 뒤면 '오는길'. 편도만 있는 회차는 ''.
+    window.ybCurrentLeg = function () {
+        try {
+            var stops = todayStops();
+            if (!stops || !stops.length) return '';
+            var now = new Date(), ni = -1;
+            for (var i = 0; i < stops.length; i++) if (stops[i].date > now) { ni = i; break; }
+            if (ni < 0) ni = stops.length - 1;
+            var t = String(stops[ni].key).split('-')[0], n = 0;
+            for (var j = 0; j < stops.length; j++) if (String(stops[j].key).split('-')[0] === t) n++;
+            if (n < 3) return '';
+            return (+String(stops[ni].key).split('-')[1]) <= 2 ? '가는길' : '오는길';
+        } catch (e) { return ''; }
+    };
     function renderStops() {
         var box = document.querySelector('.yb4-stats');
         if (!box) return;
@@ -300,7 +314,8 @@
         var icon = $('yb4BusIcon'), c = shownColor();
         if (icon) icon.setAttribute('fill', LEVELS[c]);
         var q = document.querySelector('#yb4Lamp .yb4-pick-t'), tr = typeof window.ybCurrentTrip === 'function' ? window.ybCurrentTrip() : 0;
-        if (q) { var qt = tr ? tr + '회차는 어떤가요?' : '이 순번은 어떤가요?'; if (q.textContent !== qt) q.textContent = qt; }   // 색은 회차별로 기록됨
+        var lb = window.ybDiffApi && window.ybDiffApi.label ? window.ybDiffApi.label() : '';
+        if (q) { var qt = lb ? lb + '은 어떤가요?' : (tr ? tr + '회차는 어떤가요?' : '이 순번은 어떤가요?'); if (q.textContent !== qt) q.textContent = qt; }   // 색은 요일·회차·편도별로 기록됨
         var btns = document.querySelectorAll('#yb4Lamp button');
         for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('sel', btns[j].getAttribute('data-c') === c);
     }
