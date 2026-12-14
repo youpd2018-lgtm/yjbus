@@ -195,8 +195,8 @@
     if (el.getAttribute('data-c') !== c) {
       el.setAttribute('data-c', c);
       var p = el.querySelector('path'); if (p) p.setAttribute('fill', DIFF_FILL[c]);
-      setText(el.querySelector('b'), DIFF_TXT[c]);
     }
+    setText(el.querySelector('b'), DIFF_TXT[c]);   // 처음(기본 파랑)에도 글자가 나오도록 매번 넣음
   }
   function restMin(f, t) {   // 휴식 = 앞 회차 도착 → 다음 회차 출발, 항상 분으로만 '75분' (사용자 지시: 줄어들지 않음)
     var x = String(f || '').match(/^(\d+):(\d+)/), y = String(t || '').match(/^(\d+):(\d+)/); if (!x || !y) return '';
