@@ -17,11 +17,11 @@ function getOrCreateBoardSheet() {
 // ================================================================
 // 📋 [BOARD_DB] 단일 메모 로드 (ROUTE / SHIFT / MEMO 전용)
 // ================================================================
-function loadBoardMemo(category, targetKey) {
+function loadBoardMemo(category, targetKey, viewerName) {
   try {
     // 🎨 난이도 색은 '색선택' 시트에서만 읽음 (BOARD_DB 사용 안 함)
     if (String(category || '').trim().toUpperCase() === 'DIFFICULTY' && typeof colorCurrent_ === 'function') {
-      const cur = colorCurrent_(targetKey);
+      const cur = colorCurrent_(targetKey, viewerName);   // 개인별: 내가 고른 색 (2026-12-14)
       return { success: true, content: cur.color, writer: cur.writer };
     }
     const sheet = getOrCreateBoardSheet();

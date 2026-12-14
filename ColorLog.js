@@ -5,8 +5,8 @@
 //         날짜 | 노선+순번 | 이름 | 색 | 시각
 //         (노선+순번 예: 202평일16대1순번 — 이 묶음이 한 단위)
 //  [표시 규칙] (2026-12-14 사용자 지시)
-//    고른 사람이 가장 많은 색이 보입니다. 한 사람은 한 표(그 사람이 마지막으로 고른 색).
-//    동점이면 동점 색들 중 가장 나중에 고른 색.
+//    개인별: 그 묶음에서 '내가' 마지막으로 고른 색이 보입니다(다른 사람 선택은 안 섞임).
+//    기록은 모두 시트에 쌓이므로 나중에 통계(사람 수가 많은 색, colorMajority_)로 쓸 수 있습니다.
 //  [저장 위치] 색은 이 '색선택' 시트에만 저장됩니다. (BOARD_DB 에는 쓰지 않음)
 //  [하루가 바뀌는 시간] COLOR_DAY_START_HOUR (0 = 자정, 4 = 새벽 4시)
 //  BOARD_DB.js 의 loadBoardMemo / saveBoardMemo 가 DIFFICULTY 일 때 여기로 넘깁니다.
@@ -55,10 +55,26 @@ function colorLogAppend_(key, colorEn, writer) {
   }
 }
 
-// 현재 보여 줄 색 (색선택 시트만 읽음) — 2026-12-14 사용자 지시: 고른 사람이 가장 많은 색
-//  - 한 사람은 한 표: 그 묶음에서 그 사람이 마지막으로 고른 색만 셈 (날짜 상관없이 전체 기록)
-//  - 표가 같으면 같은 표 색들 중 가장 나중에 고른 색
-function colorCurrent_(key) {
+// 현재 보여 줄 색 — 개인별(2026-12-14 사용자 지시): 그 묶음에서 이 사람이 마지막으로 고른 색
+function colorCurrent_(key, who) {
+  try {
+    key = String(key || '').trim(); who = String(who || '').trim();
+    if (!key || !who) return { color: '', writer: '' };
+    var data = getOrCreateColorSheet_().getDataRange().getValues();
+    for (var i = data.length - 1; i >= 1; i--) {
+      if (String(data[i][1] || '').trim() !== key || String(data[i][2] || '').trim() !== who) continue;
+      var en = COLOR_EN[String(data[i][3] || '').trim()];
+      if (en) return { color: en, writer: who };
+    }
+    return { color: '', writer: '' };
+  } catch (err) {
+    Logger.log('❌ colorCurrent_ 오류: ' + err.toString());
+    return { color: '', writer: '' };
+  }
+}
+
+// (나중 통계용, 지금 앱은 안 씀) 고른 사람이 가장 많은 색: 한 사람 한 표(마지막 선택), 동점은 나중에 고른 색
+function colorMajority_(key) {
   try {
     key = String(key || '').trim();
     if (!key) return { color: '', writer: '' };
@@ -82,7 +98,7 @@ function colorCurrent_(key) {
     });
     return { color: best, writer: best ? COLOR_AUTO_WRITER : '' };
   } catch (err) {
-    Logger.log('❌ colorCurrent_ 오류: ' + err.toString());
+    Logger.log('❌ colorMajority_ 오류: ' + err.toString());
     return { color: '', writer: '' };
   }
 }
