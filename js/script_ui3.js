@@ -84,7 +84,8 @@
     // ---- 교대 시간을 누르면 교대자 이름 (다시 누르면 교대 시간) ----
     //      정류장 3개 모드에서도 마지막 칸을 누르면 4초 동안 교대자 이름이 나옴(2026-12-14). 교대자 = 같은 날·노선·순번의 반대 근무시간(오전↔오후) 기사
     var showPartner = false;
-    var partnerUntil = 0;   // 정류장 3개 모드에서 교대자 이름을 보여 주는 시각(ms)
+    var partnerKey = '';   // 정류장 3개 모드: 교대자 이름을 보여 주는 노란(교대) 정류장의 key. 다시 누르면 시간으로
+    var lastPicked = null;
     function partnerText() {
         try {
             var inp = $('searchDate'), me = null;
@@ -102,22 +103,33 @@
             return names.length ? names.join(' ') : '없음';
         } catch (e) { return txt('yb2Hand'); }
     }
+    // 2026-12-14 사용자 지시: 노란색(교대) 시간을 누를 때만 교대자 이름, 다시 누르면 시간. 다른 시간은 눌러도 아무 일 없음
     function initPartner() {
-        var h = document.querySelector('.yb4-st.hand');
-        if (!h) return;
-        h.style.cursor = 'pointer';
-        h.addEventListener('click', function () {
-            var box = document.querySelector('.yb4-stats');
-            if (!box) return;
-            if (box.classList.contains('stops')) {   // 정류장 3개 모드: 마지막 칸을 누르면 4초 동안 교대자 이름
-                partnerUntil = Date.now() + 4000;
-                renderStops();
-                setTimeout(renderStops, 4100);
-                return;
-            }
-            showPartner = !showPartner;
-            setTxt('yb4Hand', showPartner ? partnerText() : txt('yb2Hand'));
+        var box = document.querySelector('.yb4-stats');
+        if (!box) return;
+        var cells = box.querySelectorAll('.yb4-st');
+        Array.prototype.forEach.call(cells, function (cell, j) {
+            cell.addEventListener('click', function () {
+                if (box.classList.contains('stops')) {   // 정류장 3개 모드: 그 칸이 노란 정류장일 때만
+                    var it = lastPicked && lastPicked[j];
+                    if (!it || it.color !== 'yellow') return;
+                    partnerKey = partnerKey === it.key ? '' : it.key;
+                    renderStops();
+                    return;
+                }
+                if (!cell.classList.contains('hand')) return;   // 시작·종료·교대: 노란 교대 시간만
+                showPartner = !showPartner;
+                setTxt('yb4Hand', showPartner ? partnerText() : txt('yb2Hand'));
+            });
         });
+    }
+    function syncPartnerCursor() {   // 누를 수 있는 칸(노란 시간)에만 손가락 모양
+        var box = document.querySelector('.yb4-stats'); if (!box) return;
+        var cells = box.querySelectorAll('.yb4-st'), stops = box.classList.contains('stops');
+        for (var j = 0; j < cells.length; j++) {
+            var ok = stops ? !!(lastPicked && lastPicked[j] && lastPicked[j].color === 'yellow') : cells[j].classList.contains('hand');
+            cells[j].style.cursor = ok ? 'pointer' : '';
+        }
     }
 
     // ---- 교대 시간이 지나면: 시작·종료·교대 자리에 '다음 정류장 3개'를 밀어내듯 보여 줌 (라이브 모달 거점과 같은 방식) ----
@@ -231,7 +243,7 @@
             var l = cell.children[0], v = cell.children[1];
             if (on) {
                 var it = picked[j];
-                if (j === 2 && Date.now() < partnerUntil) {   // 교대자 이름 (노란색)
+                if (it && partnerKey && it.key === partnerKey) {   // 노란 교대 정류장을 눌렀으면 교대자 이름 (노란색)
                     cell.style.visibility = '';
                     var pn = partnerText();
                     if (l.textContent !== '교대자') l.textContent = '교대자';
@@ -252,6 +264,9 @@
                 v.style.color = '';
             }
         }
+        lastPicked = on ? picked : null;
+        if (!on) partnerKey = '';
+        syncPartnerCursor();
         if (on) {
             if (lastFirstKey && lastFirstKey !== picked[0].key) { box.classList.remove('slide'); void box.offsetWidth; box.classList.add('slide'); }
             lastFirstKey = picked[0].key;
