@@ -21,7 +21,7 @@ function loadBoardMemo(category, targetKey, viewerName) {
   try {
     // 🎨 난이도 색은 '색선택' 시트에서만 읽음 (BOARD_DB 사용 안 함)
     if (String(category || '').trim().toUpperCase() === 'DIFFICULTY' && typeof colorCurrent_ === 'function') {
-      const cur = colorCurrent_(targetKey, viewerName);   // 개인별: 내가 고른 색 (2026-12-14)
+      const cur = (typeof colorMajority_ === 'function') ? colorMajority_(targetKey) : colorCurrent_(targetKey, viewerName);   // 다른 기사가 많이 고른 색(한 사람 한 표, 2026-12-14 사용자 재지시)
       return { success: true, content: cur.color, writer: cur.writer };
     }
     const sheet = getOrCreateBoardSheet();
