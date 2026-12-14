@@ -88,8 +88,8 @@ if (!google.script) google.script = {};
         }).catch(err => { if (failureHandler) failureHandler(err); else if (successHandler) successHandler({ success: false, error: 'network' }); });
         return bridgeProxy;
       },
-      registerDriver: function(name, pin, phone) {
-        const url = window.GAS_WEB_APP_URL + "?action=register_driver&name=" + encodeURIComponent(name || '') + "&pin=" + encodeURIComponent(pin || '') + "&phone=" + encodeURIComponent(phone || '');
+      registerDriver: function(name, pin, phone, line) {
+        const url = window.GAS_WEB_APP_URL + "?action=register_driver&name=" + encodeURIComponent(name || '') + "&pin=" + encodeURIComponent(pin || '') + "&phone=" + encodeURIComponent(phone || '') + "&line=" + encodeURIComponent(line || 'ganseon');
         fetch(url).then(res => res.json()).then(res => { if (successHandler) successHandler(res || { success: false }); })
           .catch(err => { if (successHandler) successHandler({ success: false, message: '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.' }); });
         return bridgeProxy;
