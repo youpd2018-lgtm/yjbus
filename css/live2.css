@@ -272,8 +272,6 @@ html.lv2 .yb3-gap-val { color: #94a3b8; }
 .yb3-diff svg { width: 45px; height: 45px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
 .yb3-diff b { font-size: 20px; font-weight: 900; color: #fff; white-space: nowrap; }
 
-/* 배차간격 칸 가운데 = 핸들 (2026-12-14, 옛 버스 그림 자리) */
-html.lv2 .yb3-gap-me .yb3-grade { top: 0; font-size: 38px; }
 
 /* 2026-12-14 사용자 지시: 버스 난이도 색을 포인트 시간 사이에. 가운데 시간 크기는 그대로, 좌우 시간은 바깥으로 밀고 조금 작게 */
 .yb3-seq { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr) auto minmax(0, 1fr); }
