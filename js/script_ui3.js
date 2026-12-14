@@ -82,8 +82,9 @@
     }
 
     // ---- 교대 시간을 누르면 교대자 이름 (다시 누르면 교대 시간) ----
-    //      시작·종료·교대가 보일 때만 동작(정류장 3개 모드에서는 동작 안 함). 교대자 = 같은 날·노선·순번의 반대 근무시간(오전↔오후) 기사
+    //      정류장 3개 모드에서도 마지막 칸을 누르면 4초 동안 교대자 이름이 나옴(2026-12-14). 교대자 = 같은 날·노선·순번의 반대 근무시간(오전↔오후) 기사
     var showPartner = false;
+    var partnerUntil = 0;   // 정류장 3개 모드에서 교대자 이름을 보여 주는 시각(ms)
     function partnerText() {
         try {
             var inp = $('searchDate'), me = null;
@@ -107,7 +108,13 @@
         h.style.cursor = 'pointer';
         h.addEventListener('click', function () {
             var box = document.querySelector('.yb4-stats');
-            if (!box || box.classList.contains('stops')) return;
+            if (!box) return;
+            if (box.classList.contains('stops')) {   // 정류장 3개 모드: 마지막 칸을 누르면 4초 동안 교대자 이름
+                partnerUntil = Date.now() + 4000;
+                renderStops();
+                setTimeout(renderStops, 4100);
+                return;
+            }
             showPartner = !showPartner;
             setTxt('yb4Hand', showPartner ? partnerText() : txt('yb2Hand'));
         });
@@ -196,6 +203,14 @@
             var l = cell.children[0], v = cell.children[1];
             if (on) {
                 var it = picked[j];
+                if (j === 2 && Date.now() < partnerUntil) {   // 교대자 이름 (노란색)
+                    cell.style.visibility = '';
+                    var pn = partnerText();
+                    if (l.textContent !== '교대자') l.textContent = '교대자';
+                    if (v.textContent !== pn) v.textContent = pn;
+                    v.style.color = '#FDE047'; v.classList.remove('red');
+                    continue;
+                }
                 cell.style.visibility = it ? '' : 'hidden';
                 if (it) {
                     if (l.textContent !== it.name) l.textContent = it.name;
