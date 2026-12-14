@@ -4,10 +4,9 @@
 //  [기록] 사용자가 색을 고를 때마다 시트 '색선택'에 한 줄씩 쌓입니다.
 //         날짜 | 노선+순번 | 이름 | 색 | 시각
 //         (노선+순번 예: 202평일16대1순번 — 이 묶음이 한 단위)
-//  [표시 규칙]
-//    1) 하루 중에는 '마지막에 고른 사람의 색'이 앱에 보입니다.
-//    2) 하루가 바뀌면, 가장 최근 기록 날의 최다 색이 보입니다.
-//       (동점이면 동점 색들 중 가장 나중에 고른 색)
+//  [표시 규칙] (2026-12-14 사용자 지시)
+//    고른 사람이 가장 많은 색이 보입니다. 한 사람은 한 표(그 사람이 마지막으로 고른 색).
+//    동점이면 동점 색들 중 가장 나중에 고른 색.
 //  [저장 위치] 색은 이 '색선택' 시트에만 저장됩니다. (BOARD_DB 에는 쓰지 않음)
 //  [하루가 바뀌는 시간] COLOR_DAY_START_HOUR (0 = 자정, 4 = 새벽 4시)
 //  BOARD_DB.js 의 loadBoardMemo / saveBoardMemo 가 DIFFICULTY 일 때 여기로 넘깁니다.
@@ -56,38 +55,32 @@ function colorLogAppend_(key, colorEn, writer) {
   }
 }
 
-// 현재 보여 줄 색 (색선택 시트만 읽음)
-//  - 오늘(하루 시작 시각 기준) 기록이 있으면 마지막에 고른 색
-//  - 없으면 기록이 있는 가장 최근 날의 최다 색 (동점이면 동점 색 중 가장 나중에 고른 색)
+// 현재 보여 줄 색 (색선택 시트만 읽음) — 2026-12-14 사용자 지시: 고른 사람이 가장 많은 색
+//  - 한 사람은 한 표: 그 묶음에서 그 사람이 마지막으로 고른 색만 셈 (날짜 상관없이 전체 기록)
+//  - 표가 같으면 같은 표 색들 중 가장 나중에 고른 색
 function colorCurrent_(key) {
   try {
     key = String(key || '').trim();
     if (!key) return { color: '', writer: '' };
     var sheet = getOrCreateColorSheet_();
     var data = sheet.getDataRange().getValues();
-    var today = colorDayString_(new Date());
-    var perDay = {};   // 날짜 → { counts, lastIdx }
-    var latestPrev = '';
-    for (var i = data.length - 1; i >= 1; i--) {
+    var seen = {}, counts = {}, lastIdx = {};
+    for (var i = data.length - 1; i >= 1; i--) {   // 아래(최근)부터 읽어 사람마다 첫 번째 = 마지막 선택
       if (String(data[i][1] || '').trim() !== key) continue;
       var en = COLOR_EN[String(data[i][3] || '').trim()];
       if (!en) continue;
-      var rawDay = data[i][0];
-      var day = (rawDay instanceof Date) ? Utilities.formatDate(rawDay, 'GMT+9', 'yyyy-MM-dd') : String(rawDay || '').trim();
-      if (day === today) return { color: en, writer: String(data[i][2] || '') };   // 가장 아래 = 마지막 선택
-      if (day > today) continue;
-      if (!latestPrev || day > latestPrev) latestPrev = day;
-      var d = perDay[day] || (perDay[day] = { counts: {}, lastIdx: {} });
-      d.counts[en] = (d.counts[en] || 0) + 1;
-      if (d.lastIdx[en] === undefined) d.lastIdx[en] = i;   // 아래에서 위로 읽으므로 처음 만난 것이 가장 나중
+      var who = String(data[i][2] || '').trim() || ('#' + i);
+      if (who === COLOR_AUTO_WRITER || seen[who]) continue;
+      seen[who] = true;
+      counts[en] = (counts[en] || 0) + 1;
+      if (lastIdx[en] === undefined) lastIdx[en] = i;
     }
-    if (!latestPrev) return { color: '', writer: '' };
-    var info = perDay[latestPrev], best = '', bestN = -1, bestIdx = -1;
-    Object.keys(info.counts).forEach(function (c) {
-      var n = info.counts[c], idx = info.lastIdx[c];
+    var best = '', bestN = -1, bestIdx = -1;
+    Object.keys(counts).forEach(function (c) {
+      var n = counts[c], idx = lastIdx[c];
       if (n > bestN || (n === bestN && idx > bestIdx)) { best = c; bestN = n; bestIdx = idx; }
     });
-    return { color: best, writer: COLOR_AUTO_WRITER };
+    return { color: best, writer: best ? COLOR_AUTO_WRITER : '' };
   } catch (err) {
     Logger.log('❌ colorCurrent_ 오류: ' + err.toString());
     return { color: '', writer: '' };
