@@ -148,3 +148,5 @@ html .yb2-tile-v.red, html.ui2.senior .yb2-tile-v.red { color: #FF5A5A; }
 .yb4-pick-trip[hidden] { display: none; }
 .yb4-pick-trip button { min-width: calc(var(--u) * 72); height: calc(var(--u) * 40); border-radius: 999px; border: 2px solid rgba(255,255,255,0.25); background: transparent; color: #cbd5e1; font-family: inherit; font-size: calc(var(--u) * 16); font-weight: 900; cursor: pointer; }
 .yb4-pick-trip button.on { background: #FDE047; border-color: #FDE047; color: #0f172a; }
+/* 색 고르는 창 제목("월 3회차 가는길은 어떤가요?") 숨김 (2026-12-14 사용자 지시) */
+.yb4-pick-t { display: none !important; }
