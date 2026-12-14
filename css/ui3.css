@@ -142,3 +142,9 @@ html .yb2-tile-v.red, html.ui2.senior .yb2-tile-v.red { color: #FF5A5A; }
 .yb4-pick-leg button { min-width: calc(var(--u) * 110); height: calc(var(--u) * 44); border-radius: 999px; border: 2px solid rgba(255,255,255,0.25); background: transparent; color: #cbd5e1; font-family: inherit; font-size: calc(var(--u) * 18); font-weight: 900; cursor: pointer; }
 .yb4-pick-leg button.on { background: #fff; border-color: #fff; color: #0f172a; }
 .yb4-pick { height: auto; min-height: calc(var(--u) * 266); padding: calc(var(--u) * 14) 0; }
+
+/* 색 고르는 창: 회차 고르기 (오늘 내 회차, 2026-12-14) */
+.yb4-pick-trip { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 8); justify-content: center; padding: 0 calc(var(--u) * 10); }
+.yb4-pick-trip[hidden] { display: none; }
+.yb4-pick-trip button { min-width: calc(var(--u) * 72); height: calc(var(--u) * 40); border-radius: 999px; border: 2px solid rgba(255,255,255,0.25); background: transparent; color: #cbd5e1; font-family: inherit; font-size: calc(var(--u) * 16); font-weight: 900; cursor: pointer; }
+.yb4-pick-trip button.on { background: #FDE047; border-color: #FDE047; color: #0f172a; }

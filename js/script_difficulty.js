@@ -40,8 +40,18 @@
     return r + sub + s + '순번';
   }
   // 회차별 기록: 순번 키 뒤에 '3회차'를 붙임 예) 202평일16대1순번3회차 (회차를 모르면 순번 키 그대로)
-  function getTrip() {
+  function realTrip() {
     try { return typeof window.ybCurrentTrip === 'function' ? (window.ybCurrentTrip() || 0) : 0; } catch (e) { return 0; }
+  }
+  var tripOverride = 0;   // 색 고르는 창에서 회차를 직접 고른 경우 (창을 닫으면 지움)
+  function getTrip() { return tripOverride || realTrip(); }
+  function myTrips() {   // 오늘 내 회차 목록 [{trip, round}] (round = 왕복 회차)
+    try { return typeof window.ybMyTrips === 'function' ? (window.ybMyTrips() || []) : []; } catch (e) { return []; }
+  }
+  function tripIsRound(t) {
+    var a = myTrips();
+    for (var i = 0; i < a.length; i++) if (a[i].trip === t) return !!a[i].round;
+    return false;
   }
   // 2026-12-14 사용자 지시: 요일 + 회차 + 편도를 한 묶음으로 기록 예) 202평일16대1순번월3회차가는길
   //   요일 = 근무정보에서 고른 날짜의 요일, 편도 = 왕복 회차의 가는길/오는길(편도만 있는 회차는 없음)
@@ -57,6 +67,7 @@
     try { return typeof window.ybCurrentLeg === 'function' ? (window.ybCurrentLeg() || '') : ''; } catch (e) { return ''; }
   }
   function getLeg() {
+    if (tripOverride) return tripIsRound(tripOverride) ? (legOverride || '가는길') : '';   // 다른 회차를 고르면 가는길부터
     var r = realLeg();
     return (r && legOverride) ? legOverride : r;   // 왕복 회차일 때만 바꿀 수 있음
   }
@@ -107,7 +118,11 @@
     hasKey: function () { return !!currentKey; },
     label: getLabel,
     leg: getLeg,
-    canPickLeg: function () { return !!realLeg(); },
+    canPickLeg: function () { return tripOverride ? tripIsRound(tripOverride) : !!realLeg(); },
+    trip: getTrip,
+    trips: myTrips,
+    setTrip: function (n) { n = +n || 0; tripOverride = (n && n !== realTrip()) ? n : 0; legOverride = ''; load(); try { document.dispatchEvent(new CustomEvent('yb-diff-change')); } catch (e) {} },
+    reset: function () { tripOverride = 0; legOverride = ''; load(); try { document.dispatchEvent(new CustomEvent('yb-diff-change')); } catch (e) {} },
     setLeg: function (l) { legOverride = (l === '가는길' || l === '오는길') ? l : ''; load(); try { document.dispatchEvent(new CustomEvent('yb-diff-change')); } catch (e) {} },
     set: function (c) { if (COLORS[c] && currentKey) save(c); },
     colors: COLORS

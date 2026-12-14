@@ -172,6 +172,20 @@
         } catch (e) { return 0; }
     };
     // 지금(또는 다음으로 갈) 편도: 왕복 회차(출발·기점·도착이 다 있는 회차)에서 기점 전이면 '가는길', 기점 뒤면 '오는길'. 편도만 있는 회차는 ''.
+    // 오늘 내 회차 목록 (색 고르는 창의 회차 단추용): [{trip: 3, round: true}] round = 출발·기점·도착이 다 있는 왕복 회차
+    window.ybMyTrips = function () {
+        try {
+            var stops = todayStops();
+            if (!stops || !stops.length) return [];
+            var cnt = {}, order = [];
+            for (var i = 0; i < stops.length; i++) {
+                var t = +String(stops[i].key).split('-')[0] + 1;
+                if (!cnt[t]) { cnt[t] = 0; order.push(t); }
+                cnt[t]++;
+            }
+            return order.map(function (t) { return { trip: t, round: cnt[t] >= 3 }; });
+        } catch (e) { return []; }
+    };
     window.ybCurrentLeg = function () {
         try {
             var stops = todayStops();
@@ -318,6 +332,18 @@
         if (q) { var qt = lb ? lb + '은 어떤가요?' : (tr ? tr + '회차는 어떤가요?' : '이 순번은 어떤가요?'); if (q.textContent !== qt) q.textContent = qt; }   // 색은 요일·회차·편도별로 기록됨
         var btns = document.querySelectorAll('#yb4Lamp button[data-c]');
         for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('sel', btns[j].getAttribute('data-c') === c);
+        // 회차 고르기: 오늘 내 회차 단추 (2026-12-14 사용자 지시)
+        var tw = $('yb4PickTrip'), api3 = window.ybDiffApi;
+        if (tw && api3 && api3.trips) {
+            var list = api3.trips(), sig = list.map(function (o) { return o.trip; }).join(',');
+            if (tw.getAttribute('data-sig') !== sig) {
+                tw.setAttribute('data-sig', sig);
+                tw.innerHTML = list.map(function (o) { return '<button type="button" data-trip="' + o.trip + '">' + o.trip + '회차</button>'; }).join('');
+            }
+            tw.hidden = list.length < 2;
+            var ct = api3.trip(), tb = tw.querySelectorAll('button[data-trip]');
+            for (var q2 = 0; q2 < tb.length; q2++) tb[q2].classList.toggle('on', +tb[q2].getAttribute('data-trip') === ct);
+        }
         // 지금 회차의 가는길/오는길 고르기 (왕복 회차일 때만)
         var lg = $('yb4PickLeg'), api2 = window.ybDiffApi;
         if (lg) {
@@ -335,13 +361,19 @@
         var api = window.ybDiffApi, box = lampBox();
         if (!box || !api || !api.hasKey()) return;   // 노선·순번이 정해진 날에만
         box.hidden = !box.hidden;
-        if (api.setLeg) api.setLeg('');   // 열고 닫을 때마다 지금 실제 편도로 시작
+        if (api.reset) api.reset();   // 열고 닫을 때마다 지금 실제 회차·편도로 시작
         renderEyes();
     };
     function initLamp() {
         var box = lampBox();
         if (!box) return;
         box.addEventListener('click', function (ev) {
+            var trb = ev.target.closest && ev.target.closest('button[data-trip]');
+            if (trb) {   // 회차 바꾸기: 창은 그대로 두고 그 회차의 색을 보여 줌
+                if (window.ybDiffApi && window.ybDiffApi.setTrip) window.ybDiffApi.setTrip(trb.getAttribute('data-trip'));
+                renderEyes();
+                return;
+            }
             var lgb = ev.target.closest && ev.target.closest('button[data-leg]');
             if (lgb) {   // 가는길/오는길 바꾸기: 창은 그대로 두고 그 편도의 색을 보여 줌
                 if (window.ybDiffApi && window.ybDiffApi.setLeg) window.ybDiffApi.setLeg(lgb.getAttribute('data-leg'));
@@ -352,12 +384,12 @@
             if (b) {
                 if (window.ybDiffApi) window.ybDiffApi.set(b.getAttribute('data-c'));   // 서버 '색선택' 시트에 기록됨
                 box.hidden = true;
-                if (window.ybDiffApi && window.ybDiffApi.setLeg) window.ybDiffApi.setLeg('');
+                if (window.ybDiffApi && window.ybDiffApi.reset) window.ybDiffApi.reset();
                 renderEyes();
                 return;
             }
             box.hidden = true;   // 빈 곳을 누르면 그냥 닫음
-            if (window.ybDiffApi && window.ybDiffApi.setLeg) window.ybDiffApi.setLeg('');
+            if (window.ybDiffApi && window.ybDiffApi.reset) window.ybDiffApi.reset();
         });
         document.addEventListener('yb-diff-change', renderEyes);
     }
