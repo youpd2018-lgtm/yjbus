@@ -269,7 +269,8 @@ html.lv2 .yb3-gap-val { color: #94a3b8; }
 
 /* 2026-12-14: 신호등 알약 안 = 버스 난이도 색(보기만, 메인에서 고른 색) + 두 글자 / 아래 칸(옛 배차간격) = 핸들 */
 .yb3-diff { display: inline-flex; align-items: center; gap: 4px; margin: auto 0; line-height: 1; }
-.yb3-diff svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+.yb3-diff svg { width: 45px; height: 45px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
 .yb3-diff b { font-size: 20px; font-weight: 900; color: #fff; white-space: nowrap; }
-html.lv2 #yb3 #yb3Gap.yb3-wheelbox:not([hidden]) { display: flex !important; align-items: center; justify-content: center; padding: 6px 0; }
-html.lv2 #yb3Gap.yb3-wheelbox .yb3-grade { top: 0; font-size: 44px; }
+
+/* 배차간격 칸 가운데 = 핸들 (2026-12-14, 옛 버스 그림 자리) */
+html.lv2 .yb3-gap-me .yb3-grade { top: 0; font-size: 38px; }
