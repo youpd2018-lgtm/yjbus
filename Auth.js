@@ -262,6 +262,22 @@ function authUpdateMyPhone_(viewer, phoneRaw) {
   });
 }
 
+// 사용자 정보 수정: 연락처(phone 키가 있을 때만)와 간선/지선(line 키가 있을 때만)
+function authUpdateMyInfo_(viewer, p) {
+  if (!viewer || viewer.userType === 'family') return { success: false, message: '가족 사용자는 사용할 수 없습니다.' };
+  const hasPhone = p.phone !== undefined && p.phone !== null;
+  const phone = String(p.phone || '').replace(/[^0-9]/g, '');
+  if (hasPhone && phone && !/^\d{9,11}$/.test(phone)) return { success: false, message: '연락처는 숫자 9~11자리로 입력해 주세요.' };
+  const hasLine = p.line === 'ganseon' || p.line === 'jiseon';
+  return authUpdateUsers_(function (list) {
+    const me = list.find(function (u) { return u && u.name === viewer.name; });
+    if (!me) return { success: false, message: '사용자를 찾지 못했습니다.' };
+    if (hasPhone) me.phone = phone;
+    if (hasLine) me.line = p.line;
+    return { success: true, save: true, line: authLineOf_(me) };
+  });
+}
+
 // 내 근무 정보 감추기 켜기/끄기 (본인만, 가족 계정은 불가)
 function authSetHideWork_(viewer, on) {
   if (!viewer || viewer.userType === 'family') return { success: false, message: '가족 사용자는 사용할 수 없습니다.' };
@@ -404,6 +420,7 @@ function authHandle_(p, viewer) {
     case 'login_by_pin': return authLoginByPin_(p.pin);
     case 'register_driver': return authRegisterDriver_(p);
     case 'register_family': return authRegisterFamily_(p);
+    case 'update_my_info': return authUpdateMyInfo_(viewer, p);
     case 'update_my_phone': return authUpdateMyPhone_(viewer, p.phone);
     case 'get_notice': return authGetNotice_(viewer);
     case 'admin_publish_notice': return authAdminPublishNotice_(viewer, p);

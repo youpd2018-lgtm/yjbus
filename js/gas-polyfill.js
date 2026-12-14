@@ -101,6 +101,12 @@ if (!google.script) google.script = {};
           .catch(err => { if (successHandler) successHandler({ success: false, message: '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.' }); });
         return bridgeProxy;
       },
+      updateMyInfo: function(phone, line) {
+        const url = window.GAS_WEB_APP_URL + "?action=update_my_info&phone=" + encodeURIComponent(phone || '') + "&line=" + encodeURIComponent(line || '');
+        fetch(url).then(res => res.json()).then(res => { if (successHandler) successHandler(res || { success: false }); })
+          .catch(err => { if (successHandler) successHandler({ success: false, message: '서버에 연결하지 못했습니다.' }); });
+        return bridgeProxy;
+      },
       updateMyPhone: function(phone) {
         const url = window.GAS_WEB_APP_URL + "?action=update_my_phone&phone=" + encodeURIComponent(phone || '');
         fetch(url).then(res => res.json()).then(res => { if (successHandler) successHandler(res || { success: false }); })
