@@ -1173,9 +1173,11 @@
               </div>
               <div class="yb3-stop r"><span class="yb3-role">다음</span><span class="yb3-st" id="yb3StNext">--:--:--</span><span class="yb3-sn" id="yb3SnNext"></span></div>
             </div>
-            <!-- 나의 운행 상태(핸들). 옛 배차간격(앞차·뒷차) 자리, 2026-12-14 사용자 지시. 단속카메라 알림이 이 칸 위에 덮여 뜸 -->
-            <div class="yb3-gap yb3-wheelbox" id="yb3Gap">
-              <span class="yb3-grade yb-wheel" id="yb3Grade" data-g="1" aria-label="운행 습관"><i></i></span>
+            <!-- 앞차·뒷차 배차간격 + 가운데 나의 운행 상태(핸들, 2026-12-14 버스 그림 자리). 단속카메라 알림이 이 칸 위에 덮여 뜸 -->
+            <div class="yb3-gap" id="yb3Gap">
+              <div class="yb3-gap-side"><span class="yb3-gap-role"><i>뒷차</i><b id="yb3GapBackNm"></b></span><span class="yb3-gap-val" id="yb3GapBack">-</span></div>
+              <div class="yb3-gap-me"><span class="yb3-grade yb-wheel" id="yb3Grade" data-g="1" aria-label="운행 습관"><i></i></span></div>
+              <div class="yb3-gap-side"><span class="yb3-gap-role"><i>앞차</i><b id="yb3GapFrontNm"></b></span><span class="yb3-gap-val" id="yb3GapFront">-</span></div>
             </div>
             <div class="yb-cam" id="ybCamAlert" style="margin-top:8px"></div>
           </div>
