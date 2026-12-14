@@ -125,8 +125,34 @@
     reset: function () { tripOverride = 0; legOverride = ''; load(); try { document.dispatchEvent(new CustomEvent('yb-diff-change')); } catch (e) {} },
     setLeg: function (l) { legOverride = (l === '가는길' || l === '오는길') ? l : ''; load(); try { document.dispatchEvent(new CustomEvent('yb-diff-change')); } catch (e) {} },
     set: function (c) { if (COLORS[c] && currentKey) save(c); },
+    // 아무 회차·편도의 색 (라이브 화면 포인트 시간 사이 버스용, 2026-12-14). 폰에 저장된 값을 바로 주고 서버 값은 뒤에서 받아 옴
+    colorOf: function (trip, leg) { return colorOf(trip, leg); },
     colors: COLORS
   };
+
+  var peekAt = {};
+  function colorOf(trip, leg) {
+    var b = getBaseKey(), d = getDow();
+    if (!b || !d || !trip) return '';
+    var key = b + d + trip + '회차' + (leg || '');
+    if (key === currentKey) return current;
+    var v = '';
+    try { v = localStorage.getItem('yb_diff_' + key) || ''; } catch (e) {}
+    var now = Date.now();
+    if (!(peekAt[key] > now - 60000) && typeof google !== 'undefined' && google.script && google.script.run) {
+      peekAt[key] = now;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          var c = (res && res.success && res.content) ? String(res.content).trim() : '';
+          if (!COLORS[c]) c = '';
+          var old = ''; try { old = localStorage.getItem('yb_diff_' + key) || ''; localStorage.setItem('yb_diff_' + key, c); } catch (e) {}
+          if (old !== c) { try { document.dispatchEvent(new CustomEvent('yb-diff-change')); } catch (e) {} }
+        })
+        .withFailureHandler(function () {})
+        .loadBoardMemo(CATEGORY, key);
+    }
+    return COLORS[v] ? v : '';
+  }
 
   function load() {
     var key = getKey();
