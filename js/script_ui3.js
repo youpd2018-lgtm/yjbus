@@ -316,28 +316,48 @@
         var q = document.querySelector('#yb4Lamp .yb4-pick-t'), tr = typeof window.ybCurrentTrip === 'function' ? window.ybCurrentTrip() : 0;
         var lb = window.ybDiffApi && window.ybDiffApi.label ? window.ybDiffApi.label() : '';
         if (q) { var qt = lb ? lb + '은 어떤가요?' : (tr ? tr + '회차는 어떤가요?' : '이 순번은 어떤가요?'); if (q.textContent !== qt) q.textContent = qt; }   // 색은 요일·회차·편도별로 기록됨
-        var btns = document.querySelectorAll('#yb4Lamp button');
+        var btns = document.querySelectorAll('#yb4Lamp button[data-c]');
         for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('sel', btns[j].getAttribute('data-c') === c);
+        // 지금 회차의 가는길/오는길 고르기 (왕복 회차일 때만)
+        var lg = $('yb4PickLeg'), api2 = window.ybDiffApi;
+        if (lg) {
+            var can = !!(api2 && api2.canPickLeg && api2.canPickLeg());
+            lg.hidden = !can;
+            if (can) {
+                var cur = api2.leg();
+                var lb2 = lg.querySelectorAll('button[data-leg]');
+                for (var m = 0; m < lb2.length; m++) lb2[m].classList.toggle('on', lb2[m].getAttribute('data-leg') === cur);
+            }
+        }
     }
     function lampBox() { return $('yb4Lamp'); }
     window.yb4Lamp = function () {
         var api = window.ybDiffApi, box = lampBox();
         if (!box || !api || !api.hasKey()) return;   // 노선·순번이 정해진 날에만
         box.hidden = !box.hidden;
+        if (api.setLeg) api.setLeg('');   // 열고 닫을 때마다 지금 실제 편도로 시작
         renderEyes();
     };
     function initLamp() {
         var box = lampBox();
         if (!box) return;
         box.addEventListener('click', function (ev) {
+            var lgb = ev.target.closest && ev.target.closest('button[data-leg]');
+            if (lgb) {   // 가는길/오는길 바꾸기: 창은 그대로 두고 그 편도의 색을 보여 줌
+                if (window.ybDiffApi && window.ybDiffApi.setLeg) window.ybDiffApi.setLeg(lgb.getAttribute('data-leg'));
+                renderEyes();
+                return;
+            }
             var b = ev.target.closest && ev.target.closest('button[data-c]');
             if (b) {
                 if (window.ybDiffApi) window.ybDiffApi.set(b.getAttribute('data-c'));   // 서버 '색선택' 시트에 기록됨
                 box.hidden = true;
+                if (window.ybDiffApi && window.ybDiffApi.setLeg) window.ybDiffApi.setLeg('');
                 renderEyes();
                 return;
             }
             box.hidden = true;   // 빈 곳을 누르면 그냥 닫음
+            if (window.ybDiffApi && window.ybDiffApi.setLeg) window.ybDiffApi.setLeg('');
         });
         document.addEventListener('yb-diff-change', renderEyes);
     }

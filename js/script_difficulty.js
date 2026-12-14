@@ -52,8 +52,13 @@
     if (!m) return '';
     return DOW[new Date(+m[1], +m[2] - 1, +m[3]).getDay()];
   }
-  function getLeg() {
+  var legOverride = '';   // 색 고르는 창에서 가는길/오는길을 직접 고른 경우 (창을 닫으면 지움)
+  function realLeg() {
     try { return typeof window.ybCurrentLeg === 'function' ? (window.ybCurrentLeg() || '') : ''; } catch (e) { return ''; }
+  }
+  function getLeg() {
+    var r = realLeg();
+    return (r && legOverride) ? legOverride : r;   // 왕복 회차일 때만 바꿀 수 있음
   }
   function getKey() {
     var b = getBaseKey();
@@ -101,6 +106,9 @@
     color: function () { return current; },
     hasKey: function () { return !!currentKey; },
     label: getLabel,
+    leg: getLeg,
+    canPickLeg: function () { return !!realLeg(); },
+    setLeg: function (l) { legOverride = (l === '가는길' || l === '오는길') ? l : ''; load(); try { document.dispatchEvent(new CustomEvent('yb-diff-change')); } catch (e) {} },
     set: function (c) { if (COLORS[c] && currentKey) save(c); },
     colors: COLORS
   };
