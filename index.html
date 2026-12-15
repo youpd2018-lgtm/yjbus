@@ -34,6 +34,19 @@
   </script>
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <script>
+    /* 화면 폭 자동 맞춤: 기준 폭(390)보다 좁은 폰은 390 폭 화면을 통째로 줄여서 보여 줌(잘림 방지). 끄기: 주소 끝 ?fit=0 */
+    (function () {
+      try {
+        var BASE = 390;
+        var w = Math.min(screen.width || 9999, window.innerWidth || 9999);
+        if (/[?&]fit=0/.test(location.search)) return;
+        if (w > 200 && w < BASE) {
+          document.querySelector('meta[name=viewport]').setAttribute('content', 'width=' + BASE + ', maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <title>영종운수 스마트근무표</title>
 
   <!-- 📱 모바일 홈 화면 바로가기 & PWA 아이콘 설정 -->
