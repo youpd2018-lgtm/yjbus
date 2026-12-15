@@ -201,3 +201,15 @@ html .yb2-tile-v.red, html.ui2.senior .yb2-tile-v.red { color: #FF5A5A; }
 #yb4Bus.bz.off .yb4-bzoff { display: block; position: absolute; left: calc(var(--u) * 16); right: calc(var(--u) * 12); top: calc(var(--u) * 50); text-align: center; font-size: calc(var(--u) * 40); font-weight: 900; color: #0b5d3f; line-height: 1.2; }
 #yb4Bus.bz.off .yb4-bzoff small { display: block; font-size: calc(var(--u) * 20); color: #555; }
 @media (prefers-reduced-motion: reduce) { .yb4-bz *, .yb4-bz { animation: none !important; } }
+
+/* ===== 3D 버스 모드 (?card=bus, 3D가 그려질 때만 .b3d) ===== */
+#yb4Bus.bz.b3d .yb4-card { background: transparent; border: 0; box-shadow: none; }
+#yb4Bus.bz.b3d .yb4-bzband, #yb4Bus.bz.b3d .yb4-bzbus, #yb4Bus.bz.b3d .yb4-bzcity { display: none; }
+#yb4Bus.bz.b3d .yb4-bzscene { background: linear-gradient(transparent 62%, rgba(30,36,46,0.95) 62%); top: calc(var(--u) * 112); }
+#yb4Bus3d { position: absolute; left: 0; right: 0; top: calc(var(--u) * 126); width: 100%; display: block; z-index: 2; pointer-events: none; }
+#yb4Bus.bz.b3d .yb4-fleet { color: #fed7aa; }
+#yb4Bus.bz.b3d .yb4-seq { color: #6ee7b7; }
+#yb4Bus.bz.b3d .yb4-route { background: linear-gradient(#10b981,#047857); box-shadow: 0 calc(var(--u) * 6) 0 #064e3b; }
+#yb4Bus.bz.b3d .yb4-busline { z-index: 3; top: calc(var(--u) * 186); }
+#yb4Bus.bz.b3d.off .yb4-bzoff { color: #fff; }
+#yb4Bus.bz.b3d.off .yb4-bzoff small { color: #9fb; }

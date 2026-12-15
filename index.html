@@ -34,6 +34,7 @@
   </script>
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js"}}</script>
   <script>
     /* 화면 폭 자동 맞춤: 기준 폭(390)보다 좁은 폰은 390 폭 화면을 통째로 줄여서 보여 줌(잘림 방지). 끄기: 주소 끝 ?fit=0 */
     (function () {
@@ -1500,6 +1501,7 @@
     <script src="js/script_notice.js"></script>
     <script src="js/script_ui2.js"></script>
     <script src="js/script_ui3.js"></script>
+    <script>if (/[?&]card=bus/.test(location.search + " " + (function(){try{return window.parent!==window?window.parent.location.search:""}catch(e){return ""}})())) { var m=document.createElement("script"); m.type="module"; m.src="js/script_bus3d.js"; document.body.appendChild(m); }</script>
     <script src="js/script_camera_alert.js"></script>
     <script src="js/script_live2.js"></script>
     <script src="js/script_stop_bell.js"></script>
