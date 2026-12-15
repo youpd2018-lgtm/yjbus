@@ -71,6 +71,7 @@
     <div class="sec" id="finalSec">
       <div class="row" style="margin-top:0">
         <button id="btnCopyAll" class="go" style="flex:1">📋 복사 (클로드에게 붙여 넣기)</button>
+        <button id="btnDownAll" style="flex:1" title="내용이 길 때: 파일로 받아 채팅에 첨부">📄 파일로 받기</button>
       </div>
       <div class="help" id="finalSum" style="margin-top:6px">도로선과 카메라를 다 고친 뒤 이 버튼을 눌러 여기(채팅)에 붙여 넣어 주세요. 이 노선에서 바뀐 것만 나가요.</div>
       <div class="row"><button id="btnSave" class="n2" title="백업용: 도로선 전체 파일 받기">📥 도로선 파일 받기(백업)</button></div>
@@ -723,6 +724,16 @@
     const text = JSON.stringify({ map_camera_edit: 1, route: route || MDx().S.name, map: m, camera: c });
     try { await navigator.clipboard.writeText(text); MDx().msg('복사했습니다(' + Math.round(text.length / 1024) + 'KB). 클로드 대화에 붙여 넣어 주세요.\n도로선 ' + (m ? (m.full ? '전체' : m.count + '곳') : '없음') + ' · 카메라 ' + (c ? (c.deletes.length + c.flips.length + c.adds.length) + '개' : '없음')); }
     catch (e) { prompt('아래 글을 복사해서 클로드 대화에 붙여 넣어 주세요', text); }
+  };
+
+  $('btnDownAll').onclick = () => {
+    const m = mapPart(), c = camPart();
+    if (!m && !c) { MDx().msg('바뀐 것이 없어요.'); return; }
+    const rt = route || MDx().S.name;
+    const text = JSON.stringify({ map_camera_edit: 1, route: rt, map: m, camera: c });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = '수정_' + rt + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    MDx().msg('수정_' + rt + '.json 파일을 받았어요. 이 파일을 클로드 채팅에 첨부해 주세요.');
   };
 
   async function ensureCams() {
