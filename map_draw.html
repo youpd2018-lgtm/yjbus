@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>노선지도 그리기 수정</title>
+<title>노선지도·카메라 수정</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; font-family: -apple-system, 'Malgun Gothic', sans-serif; background: #0f172a; color: #e2e8f0; font-size: 14px; }
@@ -41,6 +41,16 @@
   #panel .s { color: #94a3b8; font-size: 12.5px; margin-top: 2px; }
   #panel input[type=range] { width: 150px; padding: 0; }
   .k { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 4px; background: #334155; color: #fff; font-size: 11px; text-align: center; }
+  .cam { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid #dc2626; color: #111; font: 800 11px/22px sans-serif; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.5); cursor: pointer; position: relative; }
+  .cam.sig { border-color: #f59e0b; } .cam.oth { border-color: #64748b; font-size: 9px; }
+  .cam.new { border-color: #16a34a; background: #dcfce7; } .cam.del { opacity: .45; border-style: dashed; text-decoration: line-through; } .cam.sel { outline: 3px solid #38bdf8; }
+  .cam .ar { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .cam .ar i { position: absolute; left: -5px; top: -27px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 11px solid #0ea5e9; }
+  .chg { display: flex; justify-content: space-between; gap: 6px; padding: 4px 0; border-bottom: 1px solid #1f2937; font-size: 12.5px; }
+  .chg button { padding: 3px 8px; font-size: 12px; }
+  label.rd { display: flex; gap: 6px; align-items: flex-start; margin-top: 5px; font-size: 13px; }
+  label.rd input { width: auto; margin-top: 3px; padding: 0; }
+  button.n2 { background: #334155; }
   .help { font-size: 12.5px; color: #94a3b8; line-height: 1.55; }
   .stop { width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; border: 2px solid #475569; color: #334155; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
   .stop.s1 { background: #ef4444; border-color: #fff; color: #fff; z-index: 5; }
@@ -52,22 +62,21 @@
 <div id="app">
   <div id="side">
     <div class="sec">
-      <h1>🖍 노선지도 그리기 수정 (컴퓨터용)</h1>
+      <h1>🖍 노선지도·카메라 수정 (컴퓨터용)</h1>
       <div class="row"><select id="route"></select><button id="btnReload" title="이 노선을 처음부터 다시 불러오기">다시 불러오기</button></div>
       <div id="login" class="row" style="display:none"><input id="nm" placeholder="이름"><input id="pn" placeholder="기사번호 6자리" inputmode="numeric"></div>
+      <div class="row"><button id="tabRoad" class="on" style="flex:1">🛣 도로선 고치기</button><button id="tabCam" style="flex:1">📷 카메라 고치기</button></div>
       <div id="msg"></div>
     </div>
-    <div class="sec">
+    <div class="sec" id="finalSec">
       <div class="row" style="margin-top:0">
-        <button id="btnSave" class="go">📥 저장 파일 받기</button>
-        <button id="btnUndo">↩ 되돌리기</button><button id="btnRedo">↪ 다시</button>
+        <button id="btnCopyAll" class="go" style="flex:1">📋 복사 (클로드에게 붙여 넣기)</button>
       </div>
-      <div class="help" style="margin-top:8px">
-        받은 <b>노선.json</b>을 채팅에 올려 주시면 <code>data/map/</code>에 넣어 앱에 반영해요.
-        (직접 GitHub에서 <code>data/map/</code>에 같은 이름으로 올려도 돼요)
-      </div>
+      <div class="help" id="finalSum" style="margin-top:6px">도로선과 카메라를 다 고친 뒤 이 버튼을 눌러 여기(채팅)에 붙여 넣어 주세요. 이 노선에서 바뀐 것만 나가요.</div>
+      <div class="row"><button id="btnSave" class="n2" title="백업용: 도로선 전체 파일 받기">📥 도로선 파일 받기(백업)</button></div>
     </div>
-    <div class="sec help">
+    <div class="sec help" id="roadHelp">
+      <div class="row" style="margin:0 0 6px"><button id="btnUndo">↩ 되돌리기</button><button id="btnRedo">↪ 다시</button></div>
       <b>쓰는 법</b><br>
       · 선은 정류장에서 정류장까지 <b>직선</b>이 기본이에요.<br>
       · <span class="k">점 추가</span> 모드에서 길 위를 누르면 점이 생겨요.<br>
@@ -77,6 +86,14 @@
       · <span class="k">Space</span> 모의주행 시작·멈춤 · <span class="k">N</span> 다음 구간 <span class="k">P</span> 이전 구간 <span class="k">← ↑ ↓ →</span> 선택한 점 1m씩(Shift 5m) <span class="k">Ctrl+Z</span> 되돌리기
     </div>
     <div id="segs"></div>
+    <div id="camSide" style="display:none;flex:1;overflow-y:auto">
+      <div class="sec">
+        <div class="row" style="margin-top:0"><button id="cAdd" class="go">+ 설치</button><button id="cGps" title="지금 내 위치를 설치 위치로">📍내 위치</button></div>
+        <div id="cInfo" class="help" style="margin-top:8px"></div>
+      </div>
+      <div class="sec" id="cForm"></div>
+      <div class="sec" id="cChg"></div>
+    </div>
   </div>
   <div id="mapWrap">
     <div id="map"></div>
@@ -162,11 +179,13 @@
     const fileOk = file && file.segs && file.segs.length === n - 1;
     S.fileAt = fileOk ? (file.savedAt || 1) : 0;
     S.orig = fileOk ? file.segs : null;
+    S.dirty = false;
+    S.baseDraw = (fileOk && file.draw && file.draw.nodes && file.draw.nodes.length === n - 1 && file.draw.stops && file.draw.stops.length === n) ? file.draw : null;
     let note = '';
     // 임시저장 → 파일의 draw → 파일의 선을 줄여서 → 정류장끼리 직선
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY + name)); } catch (e) { }
-    if (saved && saved.n === n && saved.nodes && saved.nodes.length === n - 1 && saved.fileAt === S.fileAt) { S.nodes = saved.nodes; S.pts = (saved.pts && saved.pts.length === n) ? saved.pts : null; S.pk = (saved.pk && saved.pk.length === n) ? saved.pk : null; note = '이 컴퓨터에 임시저장된 작업을 불러왔어요.'; }
+    if (saved && saved.n === n && saved.nodes && saved.nodes.length === n - 1 && saved.fileAt === S.fileAt) { S.nodes = saved.nodes; S.pts = (saved.pts && saved.pts.length === n) ? saved.pts : null; S.pk = (saved.pk && saved.pk.length === n) ? saved.pk : null; note = '이 컴퓨터에 임시저장된 작업을 불러왔어요.'; S.dirty = true; }
     else if (fileOk && file.draw && file.draw.nodes && file.draw.nodes.length === n - 1) { S.nodes = file.draw.nodes; S.pts = (file.draw.stops && file.draw.stops.length === n) ? file.draw.stops : null; S.pk = (file.draw.stopk && file.draw.stopk.length === n) ? file.draw.stopk : null; note = '저장된 그리기 파일을 불러왔어요.'; }
     else if (fileOk) {
       let pts = 0;
@@ -182,6 +201,7 @@
     ensureMap(); buildStops(); recompute(); buildList(); drawAll(); fitAll();
     msg(note + '\n정류장 ' + n + '개, 구간 ' + (n - 1) + '개');
     selectSeg(0);
+    if (window.CAM) CAM.onRoute(name);
   }
 
   function ensureMap() {
@@ -207,14 +227,14 @@
   function drawAll() {
     if (mainLine) mainLine.setMap(null);
     mainLine = new kakao.maps.Polyline({ map, path: fullPath(), strokeWeight: 7, strokeColor: '#2563eb', strokeOpacity: .5, strokeStyle: 'solid' });
-    kakao.maps.event.addListener(mainLine, 'click', e => { if (S.mode === 'v') selectSeg(nearestSeg(e.latLng)); else onMapClick(e.latLng); });
+    kakao.maps.event.addListener(mainLine, 'click', e => { if (window.CAM && CAM.active) { CAM.onMapClick(e.latLng); return; } if (S.mode === 'v') selectSeg(nearestSeg(e.latLng)); else onMapClick(e.latLng); });
     drawSel();
   }
   function drawSel() {
     if (selLine) { selLine.setMap(null); selLine = null; }
     if (S.sel < 0) return;
     selLine = new kakao.maps.Polyline({ map, path: S.res[S.sel].map(ll), strokeWeight: 6, strokeColor: '#f59e0b', strokeOpacity: .95 });
-    kakao.maps.event.addListener(selLine, 'click', e => { if (S.mode !== 'v') onMapClick(e.latLng); });
+    kakao.maps.event.addListener(selLine, 'click', e => { if (S.mode !== 'v' || (window.CAM && CAM.active)) onMapClick(e.latLng); });
   }
   function refreshAfterEdit(i) {
     recomputeAround(i, 1);
@@ -360,6 +380,7 @@
     return { idx: e.edge, edge: e.edge };
   }
   function onMapClick(latlng) {
+    if (window.CAM && CAM.active) { CAM.onMapClick(latlng); return; }
     if (S.sel < 0) return;
     if (S.mode === 'a') {
       pushUndo(); const r = insertNode(S.sel, latlng, 's'); S.selStop = -1; S.selNode = r.idx;
@@ -466,6 +487,7 @@
   // ---------- 저장 ----------
   let saveT = null;
   function saveLocal() {
+    S.dirty = true; if (window.CAM) CAM.refreshFinal();
     clearTimeout(saveT);
     saveT = setTimeout(() => { try { localStorage.setItem(KEY + S.name, JSON.stringify({ n: S.stops.length, fileAt: S.fileAt, t: Date.now(), nodes: S.nodes, pts: S.pts, pk: S.pk })); } catch (e) { } }, 400);
   }
@@ -537,6 +559,7 @@
   };
   document.addEventListener('keydown', e => {
     if (/INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
+    if (window.CAM && CAM.active) return;
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
@@ -561,7 +584,187 @@
   });
   window.addEventListener('beforeunload', () => { try { if (S.name) localStorage.setItem(KEY + S.name, JSON.stringify({ n: S.stops.length, fileAt: S.fileAt, t: Date.now(), nodes: S.nodes, pts: S.pts, pk: S.pk })); } catch (e) { } });
 
+  window.MD = { map: () => map, S: S, msg: msg, r6: v => Math.round(v * 1e6) / 1e6 };
   openRoute($('route').value).catch(e => msg('실패: ' + (e && e.message || e)));
+})();
+</script>
+<script>
+// 카메라 고치기 + 마지막 [복사] (도로선 + 카메라를 한 번에)
+(function () {
+  const $ = id => document.getElementById(id);
+  const MDx = () => window.MD;
+  const STORE = 'yb_cam_edits_v2';
+  const CAM = window.CAM = { active: false };
+  let camAll = [], loaded = false, route = '', ovs = [], tmp = null, sel = -1, addMode = false, roadPts = [];
+  let EDITS = {}, dels = {}, flips = {}, adds = [];
+  const ROUTES = ['202', '202A', '203', '203A', '204', '205', '206', '221', '281', '282'];
+
+  function angd(a, b) { return Math.abs(((a - b + 540) % 360) - 180); }
+  function updateRoad() {   // 지금 고치고 있는 도로선(고친 것 포함)을 방향 계산에 쓴다
+    roadPts = [];
+    const S = MDx().S; (S.res || []).forEach((sg, i) => sg.forEach((p, j) => { if (i && !j) return; roadPts.push(p); }));
+  }
+  function roadDir(lat, lng) {
+    if (roadPts.length < 2) return null;
+    const k = Math.cos(lat * Math.PI / 180), X = 111320 * k, Y = 110540; let best = 1e9, bb = null;
+    for (let i = 1; i < roadPts.length; i++) {
+      const ax = (roadPts[i - 1][1] - lng) * X, ay = (roadPts[i - 1][0] - lat) * Y, bx = (roadPts[i][1] - lng) * X, by = (roadPts[i][0] - lat) * Y;
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy; if (l2 < 1e-6) continue;
+      const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)), d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (d < best) { best = d; bb = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360; }
+    }
+    return best <= 80 ? Math.round(bb) : null;
+  }
+  function curDir(i) { const c = camAll[i]; if (flips[i]) return flips[i].dir; return c.dirs && c.dirs[route] != null ? c.dirs[route] : null; }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify({ n: camAll.length, e: EDITS })); } catch (e) { } }
+  function restore() { try { const o = JSON.parse(localStorage.getItem(STORE)); if (o && o.n === camAll.length && o.e) EDITS = o.e; } catch (e) { } }
+
+  function mk(el, lat, lng, z) { const o = new kakao.maps.CustomOverlay({ map: MDx().map(), position: new kakao.maps.LatLng(lat, lng), content: el, xAnchor: .5, yAnchor: .5, zIndex: z || 3, clickable: true }); ovs.push(o); return o; }
+  function camEl(c, cls, dir, onclick) {
+    const el = document.createElement('div'); el.className = 'cam' + (c.type === 'signal' || c.type === 'both' ? ' sig' : c.type === 'other' ? ' oth' : '') + (cls ? ' ' + cls : '');
+    el.textContent = c.limit ? c.limit : (c.type === 'signal' ? '신호' : '단속');
+    if (dir != null) { const ar = document.createElement('div'); ar.className = 'ar'; ar.style.transform = 'rotate(' + dir + 'deg)'; ar.innerHTML = '<i></i>'; el.appendChild(ar); }
+    if (onclick) el.addEventListener('click', e => { e.stopPropagation(); CAM._clickAt = Date.now(); onclick(); });
+    return el;
+  }
+  function clearOv() { ovs.forEach(o => o.setMap(null)); ovs = []; }
+  function draw() {
+    clearOv(); if (!CAM.active || !loaded) return;
+    camAll.forEach((c, i) => {
+      if (c.routes.indexOf(route) < 0) return;
+      mk(camEl(c, (dels[i] ? 'del ' : '') + (sel === i ? 'sel' : ''), dels[i] ? null : curDir(i), () => { addMode = false; tmp = null; sel = i; draw(); showSel(); }), c.lat, c.lng);
+    });
+    adds.forEach(a => mk(camEl(a, 'new', a.dir, null), a.lat, a.lng, 4));
+    if (tmp) mk(camEl({ type: 'speed', limit: 0 }, 'new', tmp.dir, null), tmp.lat, tmp.lng, 5);
+    renderChg();
+  }
+  function showSel() {
+    const c = camAll[sel]; if (!c) return;
+    const dir = curDir(sel), tn = { speed: '과속', signal: '신호 과속', both: '신호 과속', other: '단속카메라' }[c.type] || c.type;
+    let h = '<div style="font-weight:800">' + (c.name || '(이름 없음)') + '</div><div class="help">' + tn + (c.limit ? ' ' + c.limit + 'km' : '') + ' · ' + (c.road || '') + ' · 노선 ' + c.routes.join(', ') + '<br>방향: ' + (dir == null ? '양방향(모든 방향에서 울림)' : '화살표 방향(' + dir + '°)') + '</div><div class="row">';
+    h += dels[sel] ? '<button id="bUndo">삭제 취소</button>' : '<button class="warn" id="bDel">' + route + ' 노선에서 삭제</button>';
+    h += '<button id="bFlip">방향 반대로</button><button id="bBoth">양방향으로</button></div>';
+    $('cForm').innerHTML = h;
+    if ($('bDel')) $('bDel').onclick = () => { dels[sel] = true; delete flips[sel]; changed(); showSel(); };
+    if ($('bUndo')) $('bUndo').onclick = () => { delete dels[sel]; changed(); showSel(); };
+    $('bFlip').onclick = () => { let d = curDir(sel); if (d == null) { d = roadDir(c.lat, c.lng); if (d == null) { MDx().msg('이 카메라 근처에서 도로선을 못 찾아 방향을 정할 수 없어요.'); return; } } else d = (d + 180) % 360; flips[sel] = { dir: d }; changed(); showSel(); };
+    $('bBoth').onclick = () => { flips[sel] = { dir: null }; changed(); showSel(); };
+  }
+  function changed() { save(); draw(); CAM.refreshFinal(); }
+  function resetAdd() { tmp = null; addMode = false; $('cAdd').className = 'go'; $('cForm').innerHTML = ''; }
+  function startAdd(lat, lng, gpsHeading) {
+    updateRoad();
+    let d = roadDir(lat, lng);
+    if (d != null && gpsHeading != null && angd(d, gpsHeading) > 90) d = (d + 180) % 360;
+    tmp = { lat: lat, lng: lng, dir: d }; sel = -1;
+    const others = ROUTES.filter(x => x !== route);
+    let h = '<div class="help"><b>새 카메라 설치 (' + route + ' 노선)</b><br>위치: ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + (d == null ? ' · 도로선 80m 안에서 도로를 못 찾아 방향은 양방향만 가능해요' : ' · 파란 화살표가 이쪽 방향') + '</div>';
+    h += '<div class="row"><select id="fType"><option value="speed">과속</option><option value="signal">신호 과속</option></select><input id="fLim" type="number" placeholder="제한속도(km)" value="50" style="width:120px"><input id="fWet" type="number" placeholder="악천후 시(선택)" style="width:130px"></div>';
+    h += '<input id="fName" type="text" placeholder="이름(선택, 예: 공항로 ○○앞)" style="margin-top:6px;width:100%">';
+    h += '<label class="rd"><input type="radio" name="fd" value="this"' + (d != null ? ' checked' : ' disabled') + '><span>화살표 방향 한쪽만</span></label>';
+    h += '<label class="rd"><input type="radio" name="fd" value="opp"' + (d != null ? '' : ' disabled') + '><span>반대 방향 한쪽만</span></label>';
+    h += '<label class="rd"><input type="radio" name="fd" value="pair"' + (d != null ? '' : ' disabled') + '><span>왕복 각각 하나씩 (두 방향 모두 카메라)</span></label>';
+    h += '<label class="rd"><input type="radio" name="fd" value="both"' + (d != null ? '' : ' checked') + '><span>양방향 하나 (어느 방향에서 가도 울림)</span></label>';
+    if (others.length) h += '<div class="help" style="margin-top:6px">같은 길을 지나는 다른 노선에도 적용:</div><div class="row">' + others.map(x => '<label class="rd" style="margin:0 8px 0 0"><input type="checkbox" class="fr" value="' + x + '"><span>' + x + '</span></label>').join('') + '</div>';
+    h += '<div class="row"><button class="go" id="fOk">추가</button><button id="fNo">취소</button></div>';
+    $('cForm').innerHTML = h; draw();
+    $('fNo').onclick = () => { resetAdd(); draw(); };
+    $('fOk').onclick = () => {
+      const type = $('fType').value, lim = parseInt($('fLim').value, 10) || 0, wet = parseInt($('fWet').value, 10) || 0, nm = $('fName').value.trim();
+      const mode = document.querySelector('input[name=fd]:checked').value, rs = [route];
+      document.querySelectorAll('.fr:checked').forEach(x => rs.push(x.value));
+      const base = { lat: lat, lng: lng, type: type, limit: lim, wetLimit: wet, name: nm, routes: rs };
+      const one = dir => { const o = Object.assign({}, base); o.dir = dir; adds.push(o); };
+      if (mode === 'this') one(d); else if (mode === 'opp') one((d + 180) % 360); else if (mode === 'pair') { one(d); one((d + 180) % 360); } else one(null);
+      resetAdd(); changed();
+    };
+  }
+  function renderChg() {
+    let h = '', n = 0;
+    Object.keys(dels).forEach(i => { n++; h += '<div class="chg"><span>삭제: ' + (camAll[i].name || '카메라') + '</span><button data-u="d' + i + '">취소</button></div>'; });
+    Object.keys(flips).forEach(i => { if (dels[i]) return; n++; const f = flips[i]; h += '<div class="chg"><span>방향 변경: ' + (camAll[i].name || '카메라') + ' → ' + (f.dir == null ? '양방향' : f.dir + '°') + '</span><button data-u="f' + i + '">취소</button></div>'; });
+    adds.forEach((a, j) => { n++; h += '<div class="chg"><span>설치: ' + (a.limit || '') + 'km ' + (a.name || '') + ' (' + a.routes.join(',') + ', ' + (a.dir == null ? '양방향' : a.dir + '°') + ')</span><button data-u="a' + j + '">취소</button></div>'; });
+    $('cChg').innerHTML = n ? '<div style="font-weight:800">카메라 바뀐 것 ' + n + '개</div>' + h : '<div class="help">아직 바뀐 카메라가 없어요.</div>';
+    document.querySelectorAll('#cChg [data-u]').forEach(b => {
+      b.onclick = () => { const u = b.getAttribute('data-u'), k = u.slice(1); if (u[0] === 'd') delete dels[k]; else if (u[0] === 'f') delete flips[k]; else adds.splice(parseInt(k, 10), 1); changed(); if (sel >= 0) showSel(); };
+    });
+  }
+  function camPart() {
+    const out = { camera_edit: 1, route: route, deletes: [], flips: [], adds: adds.map(a => ({ lat: a.lat, lng: a.lng, type: a.type, limit: a.limit, wetLimit: a.wetLimit || 0, name: a.name, routes: a.routes, dir: a.dir })) };
+    Object.keys(dels).forEach(i => { const c = camAll[i]; out.deletes.push({ lat: c.lat, lng: c.lng, name: c.name }); });
+    Object.keys(flips).forEach(i => { if (dels[i]) return; const c = camAll[i]; out.flips.push({ lat: c.lat, lng: c.lng, name: c.name, dir: flips[i].dir }); });
+    return (out.deletes.length || out.flips.length || out.adds.length) ? out : null;
+  }
+  // 도로선: 고친 구간만(원래 저장 파일과 비교). 저장 파일에 그리기 정보가 없으면 전체
+  function mapPart() {
+    const M = MDx(), S = M.S, r6 = M.r6; if (!S.name || !S.nodes || !S.nodes.length) return null;
+    const rp = q => [r6(q[0]), r6(q[1])];
+    const nodes = S.nodes.map(a => a.map(n => ({ p: rp(n.p), k: n.k, r: n.r })));
+    const stops = S.pts.map(rp), stopk = S.pk;
+    const b = S.baseDraw;
+    if (!b) {
+      if (!S.dirty) return null;
+      return { route: S.name, n: S.stops.length, full: true, draw: { v: 1, stops: stops, stopk: stopk, nodes: nodes } };
+    }
+    const ch = { nodes: {}, stops: {}, stopk: {} }; let cnt = 0;
+    nodes.forEach((a, i) => { if (JSON.stringify(a) !== JSON.stringify(b.nodes[i])) { ch.nodes[i] = a; cnt++; } });
+    stops.forEach((q, i) => { if (JSON.stringify(q) !== JSON.stringify(rp(b.stops[i]))) { ch.stops[i] = q; cnt++; } });
+    stopk.forEach((k, i) => { if (JSON.stringify(k) !== JSON.stringify((b.stopk || [])[i])) { ch.stopk[i] = k; cnt++; } });
+    return cnt ? { route: S.name, n: S.stops.length, changes: ch, count: cnt } : null;
+  }
+  CAM.refreshFinal = function () {
+    if (!window.MD) return;
+    const m = mapPart(), c = camPart();
+    $('finalSum').textContent = '이 노선에서 바뀐 것: 도로선 ' + (m ? (m.full ? '전체' : m.count + '곳') : '없음') + ' · 카메라 ' + (c ? (c.deletes.length + c.flips.length + c.adds.length) + '개' : '없음') + '\n다 고쳤으면 [복사]를 눌러 채팅에 붙여 넣어 주세요.';
+  };
+  $('btnCopyAll').onclick = async () => {
+    const m = mapPart(), c = camPart();
+    if (!m && !c) { MDx().msg('바뀐 것이 없어요.'); return; }
+    const text = JSON.stringify({ map_camera_edit: 1, route: route || MDx().S.name, map: m, camera: c });
+    try { await navigator.clipboard.writeText(text); MDx().msg('복사했습니다(' + Math.round(text.length / 1024) + 'KB). 클로드 대화에 붙여 넣어 주세요.\n도로선 ' + (m ? (m.full ? '전체' : m.count + '곳') : '없음') + ' · 카메라 ' + (c ? (c.deletes.length + c.flips.length + c.adds.length) + '개' : '없음')); }
+    catch (e) { prompt('아래 글을 복사해서 클로드 대화에 붙여 넣어 주세요', text); }
+  };
+
+  async function ensureCams() {
+    if (loaded) return;
+    const j = await fetch('data/camera/cameras.json', { cache: 'no-cache' }).then(x => x.json());
+    camAll = j.cameras || []; restore(); loaded = true;
+  }
+  CAM.onRoute = async function (r) {
+    route = r; sel = -1; tmp = null; addMode = false;
+    try { await ensureCams(); } catch (e) { MDx().msg('카메라 파일을 못 불러왔어요: ' + e); return; }
+    EDITS[r] = EDITS[r] || { dels: {}, flips: {}, adds: [] };
+    dels = EDITS[r].dels; flips = EDITS[r].flips; adds = EDITS[r].adds;
+    $('cAdd').className = 'go'; $('cForm').innerHTML = '';
+    const n = camAll.filter(c => c.routes.indexOf(r) >= 0).length;
+    $('cInfo').innerHTML = '<b>' + r + ' 노선 카메라 ' + n + '개</b><br>동그라미를 눌러 고르거나, [+ 설치]로 새 카메라를 추가하세요. 고친 것은 이 컴퓨터에 임시저장돼요.';
+    updateRoad(); draw(); CAM.refreshFinal();
+  };
+  CAM.onMapClick = function (latlng) {
+    if (Date.now() - (CAM._clickAt || 0) < 500) return;
+    if (!addMode) return;
+    startAdd(latlng.getLat(), latlng.getLng(), null);
+  };
+  function setTab(cam) {
+    CAM.active = cam;
+    $('tabRoad').classList.toggle('on', !cam); $('tabCam').classList.toggle('on', cam);
+    $('segs').style.display = cam ? 'none' : ''; $('roadHelp').style.display = cam ? 'none' : '';
+    $('camSide').style.display = cam ? 'block' : 'none';
+    $('dock').style.display = cam ? 'none' : ''; $('simBar').style.display = cam ? 'none' : '';
+    if (cam) { updateRoad(); CAM.onRoute($('route').value); } else { clearOv(); addMode = false; tmp = null; }
+  }
+  $('tabRoad').onclick = () => setTab(false);
+  $('tabCam').onclick = () => setTab(true);
+  $('cAdd').onclick = () => { addMode = !addMode; sel = -1; tmp = null; $('cAdd').className = addMode ? 'on' : 'go'; $('cForm').innerHTML = addMode ? '<div class="help"><b>지도에서 카메라 위치를 눌러 주세요</b></div>' : ''; draw(); };
+  $('cGps').onclick = () => {
+    if (!navigator.geolocation) { MDx().msg('이 컴퓨터는 위치를 못 가져옵니다'); return; }
+    MDx().msg('내 위치 찾는 중...');
+    navigator.geolocation.getCurrentPosition(p => {
+      MDx().msg(''); addMode = true; $('cAdd').className = 'on';
+      const h = p.coords.heading; startAdd(p.coords.latitude, p.coords.longitude, (h != null && !isNaN(h) && (p.coords.speed || 0) > 1) ? h : null);
+      const m = MDx().map(); m.setCenter(new kakao.maps.LatLng(p.coords.latitude, p.coords.longitude)); m.setLevel(3);
+    }, () => MDx().msg('내 위치를 못 가져왔어요. 위치 권한을 허용해 주세요.'), { enableHighAccuracy: true, timeout: 15000 });
+  };
 })();
 </script>
 </body>
