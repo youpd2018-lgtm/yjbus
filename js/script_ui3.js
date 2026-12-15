@@ -422,6 +422,11 @@
 
     function init() {
         if (!$('yb4Bus')) return;
+        // 시험용 버스 표지판 카드: 주소(또는 시연 페이지 주소)에 ?card=bus 가 있을 때만 켬. 평소엔 기존 카드.
+        try {
+            var q = location.search + ' ' + (window.parent !== window ? window.parent.location.search : '');
+            if (/[?&]card=bus/.test(q)) $('yb4Bus').classList.add('bz');
+        } catch (e) {}
         ['yb2Route', 'yb2Seq', 'yb2SeqLbl', 'yb2Sub', 'yb2BusNo'].forEach(function (id) { watch(id, renderBus); });
         ['yb2Start', 'yb2End', 'yb2Hand'].forEach(function (id) { watch(id, renderTimes); });
         ['bliStartTime', 'bliEndTime'].forEach(function (id) { watch(id, renderTimes, ['data-c']); });
