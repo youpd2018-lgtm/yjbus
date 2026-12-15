@@ -1,11 +1,9 @@
-/* 겨울 효과: 12~2월 모든 기사 메인 화면(2026-12-15 사용자 지시). 메인 카드 위 반짝이 전구 + 눈 내림. 디자인은 그대로. */
+/* 겨울 효과: 모든 기사 메인 화면, 기간 제한 없음(2026-12-15 사용자 지시). 메인 카드 위 반짝이 전구 + 눈 내림. 디자인은 그대로. */
 (function () {
     var q = location.search;
     try { if (window.parent !== window) q += ' ' + window.parent.location.search; } catch (e) {}
-    // 모든 기사에게: 12월~2월(겨울)에만 자동으로 켬. ?winter=1 은 언제든 켜고, ?winter=0 은 끔.
-    var mo = new Date().getMonth() + 1;
-    var on = /[?&]winter=1/.test(q) || (mo === 12 || mo === 1 || mo === 2);
-    if (/[?&]winter=0/.test(q)) on = false;
+    // 모든 기사에게 항상 켬(재필씨가 바꾸자고 할 때까지, 2026-12-15 사용자 지시). ?winter=0 은 끔.
+    var on = !/[?&]winter=0/.test(q);
     if (!on) return;
 
     function lights() {
