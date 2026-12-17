@@ -548,6 +548,19 @@
         container.innerHTML = '';
         let users = getUsersList();
 
+        // 제목 옆 사용자 수: 간선·지선·가족 (승인 대기는 따로)
+        let cnt = { g: 0, j: 0, f: 0, w: 0 };
+        users.forEach(u => {
+            if (!u) return;
+            if (u.active === false) { cnt.w++; return; }
+            if (u.userType === 'family') cnt.f++;
+            else if (u.line === 'jiseon') cnt.j++;
+            else cnt.g++;
+        });
+        let cntEl = document.getElementById('adminUserCounts');
+        if (cntEl) cntEl.innerHTML = `<span style="color:#38bdf8;">간선 ${cnt.g}</span> · <span style="color:#4ade80;">지선 ${cnt.j}</span> · <span style="color:#fbbf24;">가족 ${cnt.f}</span>` +
+            (cnt.w ? ` · <span style="color:#ef4444;">대기 ${cnt.w}</span>` : '');
+
         users.forEach((u, index) => {
             // 모든사용자 화면과 같은 방식: 박스 없이 가는 줄, 큰 글자 (이름·종류 / 번호·연락처)
             let div = document.createElement('div');
