@@ -1,19 +1,23 @@
 // ================================================================
-// 🎬 [웰컴 영상] 앱을 켤 때 12시간에 한 번만 video/welcome.mp4 (3초) 를 전체 화면으로 보여 주고,
+// 🎬 [웰컴 영상] 앱을 켤 때 하루에 한 번만(매일 새벽 3시에 초기화) video/welcome.mp4 (3초) 를 전체 화면으로 보여 주고,
 //    끝나기 직전부터 서서히 사라지면서 아래 메인(또는 로그인) 화면이 자연스럽게 나타난다.
 // - 화면을 누르면 바로 건너뜀. 영상이 안 뜨거나 느리면(2.5초) 조용히 건너뜀(기록 안 함).
 // - 끄기: 주소 끝 ?welcome=0 / 항상 보기(시험): ?welcome=1
 // - 소리는 켠 채로 시도하고, 폰이 막으면(아이폰 등) 소리 없이 재생
-// - 시연 페이지(iframe)에서는 안 나옴. 기준 시각은 localStorage yb_welcome_at
+// - 시연 페이지(iframe)에서는 안 나옴. 본 날짜(새벽 3시 기준)는 localStorage yb_welcome_day
 // ================================================================
 (function () {
-    var KEY = 'yb_welcome_at', GAP_MS = 12 * 3600 * 1000, FADE_MS = 600, GIVEUP_MS = 2500;
+    var KEY = 'yb_welcome_day', RESET_HOUR = 3, FADE_MS = 600, GIVEUP_MS = 2500;
+    // 하루의 기준: 새벽 3시에 바뀜 (새벽 2시 59분까지는 전날로 본다)
+    function dayKey() {
+        var d = new Date(Date.now() - RESET_HOUR * 3600 * 1000);
+        return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    }
     try {
         if (/[?&]welcome=0/.test(location.search)) return;
         var force = /[?&]welcome=1/.test(location.search);
         if (!force && window.parent !== window) return;
-        var last = Number(localStorage.getItem(KEY)) || 0;
-        if (!force && Date.now() - last < GAP_MS) return;
+        if (!force && localStorage.getItem(KEY) === dayKey()) return;
     } catch (e) { return; }
 
     var box = document.createElement('div');
@@ -50,7 +54,7 @@
         var giveUp = setTimeout(remove, GIVEUP_MS);   // 2.5초 안에 재생이 시작되지 않으면 건너뜀
         v.addEventListener('playing', function () {
             clearTimeout(giveUp);
-            try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { }
+            try { localStorage.setItem(KEY, dayKey()); } catch (e) { }
         });
         v.addEventListener('error', function () { clearTimeout(giveUp); remove(); });
         v.addEventListener('timeupdate', function () {
