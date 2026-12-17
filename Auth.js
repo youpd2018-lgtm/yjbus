@@ -109,11 +109,25 @@ function authPublicUser_(u, withPin) {
   return o;
 }
 
-// 본인과 관리자에게만 번호를 보여 준다
+// 본인과 관리자에게만 번호(핀)를 보여 준다
+// 간선/지선 나눠 보기(2026-12-17 사용자 지시): 기사 전화번호는 같은 쪽(간선끼리·지선끼리)에게만. 관리자·본인은 모두.
+// 가족은 연결된 기사의 쪽을 따른다. 긴급 연락처는 이 목록과 따로라 모두에게 보인다
 function authUsersFor_(viewer, users) {
   const admin = authIsAdmin_(viewer);
-  return users.filter(function (u) { return u && u.name; }).map(function (u) {
-    return authPublicUser_(u, admin || (viewer && viewer.name === u.name));
+  const list = users.filter(function (u) { return u && u.name; });
+  let viewerLine = 'ganseon';
+  if (viewer) {
+    let base = viewer;
+    if (viewer.userType === 'family' && viewer.targetDriver) {
+      base = list.find(function (x) { return x.name === viewer.targetDriver && x.userType !== 'family'; }) || {};
+    }
+    viewerLine = authLineOf_(base);
+  }
+  return list.map(function (u) {
+    const self = !!viewer && viewer.name === u.name;
+    const o = authPublicUser_(u, admin || self);
+    if (o.phone && !admin && !self && o.userType !== 'family' && authLineOf_(u) !== viewerLine) delete o.phone;
+    return o;
   });
 }
 
@@ -176,6 +190,20 @@ function authLoginByPin_(pin) {
   // 가입은 했지만 관리자 승인 전인 사용자
   const pending = !any && users.some(function (u) { return u && u.name && u.active === false && String(u.pin || '').trim() === pin; });
   const list = users.filter(function (u) { return u && u.name; }).map(function (u) { return authPublicUser_(u, !!matched[u.name]); });
+  // 간선/지선 나눠 보기: 로그인한 사람과 같은 쪽 기사 번호만 (관리자는 모두, 번호를 못 맞추면 번호 없음)
+  const viewer = users.find(function (u) { return u && u.name && matched[u.name]; });
+  const admin = authIsAdmin_(viewer);
+  let vLine = 'ganseon';
+  if (viewer) {
+    let base = viewer;
+    if (viewer.userType === 'family' && viewer.targetDriver) base = users.find(function (x) { return x && x.name === viewer.targetDriver && x.userType !== 'family'; }) || {};
+    vLine = authLineOf_(base);
+  }
+  list.forEach(function (o, i) {
+    if (!o.phone || admin || matched[o.name]) return;
+    const src = users.find(function (u) { return u && u.name === o.name; });
+    if (!viewer || authLineOf_(src) !== vLine) delete o.phone;
+  });
   const data = {};
   data[AUTH_USERS_KEY] = JSON.stringify(list);
   return { success: true, matched: any, pending: pending, data: data };
