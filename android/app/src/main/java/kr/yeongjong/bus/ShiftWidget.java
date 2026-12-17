@@ -34,9 +34,16 @@ public class ShiftWidget extends AppWidgetProvider {
     static void redraw(Context ctx) {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
         int[] ids = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidget.class));
-        if (ids.length == 0) return;
-        RemoteViews v = build(ctx);
-        for (int id : ids) m.updateAppWidget(id, v);
+        int[] small = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetSmall.class));
+        if (ids.length == 0 && small.length == 0) return;
+        if (ids.length > 0) {
+            RemoteViews v = build(ctx);
+            for (int id : ids) m.updateAppWidget(id, v);
+        }
+        if (small.length > 0) {
+            RemoteViews v = buildSmall(ctx);
+            for (int id : small) m.updateAppWidget(id, v);
+        }
         scheduleNextTick(ctx);
     }
 
@@ -78,6 +85,41 @@ public class ShiftWidget extends AppWidgetProvider {
             }
         }
         return s;
+    }
+
+    /** 작은 위젯: 1줄 오늘 노선·순번, 2줄 시작·교대, 3줄 내일 */
+    private static RemoteViews buildSmall(Context ctx) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_shift_small);
+        Calendar t = Calendar.getInstance();
+        Calendar n = Dates.plusDays(1);
+        String l1, l2 = "", l3;
+        if (ShiftStore.who(ctx).isEmpty()) {
+            l1 = "앱을 열어 로그인"; l3 = "한 번 열면 근무가 보여요";
+        } else {
+            ShiftStore.Day a = ShiftStore.lookup(ctx, Dates.ymd(t));
+            ShiftStore.Day b = ShiftStore.lookup(ctx, Dates.ymd(n));
+            if (a.off || a.empty) {
+                l1 = "오늘 " + main(a);
+            } else {
+                l1 = "오늘 " + main(a) + (a.time.isEmpty() ? "" : " · " + a.time);
+                TripPlan.Summary s = TripPlan.summary(ctx, Dates.ymd(t));
+                StringBuilder sb = new StringBuilder();
+                if (!s.start.isEmpty()) sb.append("시작 ").append(s.start);
+                if (!s.handover.isEmpty()) { if (sb.length() > 0) sb.append(" · "); sb.append("교대 ").append(s.handover); }
+                if (!s.end.isEmpty() && !s.end.equals(s.handover)) { if (sb.length() > 0) sb.append(" · "); sb.append("종료 ").append(s.end); }
+                l2 = sb.toString();
+            }
+            String bm = main(b);
+            l3 = "내일 " + Dates.md(n) + " " + (b.off || b.empty ? bm : bm + (b.time.isEmpty() ? "" : " " + b.time));
+        }
+        v.setTextViewText(R.id.s_line1, l1);
+        v.setTextViewText(R.id.s_line2, l2);
+        v.setViewVisibility(R.id.s_line2, l2.isEmpty() ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.s_line3, l3);
+        PendingIntent open = Notifier.openApp(ctx);
+        v.setOnClickPendingIntent(R.id.open_btn, open);
+        v.setOnClickPendingIntent(R.id.root, open);
+        return v;
     }
 
     private static RemoteViews build(Context ctx) {
