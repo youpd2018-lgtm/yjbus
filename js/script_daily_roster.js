@@ -135,8 +135,14 @@ function buildDailyRosterReport(queryText, myName) {
   const roster = loadDailyRosterCache();
   if (!roster || roster.rows.length === 0) return '';
   const query = (queryText || '').trim();
-  const rows = roster.rows.map(r => ({ date: r[0], name: r[1], type: r[2], route: r[3], bus: r[4], seq: r[5], time: r[6] }));
-  const todayStr = roster.today || rows[0].date;
+  let rows = roster.rows.map(r => ({ date: r[0], name: r[1], type: r[2], route: r[3], bus: r[4], seq: r[5], time: r[6] }));
+  // 간선/지선 나눠 보기(2026-12-17): 내 쪽 기사 근무만. 기사의 쪽은 근무한 노선으로, 근무가 없으면 사용자 정보로
+  if (typeof window.ybLineAll === 'function' && !window.ybLineAll() && typeof window.ybMyLine === 'function') {
+    const me = window.ybMyLine(), lineOf = {};
+    rows.forEach(r => { if (r.route && r.route !== '-') lineOf[r.name] = window.ybRouteLine(r.route); });
+    rows = rows.filter(r => (lineOf[r.name] || window.ybUserLine(r.name)) === me || r.name === myName);
+  }
+  const todayStr = roster.today || roster.rows[0][0];
   const routeMap = loadRouteDataMapLocal();
   const seqNo = s => parseInt(String(s).replace(/[^0-9]/g, ''), 10);
   const isWork = r => r.route && r.route !== '-' && r.seq && r.seq !== '-';

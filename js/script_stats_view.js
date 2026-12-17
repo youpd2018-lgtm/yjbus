@@ -580,6 +580,7 @@ function renderEditRouteOptions() {
   if (!editRouteSelect) return;
   let keys = (typeof window.ytTimetableRoutes === 'function') ? window.ytTimetableRoutes() : [];
   if (!keys.length) keys = Object.keys(window.routeDataMap || (typeof routeDataMap !== 'undefined' ? routeDataMap : {}));
+        if (typeof window.ybLineRoutes === 'function') keys = window.ybLineRoutes(keys);   // 간선/지선 나눠 보기
   if (keys.length === 0) {
     editRouteSelect.innerHTML = '<option value="">등록된 노선 없음</option>';
   } else {
@@ -637,6 +638,7 @@ function renderEditRouteOptions() {
         // GitHub 시간표의 노선 이름을 우선 사용 (새 컴퓨터처럼 폰 저장값이 없어도 나옴), 없으면 기존 목록
         let keys = (typeof window.ytTimetableRoutes === 'function') ? window.ytTimetableRoutes() : [];
         if (!keys.length) keys = Object.keys(window.routeDataMap || (typeof routeDataMap !== 'undefined' ? routeDataMap : {}));
+        if (typeof window.ybLineRoutes === 'function') keys = window.ybLineRoutes(keys);   // 간선/지선 나눠 보기
         let prevRoute = viewRouteSelect ? viewRouteSelect.value : '';
         let optionsHtml = '';
         if (keys.length === 0) {
@@ -786,6 +788,7 @@ function renderEditRouteOptions() {
         dateDisplays.forEach(el => el.innerText = `${targetDateStr} (${dayLabel})`);
 
         let rawUsers = typeof getUsersList === 'function' ? getUsersList().filter(u => u.userType !== 'family') : [];
+        if (typeof window.ybLineUsers === 'function') rawUsers = window.ybLineUsers(rawUsers);   // 간선/지선 나눠 보기
         const containers = document.querySelectorAll('#allUsersCardsContainer');
 
         if (rawUsers.length === 0) {
