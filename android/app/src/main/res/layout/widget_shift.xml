@@ -43,6 +43,16 @@
             android:textColor="#FFFFFF"
             android:textSize="14sp" />
 
+        <TextView
+            android:id="@+id/today_next"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text=""
+            android:textColor="#FDE047"
+            android:textSize="14sp" />
+
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
@@ -62,7 +72,7 @@
             android:id="@+id/tomorrow_main"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:maxLines="1"
+            android:maxLines="2"
             android:ellipsize="end"
             android:text="-"
             android:textColor="#E2E8F0"

@@ -26,8 +26,9 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     static final String HOME = "https://youpd2018-lgtm.github.io/yjbus/?source=app";
     static final String HOST = "youpd2018-lgtm.github.io";
-    private static final int REQ_LOC = 1, REQ_MIC = 2, REQ_FILE = 3;
+    private static final int REQ_LOC = 1, REQ_MIC = 2, REQ_FILE = 3, REQ_NOTI = 4;
 
+    static volatile boolean visible = false;
     private WebView web;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean resumed = false;
@@ -51,6 +52,7 @@ public class MainActivity extends Activity {
         "for(var i=-1;i<=14;i++){var k=ds(i);" +
         "var v=localStorage.getItem('jpil_user_'+who+'_sched_'+k);if(!v)continue;" +
         "try{var o=JSON.parse(v);o.edit=!!localStorage.getItem('jpil_user_'+who+'_schededit_'+k);out.days[k]=o;}catch(e){}}" +
+        "try{out.sfx=(typeof window.sfxIsOn==='function')?!!window.sfxIsOn():true;}catch(e){out.sfx=true;}" +
         "window.YJAndroid.sync(JSON.stringify(out));" +
         "}catch(e){}})();";
 
@@ -136,11 +138,31 @@ public class MainActivity extends Activity {
             }
         });
 
+        Notifier.channels(this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTI);
+        else askBatteryOnce();
+
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(HOME);
     }
 
+    /** 배터리 절약 대상에서 빼 달라고 한 번만 묻는다(화면이 꺼져도 알림음이 울리게) */
+    private void askBatteryOnce() {
+        try {
+            android.content.SharedPreferences sp = getSharedPreferences("yj", MODE_PRIVATE);
+            if (sp.getBoolean("bat_asked", false)) return;
+            sp.edit().putBoolean("bat_asked", true).apply();
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (Build.VERSION.SDK_INT >= 23 && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:" + getPackageName())));
+            }
+        } catch (Exception ignored) { }
+    }
+
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == REQ_NOTI) { askBatteryOnce(); return; }
         boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
         if (code == REQ_LOC && pendingGeo != null) {
             pendingGeo.invoke(pendingGeoOrigin, ok, false); pendingGeo = null;
@@ -162,11 +184,22 @@ public class MainActivity extends Activity {
         resumed = true;
         web.onResume();
         handler.postDelayed(syncLoop, 3000);
-        ShiftWidget.refreshWithNetwork(getApplicationContext());
+        visible = true;
+        final android.content.Context ac = getApplicationContext();
+        new Thread(() -> {
+            Sync.runAll(ac);
+            if (AlarmService.needed(ac)) {
+                try {
+                    Intent si = new Intent(ac, AlarmService.class);
+                    if (Build.VERSION.SDK_INT >= 26) ac.startForegroundService(si); else ac.startService(si);
+                } catch (Exception ignored) { }
+            }
+        }).start();
     }
 
     @Override protected void onPause() {
         runSync();
+        visible = false;
         resumed = false;
         handler.removeCallbacks(syncLoop);
         web.onPause();

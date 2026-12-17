@@ -12,6 +12,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
 
 /** 위젯이 쓰는 근무 정보 보관·조회. 앱 화면에서 읽어 온 값(snapshot) + GitHub 근무표(remote). */
 final class ShiftStore {
@@ -21,10 +22,24 @@ final class ShiftStore {
     /** 하루치 근무. off=휴무, empty=근무표 없음 */
     static final class Day {
         boolean off, empty;
-        String route = "", seq = "", time = "", bus = "";
+        String route = "", routeFull = "", seq = "", time = "", bus = "", workType = "";
     }
 
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREF, Context.MODE_PRIVATE); }
+
+    static boolean sfxOn(Context c) { return sp(c).getBoolean("sfx", true); }
+
+    /** 오늘·내일 근무를 한 줄로 요약(바뀌었는지 비교용) */
+    static String signature(Context c) {
+        Calendar t = Calendar.getInstance();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 3; i++) {
+            Day d = lookup(c, Dates.ymd(t));
+            sb.append(d.off ? "휴무" : d.empty ? "없음" : d.route + " " + d.seq + " " + d.time + " " + d.bus).append('|');
+            t.add(Calendar.DAY_OF_MONTH, 1);
+        }
+        return sb.toString();
+    }
 
     static String who(Context c) { return sp(c).getString("who", ""); }
 
@@ -36,7 +51,7 @@ final class ShiftStore {
             SharedPreferences.Editor e = sp(c).edit();
             String old = sp(c).getString("who", "");
             if (!old.equals(who)) e.remove("remote");
-            e.putString("who", who).putString("snapshot", json).apply();
+            e.putString("who", who).putString("snapshot", json).putBoolean("sfx", o.optBoolean("sfx", true)).apply();
         } catch (Exception ignored) { }
     }
 
@@ -46,6 +61,8 @@ final class ShiftStore {
         if (who.isEmpty()) return;
         HttpURLConnection h = null;
         try {
+            boolean hadRemote = who.equals(sp(c).getString("remote_who", ""));
+            String before = hadRemote ? signature(c) : null;
             String url = BASE + URLEncoder.encode(who, "UTF-8").replace("+", "%20") + ".json?r=" + (System.currentTimeMillis() / 300000L);
             h = (HttpURLConnection) new URL(url).openConnection();
             h.setConnectTimeout(10000);
@@ -58,6 +75,7 @@ final class ShiftStore {
             }
             new JSONObject(sb.toString()); // 형식 확인
             sp(c).edit().putString("remote", sb.toString()).putString("remote_who", who).apply();
+            if (before != null && !before.equals(signature(c))) Notifier.shiftChanged(c);
         } catch (Exception ignored) {
         } finally { if (h != null) h.disconnect(); }
     }
@@ -92,7 +110,9 @@ final class ShiftStore {
 
     private static Day fill(Day d, JSONObject o) {
         if ("휴무".equals(o.optString("workType"))) { d.off = true; return d; }
-        d.route = clean(o.optString("route")).replaceAll("\\(.*?\\)", "");
+        d.routeFull = clean(o.optString("route"));
+        d.workType = o.optString("workType");
+        d.route = d.routeFull.replaceAll("\\(.*?\\)", "");
         d.seq = clean(o.optString("seq"));
         d.time = clean(o.optString("time"));
         d.bus = clean(o.optString("busNo"));
