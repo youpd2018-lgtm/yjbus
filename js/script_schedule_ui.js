@@ -43,6 +43,7 @@
         // 노선 목록은 GitHub 시간표(개별 시간표)가 기준이다. 폰에 남은 옛 노선 목록은 시간표를 못 받았을 때만 쓴다.
         let keys = (typeof window.ytTimetableRoutes === 'function') ? window.ytTimetableRoutes() : [];
         if (keys.length === 0) keys = Object.keys(routeDataMap || {});
+        if (Array.isArray(window.ybJiseonRoutes)) keys = keys.concat(window.ybJiseonRoutes.filter(r => keys.indexOf(r) < 0));   // 지선 노선(시간표 없음)도 근무 등록 목록에
         if (typeof window.ybLineRoutes === 'function') keys = window.ybLineRoutes(keys);   // 간선/지선 나눠 보기
 
         // 노선 데이터가 비어있을 때 대비
@@ -275,6 +276,7 @@
 
             if (busNoEl) busNoEl.value = '';
             let ghRoutes = (typeof window.ytTimetableRoutes === 'function') ? window.ytTimetableRoutes() : [];
+            if (Array.isArray(window.ybJiseonRoutes)) ghRoutes = ghRoutes.concat(window.ybJiseonRoutes.filter(r => ghRoutes.indexOf(r) < 0));
             if (typeof window.ybLineRoutes === 'function') ghRoutes = window.ybLineRoutes(ghRoutes);
             let firstRoute = (ghRoutes.length ? sortRouteList(ghRoutes)[0] : Object.keys(routeDataMap || {})[0]) || "202평일(16대)";
             if (regRouteEl) regRouteEl.value = firstRoute;

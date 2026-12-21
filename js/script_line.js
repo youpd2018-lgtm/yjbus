@@ -26,6 +26,9 @@
   }
   function myLine() { return userLine(myName()); }
   window.ybRouteLine = routeLine;
+  // 지선 노선 이름(아직 시간표·지도 없음, 2026-12-21). tools/build_roster.py 의 JISEON 과 같게 유지
+  window.ybJiseonRoutes = ['2201평일(6대)', '2201휴일(5대)', '2202평일(4대)', '2202휴일(3대)', '2251평일(1대)', '2251휴일(1대)',
+    'e음13평일(3대)', 'e음13휴일(3대)', 'e음15평일(1대)', 'e음15휴일(1대)', 'e음16평일(1대)', 'e음16휴일(1대)'];
   window.ybUserLine = userLine;
   window.ybMyLine = myLine;
   window.ybLineAll = isAdmin;   // true면 나눠 보기 없이 모두

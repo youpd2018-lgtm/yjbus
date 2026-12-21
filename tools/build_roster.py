@@ -57,6 +57,9 @@ for i, r in enumerate(rows, 2):
         'route': r['노선명'], 'seq': r['순번'], 'time': r['근무시간']}
 if bad: print('\n'.join(bad)); sys.exit(1)
 # 검사: 노선 이름의 종류(평일/휴일/방학)와 대수가 그날 실제 운행과 맞아야 한다 (시간표가 이것으로 정해진다)
+# 지선 노선(시간표 없음). js/script_line.js 의 ybJiseonRoutes 와 같게 유지한다
+JISEON = {'2201평일(6대)', '2201휴일(5대)', '2202평일(4대)', '2202휴일(3대)', '2251평일(1대)', '2251휴일(1대)',
+          'e음13평일(3대)', 'e음13휴일(3대)', 'e음15평일(1대)', 'e음15휴일(1대)', 'e음16평일(1대)', 'e음16휴일(1대)'}
 TT = json.load(open(os.path.join(ROOT, '..', 'timetable', 'all.json'), encoding='utf-8'))['tt']
 by = {}
 for i, r in enumerate(rows, 2):
@@ -64,9 +67,10 @@ for i, r in enumerate(rows, 2):
     by.setdefault((r['근무일자'].strip(), r['노선명'].strip()), set()).add(re.sub(r'\D', '', r['순번']))
 kinds = {}
 for (d, label), seqs in sorted(by.items()):
-    m = re.fullmatch(r'(\d+[A-Z]?)(평일|휴일|방학)\((\d+)대\)', label)
+    m = re.fullmatch(r'(\d+[A-Z]?|e음\d+)(평일|휴일|방학)\((\d+)대\)', label)
     if not m: bad.append(f'{d} 노선 이름 형식 이상: {label}'); continue
-    if label not in TT: bad.append(f'{d} {label}: 시간표에 없는 노선(종류/대수 확인)')
+    # 지선(22xx·e음)은 아직 시간표가 없어 정해 둔 지선 노선 목록으로 검사한다 (2026-12-21)
+    if label not in TT and label not in JISEON: bad.append(f'{d} {label}: 시간표에 없는 노선(종류/대수 확인)')
     if seqs != {str(k) for k in range(1, int(m.group(3)) + 1)}:
         bad.append(f'{d} {label}: 순번이 1~{m.group(3)}과 다름 ({len(seqs)}개: {sorted(map(int, seqs))})')
     if m.group(1) != '204': kinds.setdefault(d, set()).add(m.group(2))
