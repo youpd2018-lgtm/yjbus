@@ -22,11 +22,24 @@
 <div class="row"><input id="no" value="2201,2202,2251,e음13,e음15,e음16" inputmode="text" placeholder="노선번호 (여러 개는 쉼표로)"><button id="go">받기</button></div>
 <div id="msg">유재필 계정으로 앱에 로그인한 폰에서 여세요. 노선번호를 넣고 [받기] → [복사] → 클로드에게 붙여 넣기.</div>
 <button class="copy" id="copy" style="display:none">복사</button>
+<div id="login" style="display:none;margin:10px 0"><div class="row"><input id="lu" placeholder="이름 (유재필)"><input id="lp" type="password" inputmode="numeric" placeholder="기사번호"></div><button id="lsave" style="width:100%">로그인 저장</button></div>
 <div id="out"></div>
 <script src="js/app-config.js"></script>
 <script src="js/gas-polyfill.js"></script>
 <script>
 var last = null;
+function pageCred() { try { var c = JSON.parse(sessionStorage.getItem('yb_tago_cred') || 'null'); return c ? '&u=' + encodeURIComponent(c.u) + '&p=' + encodeURIComponent(c.p) : ''; } catch (e) { return ''; } }
+function showLogin() { document.getElementById('login').style.display = ''; }
+document.addEventListener('DOMContentLoaded', function () {
+  if (!(window.gasCredentials && window.gasCredentials()) && !sessionStorage.getItem('yb_tago_cred')) showLogin();
+  document.getElementById('lsave').onclick = function () {
+    var u = document.getElementById('lu').value.trim(), p = document.getElementById('lp').value.trim();
+    if (!u || !p) return;
+    sessionStorage.setItem('yb_tago_cred', JSON.stringify({ u: u, p: p }));   // 이 화면에서만 씀(앱 로그인 정보는 건드리지 않음)
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('msg').textContent = '저장했어요. [받기]를 누르세요.';
+  };
+});
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
 document.getElementById('go').onclick = async function () {
   var no = document.getElementById('no').value.trim(), msg = document.getElementById('msg'), out = document.getElementById('out');
@@ -36,8 +49,12 @@ document.getElementById('go').onclick = async function () {
     var nos = no.split(/[,\s]+/).filter(Boolean), all = { success: true, routes: [], fails: [] };
     for (var i = 0; i < nos.length; i++) {
       msg.textContent = '받는 중… ' + nos[i] + ' (' + (i + 1) + '/' + nos.length + ')';
-      var j = await fetch(window.GAS_WEB_APP_URL + '?action=admin_tago_stops&route=' + encodeURIComponent(nos[i])).then(function (r) { return r.json(); }).catch(function (e) { return { success: false, error: e.message }; });
-      if (j && j.success) all.routes = all.routes.concat(j.routes); else all.fails.push(nos[i] + ': ' + ((j && j.error) || '응답 없음'));
+      var j = await fetch(window.GAS_WEB_APP_URL + '?action=admin_tago_stops&route=' + encodeURIComponent(nos[i]) + pageCred()).then(function (r) { return r.json(); }).catch(function (e) { return { success: false, error: e.message }; });
+      if (j && j.success && Array.isArray(j.routes)) all.routes = all.routes.concat(j.routes);
+      else if (j && j.success) { throw new Error('서버가 아직 새 버전이 아니에요. 저장소 Actions 탭에서 [GAS 배포 (수동)] → Run workflow를 실행하고, 끝난 뒤 다시 [받기]를 누르세요.'); }
+      else if (j && j.error === 'auth') { showLogin(); throw new Error('이 화면에서 로그인이 필요해요. 아래 칸에 이름과 기사번호를 넣고 [로그인 저장] 후 다시 [받기]를 누르세요.'); }
+      else if (j && j.error === 'forbidden') { throw new Error('관리자(유재필)만 받을 수 있어요.'); }
+      else all.fails.push(nos[i] + ': ' + ((j && (j.error || j.message)) || '응답 없음'));
     }
     if (!all.routes.length) throw new Error(all.fails.join(' / '));
     var j = all; last = all;
