@@ -63,10 +63,12 @@ function render(d) {
 }
 
 function load() {
-  return getJson('data/routemaster/ganseon/' + encodeURIComponent(sel.value) + '.json').then(render)
+  var dir = /^(22\d\d|e음)/.test(sel.value) ? 'jiseon' : 'ganseon';
+  return getJson('data/routemaster/' + dir + '/' + encodeURIComponent(sel.value) + '.json').then(render)
     .catch(function (e) { document.getElementById('sum').textContent = '불러오지 못했습니다: ' + e.message; });
 }
-getJson('data/routemaster/ganseon/index.json').then(function (idx) {
+Promise.all([getJson('data/routemaster/ganseon/index.json'), getJson('data/routemaster/jiseon/index.json').catch(function () { return {}; })]).then(function (a) {
+  var idx = Object.assign({}, a[0], a[1]);
   Object.keys(idx).forEach(function (n) { var o = document.createElement('option'); o.textContent = n; sel.appendChild(o); });
   var q = new URLSearchParams(location.search).get('route'); if (q && idx[q]) sel.value = q;
   load();

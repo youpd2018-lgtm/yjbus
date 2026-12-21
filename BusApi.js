@@ -252,9 +252,18 @@ function getTagoRouteStops(routeNo) {
   }
   try {
     var base = 'http://apis.data.go.kr/1613000/BusRouteInfoInqireService/';
-    var routes = items(getJson(base + 'getRouteNoList?serviceKey=' + key + '&cityCode=23&routeNo=' + encodeURIComponent(no) + '&numOfRows=50&_type=json'))
-      .filter(function (r) { return String(r.routeno).trim() === no; });
-    if (!routes.length) return { success: false, error: no + '번 노선을 국토부 자료에서 찾지 못함' };
+    // 이름이 조금 달라도 찾도록(공백·'번'·이음/e음 차이), 못 찾으면 비슷한 후보 이름을 알려 줌
+    function norm(x) { return String(x || '').replace(/\s|번/g, '').replace(/^이음/, 'e음').toLowerCase(); }
+    var tries = [no];
+    var m = no.match(/^e음(\d+)$/i);
+    if (m) tries.push('이음' + m[1], m[1]);
+    var routes = [], cands = [];
+    for (var ti = 0; ti < tries.length && !routes.length; ti++) {
+      var all = items(getJson(base + 'getRouteNoList?serviceKey=' + key + '&cityCode=23&routeNo=' + encodeURIComponent(tries[ti]) + '&numOfRows=100&_type=json'));
+      all.forEach(function (r) { var c = String(r.routeno) + '(' + (r.routetp || '') + ')'; if (cands.indexOf(c) < 0) cands.push(c); });
+      routes = all.filter(function (r) { return norm(r.routeno) === norm(no); });
+    }
+    if (!routes.length) return { success: false, error: no + '번 노선을 국토부 자료에서 찾지 못함' + (cands.length ? ' (비슷한 이름: ' + cands.slice(0, 15).join(', ') + ')' : ' (비슷한 이름도 없음)') };
     var out = routes.map(function (r) {
       var st = items(getJson(base + 'getRouteAcctoThrghSttnList?serviceKey=' + key + '&cityCode=23&routeId=' + encodeURIComponent(r.routeid) + '&numOfRows=500&_type=json'))
         .map(function (s) { return { ord: Number(s.nodeord), name: s.nodenm, id: s.nodeid, no: s.nodeno || '', lat: Number(s.gpslati), lng: Number(s.gpslong), updown: s.updowncd }; })
