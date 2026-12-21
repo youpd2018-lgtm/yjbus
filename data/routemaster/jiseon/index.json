@@ -1,0 +1,12 @@
+{
+ "2202": {
+  "stops": 55,
+  "totalSec": 4800,
+  "incheonSec": 4800
+ },
+ "2251": {
+  "stops": 41,
+  "totalSec": 3480,
+  "incheonSec": 3480
+ }
+}

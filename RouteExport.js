@@ -32,8 +32,9 @@ function getRouteStopsForApp(routeName, fresh) {
     if (cached) return JSON.parse(cached);
 
     // GitHub 노선 파일(data/routemaster/ganseon/<노선>.json)을 먼저 쓰고, 없을 때만 시트에서 읽는다
-    if (/^[0-9A-Za-z]+$/.test(name) && typeof ghFetchJson_ === 'function') {
-      var gh = ghFetchJson_('data/routemaster/ganseon/' + name + '.json');
+    if (/^([0-9A-Za-z]+|e음\d+)$/.test(name) && typeof ghFetchJson_ === 'function') {
+      var ghDir = /^(22\d\d|e음)/.test(name) ? 'data/routemaster/jiseon/' : 'data/routemaster/ganseon/';   // 지선은 jiseon 폴더
+      var gh = ghFetchJson_(ghDir + encodeURIComponent(name) + '.json');
       if (gh && gh.stops && gh.stops.length && gh.anchors) {
         var ghRes = { success: true, route: gh.route || name, totalSec: gh.totalSec, anchors: gh.anchors, stops: gh.stops, warn: '' };
         try { cache.put(ROUTE_STOPS_CACHE_PREFIX + name, JSON.stringify(ghRes), 300); } catch (ce) {}
