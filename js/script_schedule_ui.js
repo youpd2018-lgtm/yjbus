@@ -44,7 +44,7 @@
         let keys = (typeof window.ytTimetableRoutes === 'function') ? window.ytTimetableRoutes() : [];
         if (keys.length === 0) keys = Object.keys(routeDataMap || {});
         if (Array.isArray(window.ybJiseonRoutes)) keys = keys.concat(window.ybJiseonRoutes.filter(r => keys.indexOf(r) < 0));   // 지선 노선(시간표 없음)도 근무 등록 목록에
-        if (typeof window.ybLineRoutes === 'function') keys = window.ybLineRoutes(keys);   // 간선/지선 나눠 보기
+        // 근무일정등록 노선 목록은 간선·지선 모두 보임(2026-12-21 사용자 지시: 나눠 보기는 '모든 사용자'·'노선시간표'만)
 
         // 노선 데이터가 비어있을 때 대비
         if (keys.length === 0 && typeof defaultRouteDataMap !== 'undefined') {
@@ -277,7 +277,10 @@
             if (busNoEl) busNoEl.value = '';
             let ghRoutes = (typeof window.ytTimetableRoutes === 'function') ? window.ytTimetableRoutes() : [];
             if (Array.isArray(window.ybJiseonRoutes)) ghRoutes = ghRoutes.concat(window.ybJiseonRoutes.filter(r => ghRoutes.indexOf(r) < 0));
-            if (typeof window.ybLineRoutes === 'function') ghRoutes = window.ybLineRoutes(ghRoutes);
+            if (typeof window.ybMyLine === 'function' && window.ybMyLine() === 'jiseon' && typeof window.ybRouteLine === 'function') {
+                const mine = ghRoutes.filter(r => window.ybRouteLine(r) === 'jiseon');   // 빈 날의 기본 노선만 내 쪽 첫 노선으로
+                if (mine.length) ghRoutes = mine;
+            }
             let firstRoute = (ghRoutes.length ? sortRouteList(ghRoutes)[0] : Object.keys(routeDataMap || {})[0]) || "202평일(16대)";
             if (regRouteEl) regRouteEl.value = firstRoute;
             safeSetText('schedRouteSelectedText', firstRoute);
