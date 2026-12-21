@@ -8,5 +8,25 @@
   "stops": 41,
   "totalSec": 3480,
   "incheonSec": 3480
+ },
+ "2201": {
+  "stops": 58,
+  "totalSec": 3360,
+  "incheonSec": 3360
+ },
+ "e음13": {
+  "stops": 44,
+  "totalSec": 2160,
+  "incheonSec": 2160
+ },
+ "e음15": {
+  "stops": 42,
+  "totalSec": 1980,
+  "incheonSec": 1980
+ },
+ "e음16": {
+  "stops": 34,
+  "totalSec": 2160,
+  "incheonSec": 2160
  }
 }
