@@ -19,7 +19,7 @@
 </head>
 <body>
 <h1>국토부 노선 정류장 받기 (관리자)</h1>
-<div class="row"><input id="no" value="2202" inputmode="text" placeholder="노선번호 (예: 2202)"><button id="go">받기</button></div>
+<div class="row"><input id="no" value="2201,2202,2251,e음13,e음15,e음16" inputmode="text" placeholder="노선번호 (여러 개는 쉼표로)"><button id="go">받기</button></div>
 <div id="msg">유재필 계정으로 앱에 로그인한 폰에서 여세요. 노선번호를 넣고 [받기] → [복사] → 클로드에게 붙여 넣기.</div>
 <button class="copy" id="copy" style="display:none">복사</button>
 <div id="out"></div>
@@ -33,10 +33,15 @@ document.getElementById('go').onclick = async function () {
   if (!no) return;
   msg.textContent = '받는 중…'; out.innerHTML = ''; document.getElementById('copy').style.display = 'none';
   try {
-    var j = await fetch(window.GAS_WEB_APP_URL + '?action=admin_tago_stops&route=' + encodeURIComponent(no)).then(function (r) { return r.json(); });
-    if (!j || !j.success) throw new Error((j && j.error) || '응답 없음');
-    last = j;
-    msg.textContent = no + '번: 국토부 노선 ' + j.routes.length + '개. 아래를 확인하고 [복사]를 누르세요.';
+    var nos = no.split(/[,\s]+/).filter(Boolean), all = { success: true, routes: [], fails: [] };
+    for (var i = 0; i < nos.length; i++) {
+      msg.textContent = '받는 중… ' + nos[i] + ' (' + (i + 1) + '/' + nos.length + ')';
+      var j = await fetch(window.GAS_WEB_APP_URL + '?action=admin_tago_stops&route=' + encodeURIComponent(nos[i])).then(function (r) { return r.json(); }).catch(function (e) { return { success: false, error: e.message }; });
+      if (j && j.success) all.routes = all.routes.concat(j.routes); else all.fails.push(nos[i] + ': ' + ((j && j.error) || '응답 없음'));
+    }
+    if (!all.routes.length) throw new Error(all.fails.join(' / '));
+    var j = all; last = all;
+    msg.textContent = '국토부 노선 ' + j.routes.length + '개 받음' + (all.fails.length ? ' (못 받음: ' + all.fails.join(' / ') + ')' : '') + '. [복사]를 누르세요.';
     out.innerHTML = j.routes.map(function (r) {
       return '<h2>' + esc(r.routeNo) + ' (' + esc(r.routeId) + ') ' + esc(r.start) + ' → ' + esc(r.end) + ' · 정류장 ' + r.stops.length + '개</h2><table><tr><th>순서</th><th>정류장</th><th>ID</th><th>번호</th></tr>' +
         r.stops.map(function (s) { return '<tr><td>' + s.ord + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.id) + '</td><td>' + esc(s.no) + '</td></tr>'; }).join('') + '</table>';
