@@ -233,3 +233,36 @@ function getTrafficFlowLive() {
     return { success: false, error: itsSafeError_(err), items: [] };
   }
 }
+
+// 🚏 [관리자] 국토부(TAGO) 노선별 경유 정류장 목록 (2026-12-21, 지선 노선 파일 만들기용, tago_stops.html)
+// 노선번호로 인천(cityCode 23) 노선을 찾아, 번호가 같은 노선마다 정류장 순서·이름·ID·번호·좌표·상하행을 돌려준다.
+function getTagoRouteStops(routeNo) {
+  var key = typeof BUS_SERVICE_KEY !== 'undefined' ? BUS_SERVICE_KEY : '';
+  if (!key) return { success: false, error: 'BUS_SERVICE_KEY 없음' };
+  var no = String(routeNo || '').trim();
+  if (!no) return { success: false, error: '노선번호 없음' };
+  function getJson(url) {
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    var t = res.getContentText();
+    try { return JSON.parse(t); } catch (e) { throw new Error('응답 형식 오류: ' + t.slice(0, 200)); }
+  }
+  function items(j) {
+    var it = j && j.response && j.response.body && j.response.body.items && j.response.body.items.item;
+    return !it ? [] : (Array.isArray(it) ? it : [it]);
+  }
+  try {
+    var base = 'http://apis.data.go.kr/1613000/BusRouteInfoInqireService/';
+    var routes = items(getJson(base + 'getRouteNoList?serviceKey=' + key + '&cityCode=23&routeNo=' + encodeURIComponent(no) + '&numOfRows=50&_type=json'))
+      .filter(function (r) { return String(r.routeno).trim() === no; });
+    if (!routes.length) return { success: false, error: no + '번 노선을 국토부 자료에서 찾지 못함' };
+    var out = routes.map(function (r) {
+      var st = items(getJson(base + 'getRouteAcctoThrghSttnList?serviceKey=' + key + '&cityCode=23&routeId=' + encodeURIComponent(r.routeid) + '&numOfRows=500&_type=json'))
+        .map(function (s) { return { ord: Number(s.nodeord), name: s.nodenm, id: s.nodeid, no: s.nodeno || '', lat: Number(s.gpslati), lng: Number(s.gpslong), updown: s.updowncd }; })
+        .sort(function (a, b) { return a.ord - b.ord; });
+      return { routeNo: String(r.routeno), routeId: r.routeid, type: r.routetp || '', start: r.startnodenm || '', end: r.endnodenm || '', first: r.startvehicletime || '', last: r.endvehicletime || '', stops: st };
+    });
+    return { success: true, routeNo: no, routes: out, fetchedAt: new Date().toISOString() };
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  }
+}

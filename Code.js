@@ -68,6 +68,13 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
   }
 
+  // 💡 [관리자: 국토부 노선 정류장 목록, tago_stops.html (2026-12-21)]
+  if (e && e.parameter && e.parameter.action === 'admin_tago_stops') {
+    if (!authIsAdmin_(viewer)) return authJson_({ success: false, error: 'forbidden' });
+    const res = typeof getTagoRouteStops === 'function' ? getTagoRouteStops(e.parameter.route || '') : { success: false, error: 'getTagoRouteStops 함수 미정의' };
+    return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+  }
+
   // 💡 [노선 정류장 JSON 엔드포인트: 앱이 앵커시간으로 표준시간을 계산할 때 사용]
   if (e && e.parameter && e.parameter.action === 'get_route_stops') {
     let result;

@@ -138,7 +138,7 @@
             count = parseInt(match[1], 10);
         }
         // 새 시간표(GitHub)에 있는 노선이면 그 순번 개수를 쓴다
-        if (typeof window.ytTimetableSeqCount === 'function' && window.ytTimetableSeqCount(route) > 0) count = window.ytTimetableSeqCount(route);
+        if (typeof window.ytTimetableSeqCount === 'function' && window.ytTimetableSeqCount(route) > 0) count = match ? Math.max(count, window.ytTimetableSeqCount(route)) : window.ytTimetableSeqCount(route);   // 시간표가 일부 순번만 있어도(2202 등) 이름의 대수만큼 고를 수 있게
 
         // 1순번부터 끝 순번까지 셀렉트 박스에 추가
         for (let i = 1; i <= count; i++) {

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국토부 노선 정류장 받기</title>
+<style>
+  body { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; font-family: -apple-system, 'Noto Sans KR', sans-serif; font-size: 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; margin-bottom: 12px; }
+  input { flex: 1; font-size: 18px; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+  button { font-size: 17px; padding: 10px 16px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 700; }
+  button.copy { background: #16a34a; width: 100%; margin: 10px 0; }
+  #msg { margin: 8px 0; color: #fde047; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px; }
+  td, th { border-bottom: 1px solid #334155; padding: 5px 4px; text-align: left; }
+  h2 { font-size: 16px; margin: 16px 0 6px; color: #93c5fd; }
+</style>
+</head>
+<body>
+<h1>국토부 노선 정류장 받기 (관리자)</h1>
+<div class="row"><input id="no" value="2202" inputmode="text" placeholder="노선번호 (예: 2202)"><button id="go">받기</button></div>
+<div id="msg">유재필 계정으로 앱에 로그인한 폰에서 여세요. 노선번호를 넣고 [받기] → [복사] → 클로드에게 붙여 넣기.</div>
+<button class="copy" id="copy" style="display:none">복사</button>
+<div id="out"></div>
+<script src="js/app-config.js"></script>
+<script src="js/gas-polyfill.js"></script>
+<script>
+var last = null;
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+document.getElementById('go').onclick = async function () {
+  var no = document.getElementById('no').value.trim(), msg = document.getElementById('msg'), out = document.getElementById('out');
+  if (!no) return;
+  msg.textContent = '받는 중…'; out.innerHTML = ''; document.getElementById('copy').style.display = 'none';
+  try {
+    var j = await fetch(window.GAS_WEB_APP_URL + '?action=admin_tago_stops&route=' + encodeURIComponent(no)).then(function (r) { return r.json(); });
+    if (!j || !j.success) throw new Error((j && j.error) || '응답 없음');
+    last = j;
+    msg.textContent = no + '번: 국토부 노선 ' + j.routes.length + '개. 아래를 확인하고 [복사]를 누르세요.';
+    out.innerHTML = j.routes.map(function (r) {
+      return '<h2>' + esc(r.routeNo) + ' (' + esc(r.routeId) + ') ' + esc(r.start) + ' → ' + esc(r.end) + ' · 정류장 ' + r.stops.length + '개</h2><table><tr><th>순서</th><th>정류장</th><th>ID</th><th>번호</th></tr>' +
+        r.stops.map(function (s) { return '<tr><td>' + s.ord + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.id) + '</td><td>' + esc(s.no) + '</td></tr>'; }).join('') + '</table>';
+    }).join('');
+    document.getElementById('copy').style.display = '';
+  } catch (e) { msg.textContent = '실패: ' + e.message; }
+};
+document.getElementById('copy').onclick = function () {
+  if (!last) return;
+  var t = 'TAGO_STOPS ' + JSON.stringify(last);
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { document.getElementById('msg').textContent = '복사했어요. 클로드에게 붙여 넣으세요.'; })
+    .catch(function () { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); document.getElementById('msg').textContent = '복사했어요. 클로드에게 붙여 넣으세요.'; });
+};
+</script>
+</body>
+</html>
