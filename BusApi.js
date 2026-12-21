@@ -253,7 +253,7 @@ function getTagoRouteStops(routeNo) {
   try {
     var base = 'http://apis.data.go.kr/1613000/BusRouteInfoInqireService/';
     // 이름이 조금 달라도 찾도록(공백·'번'·이음/e음 차이), 못 찾으면 비슷한 후보 이름을 알려 줌
-    function norm(x) { return String(x || '').replace(/\s|번/g, '').replace(/^이음/, 'e음').toLowerCase(); }
+    function norm(x) { return String(x || '').replace(/\s|번/g, '').replace(/^인천/, '').replace(/^이음/, 'e음').toLowerCase(); }
     var tries = [no];
     var m = no.match(/^e음(\d+)$/i);
     if (m) tries.push('이음' + m[1], m[1]);
