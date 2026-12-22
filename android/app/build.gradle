@@ -13,6 +13,8 @@ android {
     }
 
     signingConfigs {
+        // 가상 폰 시험용 앱 전용 공개 키(정식 앱과 무관)
+        debug { storeFile file('debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
         release {
             // 서명 키는 GitHub 비밀값(ANDROID_KEYSTORE_B64 등)에서 받아 온다. 없으면 임시 키로 서명.
             def ks = System.getenv('KEYSTORE_PATH')

@@ -122,7 +122,9 @@ public class ShiftWidget extends AppWidgetProvider {
                 l2 = sb.toString();
             }
             String bm = main(b);
-            l3 = "내일 " + Dates.md(n) + " " + (b.off || b.empty ? bm : bm + (b.time.isEmpty() ? "" : " " + b.time));
+            String bt = times(ctx, b);
+            l3 = bt.isEmpty() ? "내일 " + Dates.md(n) + " " + (b.off || b.empty ? bm : bm + (b.time.isEmpty() ? "" : " " + b.time))
+                : "내일 " + bm.replace("평일", "").replace("휴일", "") + " · " + bt;
         }
         v.setTextViewText(R.id.s_line1, l1);
         v.setTextViewText(R.id.s_line2, l2);
