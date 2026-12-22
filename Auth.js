@@ -110,24 +110,14 @@ function authPublicUser_(u, withPin) {
 }
 
 // 본인과 관리자에게만 번호(핀)를 보여 준다
-// 간선/지선 나눠 보기(2026-12-17 사용자 지시): 기사 전화번호는 같은 쪽(간선끼리·지선끼리)에게만. 관리자·본인은 모두.
-// 가족은 연결된 기사의 쪽을 따른다. 긴급 연락처는 이 목록과 따로라 모두에게 보인다
+// 기사 전화번호는 간선·지선 구분 없이 모든 사용자에게 보인다(사용자 지시 2026-12-22, 12-17의 '같은 쪽에게만' 정정).
+// 가족 번호는 기존대로 숨김(authPublicUser_). 핀은 본인·관리자만.
 function authUsersFor_(viewer, users) {
   const admin = authIsAdmin_(viewer);
   const list = users.filter(function (u) { return u && u.name; });
-  let viewerLine = 'ganseon';
-  if (viewer) {
-    let base = viewer;
-    if (viewer.userType === 'family' && viewer.targetDriver) {
-      base = list.find(function (x) { return x.name === viewer.targetDriver && x.userType !== 'family'; }) || {};
-    }
-    viewerLine = authLineOf_(base);
-  }
   return list.map(function (u) {
     const self = !!viewer && viewer.name === u.name;
-    const o = authPublicUser_(u, admin || self);
-    if (o.phone && !admin && !self && o.userType !== 'family' && authLineOf_(u) !== viewerLine) delete o.phone;
-    return o;
+    return authPublicUser_(u, admin || self);
   });
 }
 
