@@ -421,7 +421,7 @@
         const me = window.currentDriver;
         if (!me) { alert('로그인 후에 사용할 수 있습니다.'); return; }
         if (me === '유재필') { alert('관리자 계정은 삭제할 수 없습니다.'); return; }
-        if (!confirm('사용자 정보를 삭제할까요?\n\n삭제하면 이 앱에 다시 로그인할 수 없고,\n다시 쓰려면 새로 가입해서 승인을 받아야 합니다.')) return;
+        if (!confirm('사용자 정보를 삭제할까요?\n\n삭제하면 이 앱에 다시 로그인할 수 없고,\n다시 쓰려면 새로 가입해서 승인을 받아야 합니다.\n\n메모와 운행 기록 등 남은 자료는 30일 안에 모두 지워집니다.')) return;
         const typed = prompt('삭제하려면 내 이름 "' + me + '" 을(를) 똑같이 입력하세요.');
         if (typed === null) return;
         if (String(typed).trim() !== me) { alert('이름이 달라서 삭제하지 않았습니다.'); return; }

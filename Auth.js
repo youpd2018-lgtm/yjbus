@@ -105,6 +105,7 @@ function authGate_(p) {
   if (AUTH_PUBLIC_ACTIONS[String(p.action || '')]) return { user: null };
   const u = authCheck_(p.u, p.p);
   if (!u) return { error: { success: false, error: 'auth', message: '로그인이 필요합니다. 앱에서 다시 로그인해 주세요.' } };
+  purgeMaybe_();   // 탈퇴한 지 오래된 사람의 자료 정리 (AccountPurge.js)
   return { user: u };
 }
 
