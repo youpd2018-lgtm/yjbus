@@ -2,6 +2,14 @@
  "items": [
   {
    "date": "2026-12-22",
+   "title": "안드로이드 앱이 나왔습니다! 설치 도와주세요 (갤럭시 폰)",
+   "images": [
+    "img/android_app.png"
+   ],
+   "link": "android.html"
+  },
+  {
+   "date": "2026-12-22",
    "title": "202·281번 신규차고지 이전 안내",
    "images": [
     "img/2026-12-22_1_1.jpg"
