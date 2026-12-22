@@ -21,7 +21,7 @@ final class Notifier {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         NotificationChannel a = new NotificationChannel(CH_ALERT, "중요 알림", NotificationManager.IMPORTANCE_HIGH);
-        a.setDescription("첫 운행 1시간 전, 근무표 변경");
+        a.setDescription("첫 운행 1시간 전, 근무표 변경, 관리자 알림");
         a.enableVibration(true);
         nm.createNotificationChannel(a);
         NotificationChannel r = new NotificationChannel(CH_RUN, "잠금 화면 근무 카운트", NotificationManager.IMPORTANCE_DEFAULT);

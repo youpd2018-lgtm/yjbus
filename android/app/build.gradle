@@ -52,3 +52,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // 관리자 알림 받기(FCM). 설정값은 res/values/firebase.xml
+    implementation 'com.google.firebase:firebase-messaging:24.1.2'
+}
