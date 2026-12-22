@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/c_root" android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:layout_weight="1" android:gravity="center" >
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" >
+<TextView android:id="@+id/c_dow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" android:layout_marginEnd="3dp" />
+<TextView android:id="@+id/c_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" />
+</LinearLayout>
+<TextView android:id="@+id/c_route" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" android:layout_marginTop="2dp" />
+<TextView android:id="@+id/c_seq" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" />
+<TextView android:id="@+id/c_start" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFC23D" android:textSize="13dp" android:textStyle="bold" android:layout_marginTop="2dp" />
+<TextView android:id="@+id/c_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFC23D" android:textSize="13dp" android:textStyle="bold" />
+<TextView android:id="@+id/c_swap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFF0B0" android:textSize="13dp" android:textStyle="bold" android:layout_marginTop="2dp" />
+<TextView android:id="@+id/c_bus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" />
+</LinearLayout>
