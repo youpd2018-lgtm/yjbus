@@ -1,0 +1,261 @@
+{
+ "route": "e음13평일(3대)",
+ "seq": "2순번",
+ "rounds": [
+  {
+   "round": 1,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "06:30",
+   "time2": "",
+   "time3": "07:26",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 2,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "07:26",
+   "time2": "",
+   "time3": "08:23",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 3,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "08:38",
+   "time2": "",
+   "time3": "09:30",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 4,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "09:30",
+   "time2": "",
+   "time3": "10:23",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 5,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "10:38",
+   "time2": "",
+   "time3": "11:30",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 6,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "11:30",
+   "time2": "",
+   "time3": "12:22",
+   "c1": "black",
+   "c2": "black",
+   "c3": "blue",
+   "dist": 0
+  },
+  {
+   "round": 7,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "13:22",
+   "time2": "",
+   "time3": "14:14",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 8,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "14:14",
+   "time2": "",
+   "time3": "15:07",
+   "c1": "black",
+   "c2": "black",
+   "c3": "yellow",
+   "dist": 0
+  },
+  {
+   "round": 9,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "15:32",
+   "time2": "",
+   "time3": "16:27",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 10,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "16:27",
+   "time2": "",
+   "time3": "17:24",
+   "c1": "black",
+   "c2": "black",
+   "c3": "blue",
+   "dist": 0
+  },
+  {
+   "round": 11,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "18:24",
+   "time2": "",
+   "time3": "19:19",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 12,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "19:19",
+   "time2": "",
+   "time3": "20:15",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 13,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "20:30",
+   "time2": "",
+   "time3": "21:22",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 14,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "21:22",
+   "time2": "",
+   "time3": "22:15",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 15,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "22:30",
+   "time2": "",
+   "time3": "23:22",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 16,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "23:22",
+   "time2": "",
+   "time3": "00:15",
+   "c1": "black",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  },
+  {
+   "round": 17,
+   "places": [
+    "영종역",
+    "중산중고",
+    "영종역"
+   ],
+   "time1": "00:35",
+   "time2": "",
+   "time3": "01:26",
+   "c1": "red",
+   "c2": "black",
+   "c3": "black",
+   "dist": 0
+  }
+ ]
+}
