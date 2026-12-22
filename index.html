@@ -1013,6 +1013,14 @@
 
       <!-- 사용자 정보 삭제: 앱을 더 이상 쓰지 않을 때 (설정 맨 아래) -->
       <div class="set-card" id="setDeleteCard" style="margin-top: 16px;">
+        <button type="button" class="set-row set-link" id="btnTerms" onclick="openTerms()">
+          <iconify-icon icon="lucide:file-check" style="font-size: 20px; color: #38bdf8;"></iconify-icon>
+          <div class="set-label">이용 약속<div class="set-sub">글을 쓸 때 지킬 점</div></div><span class="set-arrow">›</span>
+        </button>
+        <button type="button" class="set-row set-link" id="btnReport" onclick="openReport()">
+          <iconify-icon icon="lucide:flag" style="font-size: 20px; color: #facc15;"></iconify-icon>
+          <div class="set-label">신고 · 차단<div class="set-sub">불편한 글이나 음성 비서 답변을 알립니다</div></div><span class="set-arrow">›</span>
+        </button>
         <button type="button" class="set-row set-link" id="btnDeleteMe" onclick="deleteMyAccount()">
           <iconify-icon icon="lucide:user-x" style="font-size: 20px; color: #f87171;"></iconify-icon>
           <div class="set-label" style="color: #f87171;">사용자 정보 삭제 (탈퇴)<div class="set-sub">내가 직접 탈퇴합니다</div></div><span class="set-arrow">›</span>
@@ -1493,6 +1501,7 @@
     <script src="js/script_line.js"></script>
     <script src="js/script_stats_view.js"></script>
     <script src="js/script_notices.js"></script>
+    <script src="js/script_report.js"></script>
     <script src="js/script_schedule_ui.js"></script>
     <script src="js/script_gateway_memo.js"></script>
     <script src="js/script_schedule.js"></script>

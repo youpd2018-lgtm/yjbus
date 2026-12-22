@@ -422,6 +422,7 @@ function saveMemoByButton(category) {
   const ta = document.getElementById(ui.id);
   const st = document.getElementById(ui.statusId);
   if (!ta) return;
+  if (category !== 'MEMO' && window.ybTermsOk && !window.ybTermsOk(function () { saveMemoByButton(category); })) return;   // 함께 보는 메모는 처음 한 번 이용 약속 동의
   saveFolderCardMemoNow(category, ta, st, ui.sign);
   logBoardMemoHistory(category, ta.value);   // 저장할 때마다 시트에 이력 한 줄 추가
   savedMemoText[category] = ta.value;
@@ -564,6 +565,12 @@ function saveFolderCardMemoNow(category, textarea, statusText, requireSignature)
   if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.saveBoardMemo === 'function') {
     google.script.run
       .withSuccessHandler(res => {
+        if (res && res.error === 'muted') {   // 관리자가 글쓰기를 막은 사람
+          alert(res.message);
+          localStorage.removeItem(localCacheKey);
+          loadFolderMemoTab(category === 'ROUTE' ? 'route' : 'shift');
+          return;
+        }
         if (statusText) {
           statusText.innerText = "☁️ 구글시트 저장됨";
           statusText.style.color = "#22c55e";

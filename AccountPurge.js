@@ -71,17 +71,24 @@ function purgeData_(names) {
   [['운행상태', 1], ['정류장습관', 1], ['운행습관', 1], ['사용기록', 1], ['색선택', 2]].forEach(function (s) {
     purgeRows_(ss.getSheetByName(s[0]), function (r, i) { return i > 0 && has[String(r[s[1]] || '').trim()] === true; });
   });
-  // 함께 쓰는 메모는 내용은 두고 글쓴이 이름만 지운다
+  // 함께 쓰는 메모는 내용은 두고 글쓴이 이름만 지운다(이력 줄은 '시각|대상|이름' 꼴의 키에도 이름이 있다)
   var board = ss.getSheetByName('BOARD_DB');
   if (board) board.getDataRange().getDisplayValues().forEach(function (r, i) {
-    if (i > 0 && has[String(r[3] || '').trim()]) board.getRange(i + 1, 4).setValue('');
+    if (i < 1) return;
+    // 개인 메모와 그 이력은 내용까지 지운다
+    if (names.some(function (n) { return String(r[2] || '').indexOf('jpil_user_' + n + '_') >= 0; })) { board.getRange(i + 1, 1, 1, r.length).clearContent(); return; }
+    if (has[String(r[3] || '').trim()]) board.getRange(i + 1, 4).setValue('');
+    var k = String(r[2] || '').split('|');
+    if (k.length === 3 && has[k[2].trim()]) board.getRange(i + 1, 3).setValue(k[0] + '|' + k[1] + '|');
   });
-  // 오늘의 한마디: "내용 [이름]" 꼴에서 그 사람이 쓴 것만 뺀다
-  try {
-    var msgs = JSON.parse(String(loadKeyFromServer('latest_colleague_msg') || '[]'));
-    if (Array.isArray(msgs)) {
-      var left = msgs.filter(function (m) { return !names.some(function (n) { return String(m).slice(-(n.length + 2)) === '[' + n + ']'; }); });
-      if (left.length !== msgs.length) saveToServer('latest_colleague_msg', JSON.stringify(left));
-    }
-  } catch (e) { }
+  // 오늘의 한마디("내용 [이름 기사]" 꼴)와 관리자가 지운 한마디: 그 사람이 쓴 것만 뺀다
+  ['latest_colleague_msg', REPORT_REMOVED_KEY].forEach(function (k) {
+    var msgs = reportReadList_(k), left = msgs.filter(function (m) { return !has[reportAuthor_(m)]; });
+    if (left.length !== msgs.length) saveToServer(k, JSON.stringify(left));
+  });
+  // 신고 기록: 그 사람 글에 대한 신고는 지우고, 그 사람이 보낸 신고는 이름만 지운다
+  var reps = reportReadList_(REPORT_KEY);
+  if (reps.some(function (x) { return has[x.by] || has[x.author]; })) {
+    saveToServer(REPORT_KEY, JSON.stringify(reps.filter(function (x) { return !has[x.author]; }).map(function (x) { if (has[x.by]) x.by = '탈퇴한 사용자'; return x; })));
+  }
 }

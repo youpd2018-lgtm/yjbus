@@ -144,6 +144,7 @@ function createFreshRecognition() {
         
         google.script.run
           .withSuccessHandler(function (responseAnswer) {
+            if (responseAnswer) window.ybLastAi = { q: queryText, a: String(responseAnswer) };   // [신고 · 차단]에서 방금 답변을 신고할 때 쓴다
             window.geminiChatHistory.push({ role: 'user', text: queryText });
             window.geminiChatHistory.push({ role: 'model', text: responseAnswer || "말씀하신 내용을 확인하지 못했어요." });
             if (window.geminiChatHistory.length > 6) {

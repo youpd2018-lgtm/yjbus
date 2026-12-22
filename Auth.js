@@ -476,6 +476,8 @@ function authAdminApproveUser_(viewer, name) {
 // 사용자 관련 요청 처리 (doGet/doPost 공통). 해당 없으면 null
 function authHandle_(p, viewer) {
   if (authIsDemo_(viewer)) { const blocked = authDemoBlock_(p); if (blocked) return blocked; }
+  const reported = reportHandle_(p, viewer);   // 신고·차단, 함께 보는 글 저장 확인 (ContentReport.js)
+  if (reported) return reported;
   switch (String(p.action || '')) {
     case 'login_by_pin': return authLoginByPin_(p.pin);
     case 'register_driver': return authRegisterDriver_(p);

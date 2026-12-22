@@ -117,7 +117,7 @@ function _cleanExpiredTraffic() {
 function _buildUnifiedList(collegeMsgs) {
   _cleanExpiredTraffic();
   var valid = (collegeMsgs || []).filter(function(m) {
-    return m && m.trim() && m !== '__LOADING_INDICATOR__';
+    return m && m.trim() && m !== '__LOADING_INDICATOR__' && !(window.ybMsgHidden && window.ybMsgHidden(m));   // 차단한 사람의 글은 뺀다
   });
   if (valid.length === 0) valid.push('안전운행 하시고 오늘도 좋은 하루 되세요! [영종운수]');
   // 돌발·교통 정보는 메인 상단 박스에 섞지 않고 라이브 모달 메시지창에서만 보여 줌
@@ -296,6 +296,7 @@ function fallbackDirectFetch(busLat, busLon) {
 // 이제 앞쪽 돌발·정체는 js/script_traffic_link.js 가 국토부 공유 값으로 알린다.
 
 function openWriteMessagePrompt() {
+  if (window.ybTermsOk && !window.ybTermsOk(openWriteMessagePrompt)) return;   // 처음 한 번 이용 약속 동의
   const isFamily = (typeof isFamilyUser !== 'undefined' && isFamilyUser);
   const currentName = (typeof currentDriver !== 'undefined' && currentDriver) 
                         ? currentDriver 
@@ -317,6 +318,7 @@ function openWriteMessagePrompt() {
         <div style="text-align: left; font-size: 13.5px; color: #94a3b8; margin-bottom: 6px; font-weight: 500;">응원 메시지</div>
         <input id="swal-input-msg" class="swal2-input" style="margin: 0; width: 85%; font-size: 15px;" placeholder="${defaultPlaceholder}">
       `,
+      footer: '<button type="button" onclick="Swal.close(); openReport();" style="background:none; border:none; color:#94a3b8; font-size:14px; padding:8px 14px; text-decoration:underline;">신고 · 차단</button>',
       focusConfirm: false,
       showCancelButton: true,
       confirmButtonText: '남기기',
@@ -380,7 +382,12 @@ function processNewMessage(cleanMsg, customSender) {
 
   if (typeof google !== 'undefined' && google.script && google.script.run) {
     google.script.run
-      .withSuccessHandler(() => console.log("✅ 오늘의 한마디 구글시트 저장 완료"))
+      .withSuccessHandler(res => {
+        if (!res || res.error !== 'muted') return;
+        alert(res.message);   // 관리자가 글쓰기를 막은 사람
+        localStorage.removeItem('latest_colleague_msg');
+        loadLatestColleagueMessage();
+      })
       .withFailureHandler(err => console.warn("한마디 저장 지연:", err))
       .saveToServer('latest_colleague_msg', saveString);
   }
