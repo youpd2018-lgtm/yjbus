@@ -5,14 +5,15 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 
-/** 작은 위젯(3×1 칸): 오늘 노선·순번, 시작·교대 시간, 내일 근무를 작은 글씨로 */
+/** 작은 위젯: 오늘(크게)과 내일(작게) */
 public class ShiftWidgetSmall extends AppWidgetProvider {
     @Override
     public void onReceive(final Context ctx, final Intent intent) {
-        if (!AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(intent.getAction())) return;
+        final boolean net = AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(intent.getAction());
+        if (!net && !AppWidgetManager.ACTION_APPWIDGET_OPTIONS_CHANGED.equals(intent.getAction())) return;
         final PendingResult pr = goAsync();
         new Thread(() -> {
-            try { Sync.runAll(ctx); } finally { pr.finish(); }
+            try { if (net) Sync.runAll(ctx); else ShiftWidget.redraw(ctx); } finally { pr.finish(); }
         }).start();
     }
 }

@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="10dp">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-<TextView android:id="@+id/cal_title" android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FDE047" android:textSize="14dp" android:layout_weight="1" android:textStyle="bold" android:ellipsize="end" />
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:includeFontPadding="false" android:maxLines="1" android:text="시작" android:textColor="#FFFFFF" android:textSize="12dp" android:textStyle="bold" />
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:includeFontPadding="false" android:maxLines="1" android:text="교대" android:textColor="#FDE047" android:textSize="12dp" android:textStyle="bold" />
-<ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="영종운수 앱 열기" android:src="@drawable/logo" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/w_road" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="10dp" android:paddingBottom="14dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="6dp" >
+<TextView android:id="@+id/cal_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="18dp" android:textStyle="bold" />
+<TextView android:id="@+id/cal_note" android:layout_width="0dp" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" android:layout_weight="1" android:layout_marginStart="8dp" />
+<ImageView android:id="@+id/refresh" android:layout_width="40dp" android:layout_height="40dp" android:contentDescription="새로고침" android:padding="11dp" android:src="@drawable/ic_refresh" />
 </LinearLayout>
-<LinearLayout android:id="@+id/cal_days" android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:layout_weight="1" android:layout_marginTop="6dp" >
+<LinearLayout android:id="@+id/cal_rows" android:layout_width="match_parent" android:layout_height="0dp" android:orientation="vertical" android:layout_weight="1" >
 </LinearLayout>
 </LinearLayout>

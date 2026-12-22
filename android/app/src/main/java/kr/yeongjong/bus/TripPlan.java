@@ -127,10 +127,17 @@ final class TripPlan {
     }
 
     /** 메인 화면과 같은 규칙의 시작·종료·교대(노란색) 시간(화면에 보이는 글자 그대로). 없으면 빈 문자열 */
-    static final class Summary { String start = "", end = "", handover = ""; }
+    static final class Summary { String start = "", end = "", handover = "", place = ""; }
 
     private static String firstTime(JSONObject r) {
         for (int k = 1; k <= 3; k++) { String v = r.optString("time" + k).trim(); if (!v.isEmpty()) return v; }
+        return "";
+    }
+
+    /** 그 회차가 출발하는 곳(첫 시간이 적힌 칸의 장소) */
+    private static String firstPlace(JSONObject r) {
+        JSONArray pl = r.optJSONArray("places");
+        for (int k = 1; k <= 3; k++) if (!r.optString("time" + k).trim().isEmpty()) return pl == null ? "" : pl.optString(k - 1).trim();
         return "";
     }
 
@@ -159,11 +166,12 @@ final class TripPlan {
             out.handover = yt;
             if (d.time.contains("오전")) {
                 out.start = firstTime(rounds.getJSONObject(0));
+                out.place = firstPlace(rounds.getJSONObject(0));
                 out.end = yt;
             } else {
                 int ps = yi + 1;
-                if (ps < n) out.start = firstTime(rounds.getJSONObject(ps));
-                else if (yi >= 0) out.start = firstTime(rounds.getJSONObject(yi));
+                JSONObject first = ps < n ? rounds.getJSONObject(ps) : yi >= 0 ? rounds.getJSONObject(yi) : null;
+                if (first != null) { out.start = firstTime(first); out.place = firstPlace(first); }
                 out.end = lastTime(rounds.getJSONObject(n - 1));
             }
         } catch (Exception ignored) { }

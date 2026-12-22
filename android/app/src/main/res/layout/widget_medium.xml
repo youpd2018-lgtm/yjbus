@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" >
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:layout_weight="1" android:background="@drawable/w_sign_left" android:paddingStart="18dp" android:paddingEnd="12dp" android:paddingTop="16dp" android:paddingBottom="16dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/a_word" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" />
+<TextView android:id="@+id/a_note" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" android:layout_marginStart="5dp" />
+</LinearLayout>
+<TextView android:id="@+id/a_big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFC23D" android:textSize="36dp" android:textStyle="bold" android:layout_marginTop="2dp" />
+<TextView android:id="@+id/a_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFC23D" android:textSize="13dp" android:textStyle="bold" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+<TextView android:id="@+id/a_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="3dp" >
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/a_swap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFF0B0" android:textSize="13dp" android:textStyle="bold" android:layout_marginEnd="6dp" />
+<TextView android:id="@+id/a_bus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:layout_weight="1" android:background="@drawable/w_road_right" android:paddingStart="18dp" android:paddingEnd="12dp" android:paddingTop="16dp" android:paddingBottom="16dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/b_word" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" />
+<TextView android:id="@+id/b_note" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" android:layout_marginStart="5dp" />
+</LinearLayout>
+<TextView android:id="@+id/b_big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="36dp" android:textStyle="bold" android:layout_marginTop="2dp" />
+<TextView android:id="@+id/b_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+<TextView android:id="@+id/b_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="3dp" >
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/b_swap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFF0B0" android:textSize="13dp" android:textStyle="bold" android:layout_marginEnd="6dp" />
+<TextView android:id="@+id/b_bus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+<ImageView android:id="@+id/refresh" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="top|end" android:layout_marginTop="4dp" android:layout_marginEnd="4dp" android:contentDescription="새로고침" android:padding="11dp" android:src="@drawable/ic_refresh" />
+</FrameLayout>
