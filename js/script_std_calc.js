@@ -194,6 +194,12 @@
                 while (prev !== null && ts[i] < prev) ts[i] += 86400;
             }
         }
+        // 출발·도착만 있고 기점 시간이 비었으면(지선 시간표) 노선 파일의 구간시간 비율로 기점 시각을 채움
+        if (has[0] && !has[1] && has[2]) {
+            const st = r.stops, den = st[a2][4] - st[a0][4];
+            const frac = den > 0 ? (st[a1][4] - st[a0][4]) / den : 0.5;
+            ts[1] = ts[0] + (ts[2] - ts[0]) * frac; has[1] = true;
+        }
         let rows = [];
         if (has[0] && has[1]) rows = rows.concat(legRows(r, a0, a1, ts[0], ts[1], false));
         if (has[1] && has[2]) rows = rows.concat(legRows(r, a1, a2, ts[1], ts[2], has[0]));
