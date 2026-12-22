@@ -86,17 +86,6 @@ public class MainActivity extends Activity {
             AlarmService.pingRefresh();
         }
         @JavascriptInterface public boolean isApp() { return true; }
-        /** 관리자 알림을 받을 주소. 웹이 로그인한 기사 이름으로 서버에 등록한다(js/push_fcm.js) */
-        @JavascriptInterface public String pushToken() { return ShiftStore.pushToken(getApplicationContext()); }
-        @JavascriptInterface public boolean pushAllowed() {
-            return Build.VERSION.SDK_INT < 24 || getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
-        }
-        @JavascriptInterface public void openPushSettings() {
-            Intent i = Build.VERSION.SDK_INT >= 26
-                ? new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())
-                : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
-            handler.post(() -> { try { startActivity(i); } catch (Exception ignored) { } });
-        }
     }
 
     @Override
@@ -178,10 +167,6 @@ public class MainActivity extends Activity {
         });
 
         Notifier.channels(this);
-        try {   // 관리자 알림 주소 받기
-            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
-                .addOnSuccessListener(t -> ShiftStore.savePushToken(getApplicationContext(), t));
-        } catch (Exception ignored) { }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTI);
         else askBatteryOnce();

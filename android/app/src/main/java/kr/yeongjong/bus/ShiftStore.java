@@ -44,9 +44,6 @@ final class ShiftStore {
         } catch (Exception e) { return 0; }
     }
 
-    static void savePushToken(Context c, String t) { sp(c).edit().putString("pushToken", t).apply(); }
-    static String pushToken(Context c) { return sp(c).getString("pushToken", ""); }
-
     static boolean sfxOn(Context c) { return sp(c).getBoolean("sfx", true); }
 
     /** 오늘·내일 근무를 한 줄로 요약(바뀌었는지 비교용) */
