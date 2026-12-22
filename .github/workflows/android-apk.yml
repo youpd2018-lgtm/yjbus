@@ -51,3 +51,11 @@ jobs:
         if: github.ref_name != 'claude/play-store-aab'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh release create "android-build-${{ github.run_number }}" yeongjong-bus.apk --draft --title "안드로이드 앱 빌드 ${{ github.run_number }}" --notes "자동 빌드" --target "${{ github.sha }}"
+      - name: AAB를 결과 브랜치에 두기(PC에서 정식 키로 서명)
+        if: github.ref_name == 'claude/play-store-aab'
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cp yeongjong-bus.aab "$RUNNER_TEMP/out/" && cd "$RUNNER_TEMP/out"
+          echo "${{ github.sha }}" > source-commit.txt
+          git init -q -b out && git add . 
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "AAB 빌드 ${{ github.run_number }}"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" push -qf "https://github.com/${{ github.repository }}.git" out:claude/play-store-aab-build
