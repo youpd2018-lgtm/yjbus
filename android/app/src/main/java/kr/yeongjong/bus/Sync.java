@@ -7,7 +7,6 @@ final class Sync {
     static void runAll(Context c) {
         try {
             ShiftStore.fetchRemote(c);
-            Notifier.checkNotices(c);
             TripPlan.prefetch(c);
         } catch (Exception ignored) { }
         Alarms.scheduleAll(c);
