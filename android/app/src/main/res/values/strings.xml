@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">영종운수</string>
     <string name="widget_name">영종운수 근무표</string>
+    <string name="widget_small_name">영종운수 근무표 (작은 위젯)</string>
 </resources>

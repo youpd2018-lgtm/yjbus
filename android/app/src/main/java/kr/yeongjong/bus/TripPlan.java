@@ -126,6 +126,49 @@ final class TripPlan {
         return out;
     }
 
+    /** 메인 화면과 같은 규칙의 시작·종료·교대(노란색) 시간(화면에 보이는 글자 그대로). 없으면 빈 문자열 */
+    static final class Summary { String start = "", end = "", handover = ""; }
+
+    private static String firstTime(JSONObject r) {
+        for (int k = 1; k <= 3; k++) { String v = r.optString("time" + k).trim(); if (!v.isEmpty()) return v; }
+        return "";
+    }
+
+    private static String lastTime(JSONObject r) {
+        for (int k = 3; k >= 1; k--) { String v = r.optString("time" + k).trim(); if (!v.isEmpty()) return v; }
+        return "";
+    }
+
+    static Summary summary(Context c, String date) {
+        Summary out = new Summary();
+        ShiftStore.Day d = ShiftStore.lookup(c, date);
+        if (d.off || d.empty || d.routeFull.isEmpty() || d.seq.isEmpty()) return out;
+        String json = load(c, d.routeFull + "_" + d.seq, false);
+        if (json == null) return out;
+        try {
+            JSONArray rounds = new JSONObject(json).getJSONArray("rounds");
+            int n = rounds.length();
+            if (n == 0) return out;
+            int yi = -1; String yt = "";
+            for (int i = 0; i < n && yi < 0; i++) {
+                JSONObject r = rounds.getJSONObject(i);
+                for (int k = 1; k <= 3; k++) if ("yellow".equals(r.optString("c" + k))) { yi = i; yt = r.optString("time" + k).trim(); break; }
+            }
+            if (yi < 0 && n >= 3) { yi = 2; yt = lastTime(rounds.getJSONObject(2)); }
+            out.handover = yt;
+            if (d.time.contains("오전")) {
+                out.start = firstTime(rounds.getJSONObject(0));
+                out.end = yt;
+            } else {
+                int ps = yi + 1;
+                if (ps < n) out.start = firstTime(rounds.getJSONObject(ps));
+                else if (yi >= 0) out.start = firstTime(rounds.getJSONObject(yi));
+                out.end = lastTime(rounds.getJSONObject(n - 1));
+            }
+        } catch (Exception ignored) { }
+        return out;
+    }
+
     /** 오늘 + 내일 회차 */
     static List<Trip> upcoming(Context c, boolean net) {
         List<Trip> all = new ArrayList<>();
