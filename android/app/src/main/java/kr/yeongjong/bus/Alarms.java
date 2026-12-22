@@ -10,6 +10,7 @@ import java.util.List;
 /** 앱이 꺼져 있어도 울리도록 시스템 알람을 맞춘다: 첫 운행 1시간 전 알림 + 근무 2시간 전·교대·출발 12분 전 '운행 안내' 시작 */
 final class Alarms {
     static final String ACT_HOUR = "kr.yeongjong.bus.HOUR";
+    static final String ACT_SHOW = "kr.yeongjong.bus.SHOW";
     static final String ACT_START = "kr.yeongjong.bus.START";
     static final long START_LEAD = 12 * 60000L, HOUR_LEAD = 60 * 60000L;
 

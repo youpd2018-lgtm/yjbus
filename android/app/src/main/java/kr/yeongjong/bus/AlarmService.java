@@ -44,12 +44,27 @@ public class AlarmService extends Service {
         if (s != null) s.h.post(s::refreshNotification);
     }
 
+    static void pingLater() {
+        final AlarmService s = inst;
+        if (s != null) s.h.postDelayed(s::refreshNotification, 1500);
+    }
+
+    /** 첫 운행 1시간 전: 카운트 카드가 소리와 함께 위로 떠오른다. 알림이 하나뿐이라 다른 알림과 묶여 가려지지 않는다. 카운트가 안 떠 있으면 false */
+    static boolean hourAlert() {
+        final AlarmService s = inst;
+        if (s == null) return false;
+        s.h.post(() -> {
+            try { s.getSystemService(NotificationManager.class).notify(Notifier.ID_RUN, s.buildNotification(true)); } catch (Exception ignored) { }
+        });
+        return true;
+    }
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         inst = this;
-        Notification n = buildNotification();
+        Notification n = buildNotification(false);
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(Notifier.ID_RUN, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             else startForeground(Notifier.ID_RUN, n);
@@ -156,8 +171,8 @@ public class AlarmService extends Service {
     }
 
     /** 오늘 근무와 카운트. 시간은 시스템이 1초마다 알아서 줄인다 */
-    private Notification buildNotification() {
-        Notification.Builder b = Notifier.builder(this, Notifier.CH_RUN).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false);
+    private Notification buildNotification(boolean hour) {
+        Notification.Builder b = Notifier.builder(this, hour ? Notifier.CH_ALERT : Notifier.CH_RUN).setOngoing(true).setOnlyAlertOnce(!hour).setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         long now = System.currentTimeMillis();
         TripPlan.Now n = null;
@@ -168,11 +183,13 @@ public class AlarmService extends Service {
         String shift = (route + " " + n.day.seq).trim();
         String start = (n.sum.start + " " + n.sum.place).trim();
         String swap = n.sum.handover.isEmpty() ? "" : "교대 " + n.sum.handover;
+        if (hour) head = "첫 운행 1시간 전 · " + head;
         b.setContentTitle(head).setContentText(shift + " · " + start).setSubText("오늘 근무").setGroup("run");
         if (Build.VERSION.SDK_INT < 24) return b.build();
         b.setStyle(new Notification.DecoratedCustomViewStyle())
          .setCustomContentView(panel(R.layout.notif_countdown, n, now, head, shift, start + (swap.isEmpty() ? "" : " ·"), swap))
          .setCustomBigContentView(panel(R.layout.notif_countdown_big, n, now, head, shift, start, swap));
+        if (hour) b.setCustomHeadsUpContentView(panel(R.layout.notif_countdown_big, n, now, head, shift, start, swap));
         return b.build();
     }
 
@@ -195,7 +212,7 @@ public class AlarmService extends Service {
     }
 
     private void refreshNotification() {
-        try { getSystemService(NotificationManager.class).notify(Notifier.ID_RUN, buildNotification()); } catch (Exception ignored) { }
+        try { getSystemService(NotificationManager.class).notify(Notifier.ID_RUN, buildNotification(false)); } catch (Exception ignored) { }
     }
 
     @Override public void onDestroy() {

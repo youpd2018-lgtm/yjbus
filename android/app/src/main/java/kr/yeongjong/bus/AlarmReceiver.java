@@ -12,6 +12,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     public void onReceive(final Context c, Intent i) {
         final String a = i.getAction();
         if (a == null) return;
+        if (Alarms.ACT_SHOW.equals(a)) { AlarmService.pingLater(); return; }
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try {
@@ -21,7 +22,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                         TripPlan.Trip t = day.get(0);
                         // 내일 알람이 오늘 울릴 일은 없지만, 시각이 크게 어긋나면 알리지 않는다
                         long diff = t.depAt() - System.currentTimeMillis();
-                        if (diff > 0 && diff < 90 * 60000L)
+                        if (diff > 0 && diff < 90 * 60000L && !AlarmService.hourAlert())
                             Notifier.alert(c, Notifier.ID_HOUR, "첫 운행 1시간 전이에요",
                                 Dates.hm(t.depAt()) + " " + t.place[0] + " 출발");
                     }

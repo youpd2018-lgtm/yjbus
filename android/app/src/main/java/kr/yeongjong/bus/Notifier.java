@@ -28,7 +28,7 @@ final class Notifier {
         // 등급이 LOW(조용한 알림)면 잠금 화면에서 숨기는 폰이 있다. 등급은 보통으로 두고 소리와 진동만 끈다
         r.setSound(null, null);
         r.enableVibration(false);
-        nm.deleteNotificationChannel("run");
+        if (nm.getNotificationChannel("run") != null) nm.deleteNotificationChannel("run");   // 예전 등급의 채널
         r.setDescription("잠금 화면에 오늘 근무와 다음 회차 출발까지 남은 시간을 보여 줍니다");
         r.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         r.setShowBadge(false);
@@ -57,8 +57,10 @@ final class Notifier {
 
     static void alert(Context c, int id, String title, String text) {
         try {
-            // 1시간 전 알림은 3분 뒤 스스로 사라진다: 남아 있으면 잠금 화면에서 근무 카운트와 한 묶음으로 접혀 카운트가 안 보인다
-            Notification n = builder(c, CH_ALERT).setGroup("alert").setTimeoutAfter(id == ID_HOUR ? 180000L : 0L).setContentTitle(title).setContentText(text)
+            // 이 알림을 지우면 폰이 묶음째 지워 근무 카운트도 사라질 수 있어, 지울 때 카운트를 다시 띄운다
+            PendingIntent gone = PendingIntent.getBroadcast(c, 3, new Intent(c, AlarmReceiver.class).setAction(Alarms.ACT_SHOW),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification n = builder(c, CH_ALERT).setGroup("alert").setDeleteIntent(gone).setContentTitle(title).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).build();
             c.getSystemService(NotificationManager.class).notify(id, n);
         } catch (Exception ignored) { }
