@@ -570,6 +570,7 @@ window.switchAdminSubTab = function(subTab) {
   });
 
   if (subTab === 'user') {
+    if (typeof window.selectAdminMenu === 'function') window.selectAdminMenu('user');   // 공지·문의 화면이 열려 있었으면 닫는다
     if (typeof renderAdminUserManageList === 'function') { renderAdminUserManageList(); refreshAdminUsersFromServer(); }
   }
 };

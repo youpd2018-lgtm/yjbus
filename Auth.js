@@ -503,6 +503,8 @@ function authHandle_(p, viewer) {
   if (authIsDemo_(viewer)) { const blocked = authDemoBlock_(p); if (blocked) return blocked; }
   const reported = reportHandle_(p, viewer);   // 신고·차단, 함께 보는 글 저장 확인 (ContentReport.js)
   if (reported) return reported;
+  const inquiry = inquiryHandle_(p, viewer);   // 문의 · 오류 제보 (Inquiry.js)
+  if (inquiry) return inquiry;
   switch (String(p.action || '')) {
     case 'login_by_pin': return authLoginByPin_(p.pin);
     case 'register_driver': return authRegisterDriver_(p);

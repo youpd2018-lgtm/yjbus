@@ -15,6 +15,9 @@
         var nt = document.getElementById('subPageNotice');
         if (nt) nt.classList.toggle('active', which === 'notice');
         if (which === 'notice' && window.openAdminNotice) window.openAdminNotice();
+        var iq = document.getElementById('subPageInquiry');
+        if (iq) { iq.classList.toggle('active', which === 'inquiry'); iq.style.display = which === 'inquiry' ? 'block' : 'none'; }
+        if (which === 'inquiry' && window.openAdminInquiry) window.openAdminInquiry();
         if (which === 'push') { renderPickList(); renderSaved(); }
     };
 

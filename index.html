@@ -303,6 +303,9 @@
       <button class="file-tab" id="tabSettings" onclick="switchPage('settingsPage')" title="설정">
         <iconify-icon icon="mdi:cog-outline"></iconify-icon> <span>설정</span>
       </button>
+      <button class="file-tab" id="tabInquiry" onclick="openInquiry()" title="문의" style="display: none;">
+        <iconify-icon icon="lucide:message-circle"></iconify-icon> <span>문의</span>
+      </button>
       <button class="file-tab" id="tabRouteConfig" onclick="switchPage('routeConfigPage')" title="관리자"
         style="display: none; color: #facc15;" aria-label="관리자">
         <iconify-icon icon="mdi:shield-crown-outline"></iconify-icon>
@@ -974,6 +977,14 @@
         </button>
       </div>
 
+      <!-- 문의 · 오류 제보 (js/script_inquiry.js). 가족은 설정이 없어 아래 메뉴의 [문의]로 연다 -->
+      <div class="set-card" style="margin-top: 12px;">
+        <button type="button" class="set-row set-link" id="btnInquiry" onclick="openInquiry()">
+          <div class="set-label" style="font-size: 16px; font-weight: 900;">문의 · 오류 제보<div class="set-sub">앱 오류나 하고 싶은 말을 관리자에게 보냅니다</div></div>
+          <span class="set-arrow">›</span>
+        </button>
+      </div>
+
       <!-- 기타 설정: 알림 · 효과음 · 연락처 · 새로고침 · 로그아웃 -->
       <div class="set-card">
         <div class="set-row">
@@ -1055,9 +1066,10 @@
         <!-- ========================================== -->
         <!-- [3번 서브 탭 페이지] 사용자 관리 -->
         <!-- ========================================== -->
-        <div class="seg-row" id="segAdminMenu" style="margin-bottom: 12px;">
+        <div class="seg-row" id="segAdminMenu" style="margin-bottom: 12px; grid-template-columns: repeat(3, 1fr);">
           <button type="button" class="seg-btn active" data-value="user" onclick="selectAdminMenu('user')">사용자 관리</button>
           <button type="button" class="seg-btn" data-value="notice" onclick="selectAdminMenu('notice')">공지</button>
+          <button type="button" class="seg-btn" id="btnAdminInquiry" data-value="inquiry" onclick="selectAdminMenu('inquiry')">문의</button>
         </div>
 
         <div id="subPageUser" class="admin-sub-page active" style="display: block;">
@@ -1070,6 +1082,9 @@
         </div>
 
         <!-- 공지 작성: 사용자가 앱을 열면 팝업으로 보임 -->
+        <div id="subPageInquiry" class="admin-sub-page" style="display: none;">
+          <div id="adminInquiryList"></div>
+        </div>
         <div id="subPageNotice" class="admin-sub-page" style="display: none;">
           <div class="section"
             style="background: rgba(30, 41, 59, 0.7); border-radius: 10px; padding: 15px; border: 1px solid #334155;">
@@ -1502,6 +1517,7 @@
     <script src="js/script_stats_view.js"></script>
     <script src="js/script_notices.js"></script>
     <script src="js/script_report.js"></script>
+    <script src="js/script_inquiry.js"></script>
     <script src="js/script_schedule_ui.js"></script>
     <script src="js/script_gateway_memo.js"></script>
     <script src="js/script_schedule.js"></script>
