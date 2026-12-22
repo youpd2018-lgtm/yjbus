@@ -10,6 +10,8 @@
 // ================================================================
 
 const PUSH_TZ_OFFSET = '+09:00';               // 근무표 기준 시간대 (KST)
+const PUSH_FIRST_RUN_ON = false;               // 서버의 '첫 운행 1시간 전' 알림: 끔(2026-12-22 사용자 지시, 안드로이드 앱이 스스로 알림). 다시 켜려면 true
+const PUSH_APP_FRESH_DAYS = 14;                // 이 기간 안에 앱을 연 적이 있으면 '앱을 쓰는 기사'로 봄
 const PUSH_LEAD_MIN = 60;                      // 첫 운행 몇 분 전에 알릴지
 const PUSH_DEFAULT_APP_URL = 'https://youpd2018-lgtm.github.io/yjbus/';
 const PUSH_WORK_TYPES = ['정상', '대타'];       // 알림 대상 근무 형태
@@ -88,6 +90,7 @@ function pushTryParse_(v) {
 // ---------------------------------------------------------------
 
 function checkFirstRunPush() {
+  if (!PUSH_FIRST_RUN_ON) return;
   const now = new Date();
   // 검사 시간대가 아니면 시트를 읽지 않고 바로 종료 (실행 시간 한도 보호)
   if (!isPushActiveHour(Number(Utilities.formatDate(now, 'Asia/Seoul', 'H')))) return;
@@ -168,9 +171,15 @@ function pushCollectTokens_(db, driver) {
     const v = pushTryParse_(db[k]);
     if (!v || !v.token || seen[v.token]) return;
     seen[v.token] = true;
-    out.push({ token: v.token, dbKey: k });
+    out.push({ token: v.token, dbKey: k, app: v.app === 1, ua: String(v.ua || ''), at: Date.parse(v.updatedAt) || 0 });
   });
-  return out;
+  return pushDropOldWeb_(out, Date.now());
+}
+
+// 안드로이드 앱을 쓰는 기사는 같은 폰에 남은 옛 웹앱으로 한 번 더 보내지 않는다(아이폰·PC 웹앱은 그대로)
+function pushDropOldWeb_(tokens, nowMs) {
+  const app = tokens.some(function (t) { return t.app && nowMs - t.at < PUSH_APP_FRESH_DAYS * 86400000; });
+  return app ? tokens.filter(function (t) { return t.app || !/Android/.test(t.ua); }) : tokens;
 }
 
 // 오늘 이전의 발송 기록은 정리 (스크립트 속성 용량 보호)
@@ -203,6 +212,7 @@ function pushSendToTokens_(driver, tokens, msg) {
           token: t.token,
           // data 메시지: 서비스 워커(onBackgroundMessage)가 표시
           data: { title: msg.title, body: msg.body, tag: msg.tag, url: msg.url },
+          android: { priority: 'high', ttl: '86400s' },   // 안드로이드 앱
           webpush: { headers: { Urgency: 'high', TTL: '3600' } }
         }
       })

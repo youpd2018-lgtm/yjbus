@@ -7,6 +7,14 @@
   const TOKEN_LS_KEY = 'yeongjong_fcm_token';
   let messaging = null;
 
+  // 📱 안드로이드 앱(1.2부터): 앱이 받은 푸시 주소를 웹이 서버에 등록해 준다 → 관리자 알림을 앱이 직접 표시
+  function appPush() {
+    try {
+      const a = window.YJAndroid;
+      return a && typeof a.pushToken === 'function' ? { token: a.pushToken() || '', on: !!a.pushAllowed() } : null;
+    } catch (e) { return null; }
+  }
+
   function isPushSupported() {
     return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window &&
            typeof firebase !== 'undefined' && !!window.FIREBASE_CONFIG;
@@ -42,7 +50,7 @@
       try { return (JSON.parse(localStorage.getItem('yeongjong_logged_user')) || {}).name; } catch (e) { return null; }
     })();
     if (!driver || typeof google === 'undefined' || !google.script || !google.script.run) return;
-    const value = JSON.stringify({ driver: driver, token: token, updatedAt: new Date().toISOString(),
+    const value = JSON.stringify({ driver: driver, token: token, updatedAt: new Date().toISOString(), app: appPush() ? 1 : undefined,
                                    ua: navigator.userAgent.slice(0, 120) });
     google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () {})
       .saveToServer(tokenDbKey(driver, token), value);
@@ -50,6 +58,10 @@
 
   // 알림 권한 요청(사용자 클릭 필요) + 토큰 발급 + 서버 등록
   async function enablePushNotifications() {
+    if (appPush()) {
+      if (!appPush().on) window.YJAndroid.openPushSettings();   // 폰의 앱 알림 설정 화면
+      return refreshPushToken();
+    }
     if (!isPushSupported()) {
       alert('이 브라우저는 푸시 알림을 지원하지 않습니다.\n(iPhone은 홈 화면에 추가한 앱에서만 가능합니다.)');
       return null;
@@ -65,6 +77,13 @@
 
   // 권한이 이미 허용된 경우 토큰을 (재)발급하고 서버에 등록
   async function refreshPushToken() {
+    const ap = appPush();
+    if (ap) {
+      if (!ap.token || !ap.on || isFamilyLogin()) return null;
+      saveTokenToServer(ap.token);
+      updatePushButton();
+      return ap.token;
+    }
     if (!isPushSupported() || Notification.permission !== 'granted' || isFamilyLogin()) return null;
     try {
       const registration = await navigator.serviceWorker.ready;
@@ -85,6 +104,7 @@
 
   // 알림 해제: 토큰 삭제 + 서버 등록 정보 비우기
   async function disablePushNotifications() {
+    if (appPush()) { window.YJAndroid.openPushSettings(); return; }
     if (!isPushSupported()) return;
     const token = localStorage.getItem(TOKEN_LS_KEY);
     try { await getMessaging().deleteToken(); } catch (e) { console.warn('FCM 토큰 삭제 실패:', e); }
@@ -100,17 +120,19 @@
     if (typeof window.onPushStateChanged === 'function') window.onPushStateChanged();
     const btn = document.getElementById('pushBtn');
     if (!btn) return;
-    const on = 'Notification' in window && Notification.permission === 'granted' && !!localStorage.getItem(TOKEN_LS_KEY);
+    const on = isPushOn();
     btn.style.opacity = on ? '1' : '0.55';
     btn.title = on ? '푸시 알림 켜짐 (눌러서 끄기)' : '푸시 알림 켜기';
   }
 
   function isPushOn() {
+    const ap = appPush();
+    if (ap) return ap.on && !!ap.token;
     return 'Notification' in window && Notification.permission === 'granted' && !!localStorage.getItem(TOKEN_LS_KEY);
   }
 
   window.togglePushNotifications = function () {
-    const on = 'Notification' in window && Notification.permission === 'granted' && !!localStorage.getItem(TOKEN_LS_KEY);
+    const on = isPushOn();
     return on ? disablePushNotifications() : enablePushNotifications();
   };
   window.refreshPushToken = refreshPushToken;
@@ -124,6 +146,11 @@
   function autoAskOnFirstTouch() {
     const handler = function () {
       try {
+        if (appPush()) {   // 앱: 로그인한 뒤 첫 터치 때 한 번 등록(그 뒤로는 앱을 열 때마다 갱신)
+          const w = JSON.parse(localStorage.getItem('yeongjong_logged_user') || 'null');
+          if (w && w.name) { cleanup(); refreshPushToken(); }
+          return;
+        }
         if (!isPushSupported() || Notification.permission === 'denied') { cleanup(); return; }
         let u = null;
         try { u = JSON.parse(localStorage.getItem('yeongjong_logged_user')); } catch (e) { }
