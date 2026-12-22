@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -21,6 +22,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 
 /** 영종운수 앱 껍데기: 웹 주소를 그대로 열고, 위젯에 쓸 근무 정보를 웹 화면에서 읽어 온다. */
 public class MainActivity extends Activity {
@@ -90,7 +93,23 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0F172A"));
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#0F172A"));
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // 안드로이드 15부터 앱이 상태바·내비게이션바 밑까지 그려지므로, 가려지는 만큼(키보드 포함) 안쪽으로 띄운다
+        if (Build.VERSION.SDK_INT >= 35) {
+            root.setOnApplyWindowInsetsListener((v, in) -> {
+                android.graphics.Insets b = in.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(root);
+        // 안드로이드 16부터 onBackPressed가 불리지 않으므로 새 방식으로 뒤로 가기를 받는다
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -220,7 +239,11 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
-    @Override public void onBackPressed() {
+    /** 안드로이드 12 이하의 뒤로 가기 */
+    @Override public void onBackPressed() { goBack(); }
+
+    private void goBack() {
+        if (web == null) return;
         if (web.canGoBack()) web.goBack(); else moveTaskToBack(true);
     }
 
