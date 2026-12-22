@@ -169,39 +169,39 @@ public class MainActivity extends Activity {
         Notifier.channels(this);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTI);
-        else askBatteryOnce();
+        else askExactAlarm();
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(HOME);
     }
 
-    /** 배터리 절약 대상에서 빼 달라고 묻는다(화면이 꺼져도 알림음이 울리게). 거절했으면 하루에 한 번만 까닭을 알리고 다시 묻는다 */
-    private void askBatteryOnce() {
+    /** [알람 및 리마인더] 허용을 묻는다(화면이 꺼져도 제시간에 알림음이 울리게). 거절했으면 하루에 한 번만 까닭을 알리고 다시 묻는다 */
+    private void askExactAlarm() {
         try {
             android.content.SharedPreferences sp = getSharedPreferences("yj", MODE_PRIVATE);
-            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
-            if (Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+            android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) return;
             String today = Dates.ymd(Dates.plusDays(0));
-            if (sp.getBoolean("bat_never", false) || today.equals(sp.getString("bat_day", ""))) return;
-            boolean again = sp.contains("bat_day");
-            sp.edit().putString("bat_day", today).apply();
+            if (sp.getBoolean("alarm_never", false) || today.equals(sp.getString("alarm_day", ""))) return;
+            boolean again = sp.contains("alarm_day");
+            sp.edit().putString("alarm_day", today).apply();
             android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
                 .setTitle("출발 알림음을 켜 주세요")
-                .setMessage("화면이 꺼져 있어도 제시간에 알림음이 울리려면, 다음 화면에서 [허용]을 눌러 주세요.")
+                .setMessage("화면이 꺼져 있어도 제시간에 알림음이 울리려면, 다음 화면에서 스위치를 켜 주세요.\n켠 뒤에는 뒤로 가기를 누르면 됩니다.")
                 .setPositiveButton("다음", (d, w) -> {
                     try {
-                        startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                             Uri.parse("package:" + getPackageName())));
                     } catch (Exception ignored) { }
                 })
                 .setNegativeButton("나중에", null);
-            if (again) b.setNeutralButton("다시 묻지 않기", (d, w) -> sp.edit().putBoolean("bat_never", true).apply());
+            if (again) b.setNeutralButton("다시 묻지 않기", (d, w) -> sp.edit().putBoolean("alarm_never", true).apply());
             b.show();
         } catch (Exception ignored) { }
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
-        if (code == REQ_NOTI) { askBatteryOnce(); return; }
+        if (code == REQ_NOTI) { askExactAlarm(); return; }
         boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
         if (code == REQ_LOC && pendingGeo != null) {
             pendingGeo.invoke(pendingGeoOrigin, ok, false); pendingGeo = null;

@@ -19,7 +19,8 @@ public class ShiftWidget extends AppWidgetProvider {
         String a = intent.getAction();
         if (a == null) return;
         final boolean net = AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(a) || ACTION_REFRESH.equals(a)
-            || Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a);
+            || Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)
+            || "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(a);   // 허용을 켜면 바로 알람을 다시 맞춘다
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try {

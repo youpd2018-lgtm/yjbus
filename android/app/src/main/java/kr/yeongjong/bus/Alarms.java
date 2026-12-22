@@ -23,7 +23,7 @@ final class Alarms {
     private static void set(Context c, AlarmManager am, String action, int code, long at) {
         PendingIntent p = pi(c, action, code);
         if (at <= 0) { am.cancel(p); return; }
-        // 알람 시계 방식: 절전 모드에서도 정확한 시각에 울린다. 안드로이드 12부터는 배터리 제한 해제를 허용한 앱만 쓸 수 있다
+        // 알람 시계 방식: 절전 모드에서도 정확한 시각에 울린다. 안드로이드 12부터는 [알람 및 리마인더]를 허용한 앱만 쓸 수 있다
         try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, Notifier.openApp(c)), p); }
         catch (SecurityException e) {   // 허용하지 않은 폰: 조금 늦을 수 있지만 알림은 오게 한다
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
