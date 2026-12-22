@@ -32,7 +32,11 @@ jobs:
             echo "::warning::서명 키 비밀값이 없어 임시 키로 서명합니다"
           fi
       - name: APK·AAB 빌드
-        run: gradle -p android assembleRelease bundleRelease assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          gradle -p android assembleRelease bundleRelease assembleDebug --no-daemon 2>&1 | tee build.log || {
+            # 실패하면 오류 글을 로그인 없이도 보이게 남긴다
+            grep -nE 'error:|Error:|What went wrong|Could not|FAILED' -A2 build.log | head -8 | while read -r l; do echo "::error::$l"; done; exit 1; }
       - name: 파일 이름 정리
         run: cp android/app/build/outputs/apk/release/app-release.apk yeongjong-bus.apk && cp android/app/build/outputs/bundle/release/app-release.aab yeongjong-bus.aab
       - name: 결과 확인(버전·서명)

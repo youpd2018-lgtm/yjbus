@@ -49,7 +49,7 @@ public class AlarmService extends Service {
         if (s != null) s.h.postDelayed(s::refreshNotification, 1500);
     }
 
-    /** 첫 운행 1시간 전: 카운트 카드가 소리와 함께 위로 떠오른다. 알림이 하나뿐이라 다른 알림과 묶여 가려지지 않는다. 카운트가 안 떠 있으면 false */
+    /** 첫 운행 1시간 전: 카운트 카드가 소리와 함께 위로 떠오른다. 알림을 하나만 써서 다른 알림과 묶여 가려지지 않는다. 카운트가 안 떠 있으면 false */
     static boolean hourAlert() {
         final AlarmService s = inst;
         if (s == null) return false;
