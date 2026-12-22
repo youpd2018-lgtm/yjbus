@@ -207,7 +207,7 @@ final class WidgetViews {
         float w = width(o, 342), cw = (w - 24) / 7f, ch = (height(o, 554) - 78) / rows;
         // 칸이 낮으면 순번 줄, 그다음 차량 줄을 빼서 시작·출발지·교대는 늘 보이게 한다
         boolean seq = ch >= 74, bus = ch >= 60;
-        float k = scale(cw / 45f, ch / (seq ? 90f : bus ? 75f : 60f), 1.25f);
+        float k = scale(cw / 45f, ch / (seq ? 95f : bus ? 75f : 60f), 1.25f);
         c.add(Calendar.DAY_OF_MONTH, -lead);
         v.removeAllViews(R.id.cal_rows);
         for (int r = 0; r < rows; r++) {

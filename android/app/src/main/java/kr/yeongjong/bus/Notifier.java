@@ -14,7 +14,7 @@ import java.util.Calendar;
 /** 알림 만들기: 중요 알림(소리·화면 위 팝업)과 운행 중 알림(잠금 화면에 보이는 조용한 알림) */
 final class Notifier {
     static final String CH_ALERT = "alert";
-    static final String CH_RUN = "run";
+    static final String CH_RUN = "run2";
     static final int ID_RUN = 100, ID_HOUR = 101, ID_SHIFT = 102;
 
     static void channels(Context c) {
@@ -24,7 +24,11 @@ final class Notifier {
         a.setDescription("첫 운행 1시간 전, 근무표 변경");
         a.enableVibration(true);
         nm.createNotificationChannel(a);
-        NotificationChannel r = new NotificationChannel(CH_RUN, "운행 중 안내", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel r = new NotificationChannel(CH_RUN, "잠금 화면 근무 카운트", NotificationManager.IMPORTANCE_DEFAULT);
+        // 등급이 LOW(조용한 알림)면 잠금 화면에서 숨기는 폰이 있다. 등급은 보통으로 두고 소리와 진동만 끈다
+        r.setSound(null, null);
+        r.enableVibration(false);
+        nm.deleteNotificationChannel("run");
         r.setDescription("잠금 화면에 오늘 근무와 다음 회차 출발까지 남은 시간을 보여 줍니다");
         r.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         r.setShowBadge(false);
