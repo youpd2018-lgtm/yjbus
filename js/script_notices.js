@@ -1,6 +1,6 @@
 // ================================================================
 // 📋 [공고문] 근무정보 > 공고문 : data/notices/index.json 의 이미지를 최신 날짜순으로 보여 주고, 누르면 전체 화면
-// - 공고 추가는 tools/add_notice.py (회사가 밴드에 올린 공고 이미지를 그대로 올림)
+// - 공고 추가는 tools/add_notice.py (회사가 밴드에 올린 공고 이미지를 그대로 올림). link 가 있는 공고는 사진 대신 그 화면을 연다(android.html = 안드로이드 앱 참여 안내)
 // ================================================================
 (function () {
   const BASE = 'data/notices/';
@@ -168,7 +168,7 @@
         box.style.maxHeight = els.length > 5 ? (h5 > 0 ? h5 : 480) + 'px' : '';
         box.scrollTop = 0;
         box.querySelectorAll('.yb-notice-item').forEach(b => {
-          b.onclick = function () { const it = items[+b.getAttribute('data-i')]; markSeen(nid(it)); paintBadges(items); b.querySelectorAll('span span').forEach(function (e) { if (e.textContent === 'NEW') e.remove(); }); openFull(it.images.map(x => BASE + x), it.title); };
+          b.onclick = function () { const it = items[+b.getAttribute('data-i')]; markSeen(nid(it)); paintBadges(items); b.querySelectorAll('span span').forEach(function (e) { if (e.textContent === 'NEW') e.remove(); }); if (it.link) location.href = it.link; else openFull(it.images.map(x => BASE + x), it.title); };
         });
       })
       .catch(() => {
