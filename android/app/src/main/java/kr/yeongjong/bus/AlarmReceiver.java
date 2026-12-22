@@ -16,7 +16,9 @@ public class AlarmReceiver extends BroadcastReceiver {
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try {
-                if (Alarms.ACT_HOUR.equals(a)) {
+                if (Alarms.ACT_TICK.equals(a)) {
+                    ShiftWidget.redraw(c);
+                } else if (Alarms.ACT_HOUR.equals(a)) {
                     List<TripPlan.Trip> day = TripPlan.forDate(c, Dates.ymd(Dates.plusDays(0)), false);
                     if (!day.isEmpty()) {
                         TripPlan.Trip t = day.get(0);

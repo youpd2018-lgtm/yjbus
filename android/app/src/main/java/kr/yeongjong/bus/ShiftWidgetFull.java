@@ -5,8 +5,8 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 
-/** 월간 위젯: 이번 달 근무와 휴무 달력 */
-public class ShiftWidgetMonth extends AppWidgetProvider {
+/** 제일 큰 위젯: 위에 이번 주 일정, 아래에 시간 카운트 */
+public class ShiftWidgetFull extends AppWidgetProvider {
     @Override
     public void onReceive(final Context ctx, final Intent intent) {
         final boolean net = AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(intent.getAction());

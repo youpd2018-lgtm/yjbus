@@ -144,13 +144,15 @@ public class AlarmService extends Service {
     }
 
     private void fire() {
+        boolean passed = false;
         long now = System.currentTimeMillis();
         while (pos < evs.size() && evs.get(pos).at <= now + 200) {
             Ev e = evs.get(pos++);
+            if (e.sound == null) passed = true;
             if (e.sound != null && now - e.at < 3000) play(e.sound);
         }
         refreshNotification();
-        ShiftWidget.redraw(getApplicationContext());
+        if (passed) new Thread(() -> ShiftWidget.redraw(getApplicationContext())).start();
         loop();
     }
 

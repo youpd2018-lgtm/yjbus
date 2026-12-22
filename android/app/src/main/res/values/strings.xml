@@ -4,5 +4,5 @@
     <string name="widget_name">2. 오늘·내일 근무</string>
     <string name="widget_small_name">1. 오늘 근무 (작게)</string>
     <string name="widget_week_name">3. 이번 주 근무</string>
-    <string name="widget_month_name">4. 이번 달 근무</string>
+    <string name="widget_full_name">4. 이번 주 + 시간 카운트</string>
 </resources>

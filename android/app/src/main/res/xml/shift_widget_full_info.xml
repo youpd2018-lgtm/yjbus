@@ -9,5 +9,5 @@
     android:updatePeriodMillis="1800000"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/preview_month"
-    android:initialLayout="@layout/widget_month" />
+    android:previewImage="@drawable/preview_full"
+    android:initialLayout="@layout/widget_full" />

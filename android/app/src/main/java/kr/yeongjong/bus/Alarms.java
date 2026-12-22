@@ -10,6 +10,7 @@ import java.util.List;
 /** 앱이 꺼져 있어도 울리도록 시스템 알람을 맞춘다: 첫 운행 1시간 전 알림 + 교대·출발 12분 전 '운행 안내' 다시 맞추기 */
 final class Alarms {
     static final String ACT_HOUR = "kr.yeongjong.bus.HOUR";
+    static final String ACT_TICK = "kr.yeongjong.bus.TICK";
     static final String ACT_SHOW = "kr.yeongjong.bus.SHOW";
     static final String ACT_START = "kr.yeongjong.bus.START";
     static final long START_LEAD = 12 * 60000L, HOUR_LEAD = 60 * 60000L;
@@ -43,6 +44,10 @@ final class Alarms {
                 if (n.handAt > now && (next == 0 || n.handAt < next)) next = n.handAt;
             }
             set(c, am, ACT_START, 10, next);
+
+            // 교대가 첫 운행보다 1시간 넘게 이르면 그 시각에 위젯만 다시 그린다
+            TripPlan.Now t = TripPlan.nowOf(c, Dates.ymd(Dates.plusDays(0)), now);
+            set(c, am, ACT_TICK, 12, t != null && t.handAt > now && t.handAt < t.showFrom ? t.handAt : 0);
 
             // 첫 운행 1시간 전: 오늘 첫 회차(아직 안 지났으면), 아니면 내일 첫 회차
             long hour = 0;
