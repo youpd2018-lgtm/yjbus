@@ -1,8 +1,10 @@
 package kr.yeongjong.bus;
 
 import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -20,21 +22,39 @@ final class CalendarViews {
 
     private static String route(ShiftStore.Day d) { return d.route.replace("평일", "").replace("휴일", "").trim(); }
 
-    /** 근무 글자 세 줄(노선·순번·오전/오후). 휴무나 연차 등은 첫 줄에만, 근무표가 없으면 비움 */
-    private static void fill(RemoteViews v, ShiftStore.Day d, boolean showSeq) {
-        String a = "", b = "", t = "";
+    /** 주간·월간 위젯이 홈 화면에 있으면, 시작·교대 시간을 보여 줄 날들의 시간표를 미리 받아 둔다. 별도 스레드에서 */
+    static void prefetch(Context ctx) {
+        AppWidgetManager m = AppWidgetManager.getInstance(ctx);
+        boolean week = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetWeek.class)).length > 0;
+        boolean month = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetMonth.class)).length > 0;
+        if (!week && !month) return;
+        ShiftStore.Book book = new ShiftStore.Book(ctx);
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_MONTH, -col(c));
+        for (int i = 0; i < 7; i++) { TripPlan.prefetch(ctx, book.get(Dates.ymd(c))); c.add(Calendar.DAY_OF_MONTH, 1); }
+        if (!month) return;
+        c = Calendar.getInstance();
+        int last = c.getActualMaximum(Calendar.DAY_OF_MONTH);
+        for (int i = 1; i <= last; i++) { c.set(Calendar.DAY_OF_MONTH, i); TripPlan.prefetch(ctx, book.get(Dates.ymd(c))); }
+    }
+
+    /** 근무 글자(노선 / 오전·오후 순번 / 시작 시간 / 교대 시간). 휴무나 연차 등은 첫 줄에만, 근무표가 없으면 "-" */
+    private static void fill(Context ctx, RemoteViews v, ShiftStore.Day d, boolean showSeq) {
+        String a = "", b = "";
+        TripPlan.Summary s = TripPlan.summary(ctx, d);
         int ca = 0xFFFFFFFF;
         if (d.off) { a = "휴무"; ca = OFF; }
         else if (d.empty) {
             a = d.workType.isEmpty() || "정상".equals(d.workType) ? "-" : d.workType;
             ca = "-".equals(a) ? DIM : OFF;
-        } else { a = route(d); b = d.seq; t = d.time; }
+        } else { a = route(d); b = (d.time + " " + d.seq.replace("순번", "")).trim(); }
         v.setTextViewText(R.id.c_route, a);
         v.setTextColor(R.id.c_route, ca);
         v.setTextViewText(R.id.c_seq, b);
         v.setViewVisibility(R.id.c_seq, showSeq ? View.VISIBLE : View.GONE);
-        v.setTextViewText(R.id.c_time, t);
-        v.setTextColor(R.id.c_time, t.contains("오전") ? AM : PM);
+        v.setTextColor(R.id.c_seq, d.time.contains("오전") ? AM : PM);
+        v.setTextViewText(R.id.c_start, s.start);
+        v.setTextViewText(R.id.c_swap, s.handover);
     }
 
     private static void common(Context ctx, RemoteViews v, String title) {
@@ -58,7 +78,7 @@ final class CalendarViews {
             x.setTextColor(R.id.c_dow, dowColor(i));
             x.setTextViewText(R.id.c_date, String.valueOf(c.get(Calendar.DAY_OF_MONTH)));
             x.setTextColor(R.id.c_date, dowColor(i));
-            fill(x, book.get(key), true);
+            fill(ctx, x, book.get(key), true);
             if (key.equals(today)) x.setInt(R.id.c_root, "setBackgroundResource", R.drawable.today_bg);
             v.addView(R.id.cal_days, x);
             c.add(Calendar.DAY_OF_MONTH, 1);
@@ -76,9 +96,9 @@ final class CalendarViews {
         String title = c.get(Calendar.YEAR) + "년 " + (month + 1) + "월 근무";
         c.set(Calendar.DAY_OF_MONTH, 1);
         int lead = col(c), rows = (lead + last + 6) / 7;
-        // 세로 화면의 실제 높이로 한 칸 높이를 셈해, 낮으면 순번 줄을 빼서 글자가 잘리지 않게 한다
+        // 세로 화면의 실제 높이로 한 칸 높이를 셈해, 낮으면 순번 줄을 빼서 시작·교대 시간이 잘리지 않게, 넉넉하면 글자를 키운다
         int h = opt == null ? 0 : opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
-        boolean showSeq = h == 0 || (h - 70) / rows >= 62;
+        boolean showSeq = h == 0 || (h - 70) / rows >= 73, big = h > 0 && (h - 70) / rows >= 86;
         c.add(Calendar.DAY_OF_MONTH, -lead);
         v.removeAllViews(R.id.cal_weeks);
         int off = 0, work = 0;
@@ -92,7 +112,12 @@ final class CalendarViews {
                     if (d.off) off++; else if (!d.empty) work++;
                     x.setTextViewText(R.id.c_date, String.valueOf(c.get(Calendar.DAY_OF_MONTH)));
                     x.setTextColor(R.id.c_date, dowColor(i));
-                    fill(x, d, showSeq);
+                    fill(ctx, x, d, showSeq);
+                    if (big) {
+                        x.setTextViewTextSize(R.id.c_date, TypedValue.COMPLEX_UNIT_DIP, 12);
+                        x.setTextViewTextSize(R.id.c_route, TypedValue.COMPLEX_UNIT_DIP, 15);
+                        for (int id : new int[]{R.id.c_seq, R.id.c_start, R.id.c_swap}) x.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, 13);
+                    }
                     if (key.equals(today)) x.setInt(R.id.c_root, "setBackgroundResource", R.drawable.today_bg);
                 }
                 line.addView(R.id.cal_row, x);

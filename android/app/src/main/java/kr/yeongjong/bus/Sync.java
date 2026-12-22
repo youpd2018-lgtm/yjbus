@@ -8,6 +8,7 @@ final class Sync {
         try {
             ShiftStore.fetchRemote(c);
             TripPlan.prefetch(c);
+            CalendarViews.prefetch(c);
         } catch (Exception ignored) { }
         Alarms.scheduleAll(c);
         ShiftWidget.redraw(c);

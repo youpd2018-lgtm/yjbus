@@ -139,9 +139,10 @@ final class TripPlan {
         return "";
     }
 
-    static Summary summary(Context c, String date) {
+    static Summary summary(Context c, String date) { return summary(c, ShiftStore.lookup(c, date)); }
+
+    static Summary summary(Context c, ShiftStore.Day d) {
         Summary out = new Summary();
-        ShiftStore.Day d = ShiftStore.lookup(c, date);
         if (d.off || d.empty || d.routeFull.isEmpty() || d.seq.isEmpty()) return out;
         String json = load(c, d.routeFull + "_" + d.seq, false);
         if (json == null) return out;
@@ -178,6 +179,11 @@ final class TripPlan {
     }
 
     static void prefetch(Context c) { upcoming(c, true); }
+
+    /** 이 근무의 시간표를 인터넷에서 받아 둔다(이미 새것이면 받지 않음) */
+    static void prefetch(Context c, ShiftStore.Day d) {
+        if (!d.off && !d.empty && !d.routeFull.isEmpty() && !d.seq.isEmpty()) load(c, d.routeFull + "_" + d.seq, true);
+    }
 
     /** 회차의 포인트(출발·기점·도착)들 */
     static List<Point> points(List<Trip> trips) {

@@ -3,6 +3,8 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <TextView android:id="@+id/cal_title" android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FDE047" android:textSize="14dp" android:layout_weight="1" android:textStyle="bold" android:ellipsize="end" />
 <TextView android:id="@+id/cal_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#94A3B8" android:textSize="11dp" android:layout_marginEnd="6dp" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:includeFontPadding="false" android:maxLines="1" android:text="시작" android:textColor="#FFFFFF" android:textSize="12dp" android:textStyle="bold" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:includeFontPadding="false" android:maxLines="1" android:text="교대" android:textColor="#FDE047" android:textSize="12dp" android:textStyle="bold" />
 <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="영종운수 앱 열기" android:src="@drawable/logo" />
 </LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp" >

@@ -65,6 +65,13 @@ public class ShiftWidget extends AppWidgetProvider {
         return sb.toString();
     }
 
+    /** 시작·교대 시간(모든 위젯에 반드시 보임) */
+    private static String times(Context ctx, ShiftStore.Day d) {
+        TripPlan.Summary s = TripPlan.summary(ctx, d);
+        if (s.start.isEmpty()) return "";
+        return "시작 " + s.start + (s.handover.isEmpty() ? "" : " · 교대 " + s.handover);
+    }
+
     /** 오늘의 다음 포인트(예: 다음 출발 14:20 T1장기주차장) */
     private static String nextLine(Context ctx, ShiftStore.Day today) {
         if (today.off || today.empty) return "";
@@ -78,7 +85,8 @@ public class ShiftWidget extends AppWidgetProvider {
     /** 내일 근무. 휴무이면 그다음 근무일도 같이 보여 줌 */
     private static String tomorrowLine(Context ctx, ShiftStore.Day b) {
         String s = main(b);
-        String sb = sub(b);
+        String sb = times(ctx, b);
+        if (sb.isEmpty()) sb = sub(b);
         if (!sb.isEmpty()) return s + "  ·  " + sb;
         if (b.off) {
             for (int i = 2; i <= 14; i++) {
@@ -142,14 +150,15 @@ public class ShiftWidget extends AppWidgetProvider {
         } else {
             ShiftStore.Day a = ShiftStore.lookup(ctx, Dates.ymd(t));
             ShiftStore.Day b = ShiftStore.lookup(ctx, Dates.ymd(n));
-            v.setTextViewText(R.id.today_label, "오늘 " + Dates.md(t));
+            v.setTextViewText(R.id.today_label, "오늘 " + Dates.md(t) + (sub(a).isEmpty() ? "" : "  ·  " + sub(a)));
             v.setTextViewText(R.id.today_main, main(a));
-            v.setTextViewText(R.id.today_sub, sub(a));
-            v.setViewVisibility(R.id.today_sub, sub(a).isEmpty() ? View.GONE : View.VISIBLE);
+            String tm = times(ctx, a);
+            v.setTextViewText(R.id.today_sub, tm);
+            v.setViewVisibility(R.id.today_sub, tm.isEmpty() ? View.GONE : View.VISIBLE);
             String nl = nextLine(ctx, a);
             v.setTextViewText(R.id.today_next, nl);
             v.setViewVisibility(R.id.today_next, nl.isEmpty() ? View.GONE : View.VISIBLE);
-            v.setTextViewText(R.id.tomorrow_label, "내일 " + Dates.md(n));
+            v.setTextViewText(R.id.tomorrow_label, "내일 " + Dates.md(n) + (sub(b).isEmpty() ? "" : "  ·  " + sub(b)));
             v.setTextViewText(R.id.tomorrow_main, tomorrowLine(ctx, b));
         }
 
