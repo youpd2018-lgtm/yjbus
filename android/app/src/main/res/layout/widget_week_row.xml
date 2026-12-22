@@ -2,15 +2,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/r_root" android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:layout_weight="1" android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" >
 <TextView android:id="@+id/r_dow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" android:layout_marginEnd="7dp" />
 <TextView android:id="@+id/r_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" android:minWidth="24dp" />
-<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="38" android:gravity="start" >
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="37" android:gravity="start" >
 <TextView android:id="@+id/r_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFFFFF" android:textSize="13dp" android:textStyle="bold" />
 <TextView android:id="@+id/r_bus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" />
 </LinearLayout>
-<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="34" android:gravity="start" >
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="31" android:gravity="start" >
 <TextView android:id="@+id/r_start" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFC23D" android:textSize="13dp" android:textStyle="bold" />
 <TextView android:id="@+id/r_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFC23D" android:textSize="13dp" />
 </LinearLayout>
-<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="20" android:gravity="end" >
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="24" android:gravity="end" >
 <TextView android:id="@+id/r_swap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#FFF0B0" android:textSize="13dp" android:textStyle="bold" />
 <TextView android:id="@+id/r_word" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="" android:textColor="#C7FFFFFF" android:textSize="13dp" />
 </LinearLayout>

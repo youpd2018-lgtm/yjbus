@@ -184,7 +184,7 @@ final class WidgetViews {
             put(x, R.id.r_bus, d.bus, 13 * k, 99);
             put(x, R.id.r_start, d.start, 20 * k, 0.27f * w);
             put(x, R.id.r_place, d.place, 13 * k, 0.27f * w);
-            put(x, R.id.r_swap, d.swap, 15 * k, 99);
+            put(x, R.id.r_swap, d.swap, 18 * k, 0.2f * w);
             put(x, R.id.r_word, d.swap.isEmpty() ? "" : "교대", 12 * k, 99);
             if (key.equals(today)) x.setInt(R.id.r_root, "setBackgroundResource", R.drawable.w_today);
             v.addView(R.id.cal_rows, x);
