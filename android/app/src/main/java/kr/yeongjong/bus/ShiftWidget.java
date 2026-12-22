@@ -99,9 +99,9 @@ public class ShiftWidget extends AppWidgetProvider {
             ShiftStore.Day a = ShiftStore.lookup(ctx, Dates.ymd(t));
             ShiftStore.Day b = ShiftStore.lookup(ctx, Dates.ymd(n));
             if (a.off || a.empty) {
-                l1 = "오늘 " + main(a);
+                l1 = "오늘 " + Dates.md(t) + " " + main(a);
             } else {
-                l1 = "오늘 " + main(a) + (a.time.isEmpty() ? "" : " · " + a.time);
+                l1 = "오늘 " + Dates.md(t) + " " + main(a) + (a.time.isEmpty() ? "" : " " + a.time);
                 TripPlan.Summary s = TripPlan.summary(ctx, Dates.ymd(t));
                 StringBuilder sb = new StringBuilder();
                 if (!s.start.isEmpty()) sb.append("시작 ").append(s.start);

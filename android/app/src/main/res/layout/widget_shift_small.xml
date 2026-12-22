@@ -25,7 +25,7 @@
             android:ellipsize="end"
             android:text="-"
             android:textColor="#FDE047"
-            android:textSize="14sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -45,8 +45,8 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:text=""
-            android:textColor="#94A3B8"
-            android:textSize="10sp" />
+            android:textColor="#CBD5E1"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <ImageView
