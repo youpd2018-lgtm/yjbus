@@ -204,26 +204,21 @@ final class WidgetViews {
     /** 4. 제일 큰 위젯: 위에 이번 주, 아래에 시간 카운트. 카운트는 조건 없이 늘 보인다(휴무·운행종료도 그대로) */
     static RemoteViews full(Context ctx, Bundle o) {
         float w = width(o, 342), h = height(o, 520), k = scale(w / 342f, h / 480f, 1.25f);
-        RemoteViews v = rows(ctx, layout(ctx, R.layout.widget_full), w, h - 72 - 36 - 78 * k);
+        RemoteViews v = rows(ctx, layout(ctx, R.layout.widget_full), w, h - 72 - 28 - 92 * k);
         long now = System.currentTimeMillis();
         TripPlan.Now n = TripPlan.now(ctx, now);
         Info d = info(ctx, n != null ? n.day : ShiftStore.lookup(ctx, Dates.ymd(Calendar.getInstance())));
         boolean count = n != null && n.target > 0 && Build.VERSION.SDK_INT >= 24;
         boolean run = n != null && !n.label.isEmpty();
-        float right = 0.4f * w;
-        put(v, R.id.cd_label, run ? n.label : "오늘", 15 * k, w);
-        size(v, R.id.cd_time, 36 * k);
+        put(v, R.id.cd_label, run ? n.label : "오늘", 17 * k, w);
+        size(v, R.id.cd_time, 56 * k);
         v.setViewVisibility(R.id.cd_time, count ? View.VISIBLE : View.GONE);
         if (count) {
             v.setChronometer(R.id.cd_time, SystemClock.elapsedRealtime() + (n.target - now), null, true);
             v.setChronometerCountDown(R.id.cd_time, true);
         } else v.setChronometer(R.id.cd_time, 0, null, false);
         String word = run ? n.target > 0 ? Dates.hm(n.target) : "운행중" : n != null ? "운행종료" : d.work ? "근무" : d.note;
-        put(v, R.id.cd_state, count ? "" : word, 36 * k, 0.5f * w);
-        put(v, R.id.cd_shift, d.work ? d.name() : "", 15 * k, right);
-        put(v, R.id.cd_start, (d.start + " " + d.place).trim(), 15 * k, right);
-        put(v, R.id.cd_swap, d.swap.isEmpty() ? "" : "교대 " + d.swap, 15 * k, right);
-        put(v, R.id.cd_bus, d.bus, 15 * k, right);
+        put(v, R.id.cd_state, count ? "" : word, 56 * k, 0.8f * w);
         v.setViewVisibility(R.id.cd_panel, ShiftStore.who(ctx).isEmpty() ? View.GONE : View.VISIBLE);
         return v;
     }

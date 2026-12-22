@@ -7,17 +7,11 @@
 </LinearLayout>
 <LinearLayout android:id="@+id/cal_rows" android:layout_width="match_parent" android:layout_height="0dp" android:orientation="vertical" android:layout_weight="1" >
 </LinearLayout>
-<LinearLayout android:id="@+id/cd_panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:background="@drawable/w_board" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="14dp" >
-<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" >
+<LinearLayout android:id="@+id/cd_panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:background="@drawable/w_board" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="10dp" android:paddingBottom="10dp" >
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal" >
 <TextView android:id="@+id/cd_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="15dp" android:textStyle="bold" />
 <Chronometer android:id="@+id/cd_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFC23D" android:textSize="38dp" android:textStyle="bold" />
 <TextView android:id="@+id/cd_state" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFC23D" android:textSize="38dp" android:textStyle="bold" android:visibility="gone" />
-</LinearLayout>
-<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end" >
-<TextView android:id="@+id/cd_shift" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="15dp" android:textStyle="bold" />
-<TextView android:id="@+id/cd_start" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFC23D" android:textSize="15dp" android:textStyle="bold" android:layout_marginTop="3dp" />
-<TextView android:id="@+id/cd_swap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFF0B0" android:textSize="15dp" android:textStyle="bold" android:layout_marginTop="3dp" />
-<TextView android:id="@+id/cd_bus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textColor="#C7FFFFFF" android:textSize="15dp" android:layout_marginTop="3dp" />
 </LinearLayout>
 </LinearLayout>
 </LinearLayout>
