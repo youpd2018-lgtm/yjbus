@@ -168,10 +168,10 @@ public class AlarmService extends Service {
         String shift = (route + " " + n.day.seq).trim();
         String start = (n.sum.start + " " + n.sum.place).trim();
         String swap = n.sum.handover.isEmpty() ? "" : "교대 " + n.sum.handover;
-        b.setContentTitle(head).setContentText(shift + " · " + start).setSubText("오늘 근무");
+        b.setContentTitle(head).setContentText(shift + " · " + start).setSubText("오늘 근무").setGroup("run");
         if (Build.VERSION.SDK_INT < 24) return b.build();
         b.setStyle(new Notification.DecoratedCustomViewStyle())
-         .setCustomContentView(panel(R.layout.notif_countdown, n, now, head, shift, start, swap))
+         .setCustomContentView(panel(R.layout.notif_countdown, n, now, head, shift, start + (swap.isEmpty() ? "" : " ·"), swap))
          .setCustomBigContentView(panel(R.layout.notif_countdown_big, n, now, head, shift, start, swap));
         return b.build();
     }

@@ -217,9 +217,9 @@ final class TripPlan {
         }
         n.showFrom = (n.handAt > 0 ? n.handAt : first.depAt()) - SHOW_LEAD;
         n.endAt = trips.get(trips.size() - 1).endAt();
-        if (now < n.handAt) { n.target = n.handAt; n.label = "교대까지 남은 시간"; return n; }
+        if (now < n.handAt) { n.target = n.handAt; n.label = "교대까지"; return n; }
         for (Trip t : trips) {
-            if (now < t.depAt()) { n.target = t.depAt(); n.label = t.no + "회차 출발까지 남은 시간"; return n; }
+            if (now < t.depAt()) { n.target = t.depAt(); n.label = t.no + "회차 출발까지"; return n; }
             if (now < t.endAt()) { n.label = t.no + "회차"; return n; }
         }
         return n;   // 마지막 회차까지 끝남: label 이 비어 있다

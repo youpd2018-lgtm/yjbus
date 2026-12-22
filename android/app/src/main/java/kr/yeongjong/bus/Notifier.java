@@ -57,7 +57,8 @@ final class Notifier {
 
     static void alert(Context c, int id, String title, String text) {
         try {
-            Notification n = builder(c, CH_ALERT).setContentTitle(title).setContentText(text)
+            // 1시간 전 알림은 3분 뒤 스스로 사라진다: 남아 있으면 잠금 화면에서 근무 카운트와 한 묶음으로 접혀 카운트가 안 보인다
+            Notification n = builder(c, CH_ALERT).setGroup("alert").setTimeoutAfter(id == ID_HOUR ? 180000L : 0L).setContentTitle(title).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).build();
             c.getSystemService(NotificationManager.class).notify(id, n);
         } catch (Exception ignored) { }
