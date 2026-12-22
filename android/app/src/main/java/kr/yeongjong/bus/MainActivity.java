@@ -53,6 +53,14 @@ public class MainActivity extends Activity {
         "var v=localStorage.getItem('jpil_user_'+who+'_sched_'+k);if(!v)continue;" +
         "try{var o=JSON.parse(v);o.edit=!!localStorage.getItem('jpil_user_'+who+'_schededit_'+k);out.days[k]=o;}catch(e){}}" +
         "try{out.sfx=(typeof window.sfxIsOn==='function')?!!window.sfxIsOn():true;}catch(e){out.sfx=true;}" +
+        "try{function tx(id){var e=document.getElementById(id);return e?(e.textContent||'').trim():'';}" +
+        "var lab=tx('resStopSignSubLabel'),tm=tx('resMainCountdownTimer'),wr=document.getElementById('resMainCountdownTimerWrap');" +
+        "var isC=wr&&wr.style.display!=='none'&&tm!=='';var lt=tx('liveCardTimeLeft');" +
+        "var cd={label:'',value:''};" +
+        "if(isC){cd.label=lab;cd.value=tm;}" +
+        "else if(lab.indexOf('운행중')>=0){cd.label='운행중';cd.value=/^\\d{1,2}:\\d{2}(:\\d{2})?$/.test(lt)?lt:'';}" +
+        "else{cd.label=lab;}" +
+        "out.cd=cd;}catch(e){}" +
         "window.YJAndroid.sync(JSON.stringify(out));" +
         "}catch(e){}})();";
 
@@ -72,6 +80,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void sync(String json) {
             ShiftStore.saveSnapshot(getApplicationContext(), json);
             handler.post(() -> ShiftWidget.redraw(getApplicationContext()));
+            AlarmService.pingRefresh();
         }
         @JavascriptInterface public boolean isApp() { return true; }
     }

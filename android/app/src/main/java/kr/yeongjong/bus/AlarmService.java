@@ -12,6 +12,8 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
+import android.widget.RemoteViews;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,11 +35,19 @@ public class AlarmService extends Service {
     private int pos = 0;
     private long lastSync = 0;
     private boolean started = false;
+    static volatile AlarmService inst;
+
+    /** 메인 화면에서 새 카운트 글자를 받으면 잠금 화면 알림도 바로 맞춘다 */
+    static void pingRefresh() {
+        final AlarmService s = inst;
+        if (s != null) s.h.post(s::refreshNotification);
+    }
 
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        inst = this;
         Notification n = buildNotification(null);
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(Notifier.ID_RUN, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -139,6 +149,18 @@ public class AlarmService extends Service {
     private Notification buildNotification(TripPlan.Point next) {
         Notification.Builder b = Notifier.builder(this, Notifier.CH_RUN).setOngoing(true).setOnlyAlertOnce(true);
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        long cdTarget = ShiftStore.cdTarget(this);
+        if (cdTarget > 0 && Build.VERSION.SDK_INT >= 24) {
+            // 메인 화면의 카운트 상자를 그대로: 위에 상태 글자, 아래에 큰 카운트다운(시스템이 1초마다 알아서 줄임)
+            RemoteViews rv = new RemoteViews(getPackageName(), R.layout.notif_countdown);
+            String lab = ShiftStore.cdLabel(this);
+            rv.setTextViewText(R.id.cd_label, lab.isEmpty() ? "남은 시간" : lab);
+            long base = SystemClock.elapsedRealtime() + (cdTarget - System.currentTimeMillis());
+            rv.setChronometer(R.id.cd_time, base, null, true);
+            rv.setChronometerCountDown(R.id.cd_time, true);
+            b.setStyle(new Notification.DecoratedCustomViewStyle()).setCustomContentView(rv).setContentTitle("영종운수");
+            return b.build();
+        }
         if (next == null) {
             b.setContentTitle("영종운수 운행 안내").setContentText("근무 정보를 확인하는 중…");
         } else {
@@ -172,6 +194,7 @@ public class AlarmService extends Service {
     }
 
     @Override public void onDestroy() {
+        if (inst == this) inst = null;
         h.removeCallbacksAndMessages(null);
         try { if (wl != null && wl.isHeld()) wl.release(); } catch (Exception ignored) { }
         super.onDestroy();

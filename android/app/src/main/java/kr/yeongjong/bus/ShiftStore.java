@@ -27,6 +27,23 @@ final class ShiftStore {
 
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREF, Context.MODE_PRIVATE); }
 
+    /** 메인 화면 카운트 상자 글자(앱이 화면에서 내려갈 때 받아 둔 것) */
+    static String cdLabel(Context c) { return sp(c).getString("cd_label", ""); }
+
+    /** 메인 화면 카운트가 가리키던 끝 시각(밀리초). 없거나 이미 지났으면 0 */
+    static long cdTarget(Context c) {
+        String v = sp(c).getString("cd_value", "");
+        long at = sp(c).getLong("cd_at", 0);
+        if (v.isEmpty() || at == 0) return 0;
+        String[] p = v.split(":");
+        try {
+            long sec = 0;
+            for (String x : p) sec = sec * 60 + Long.parseLong(x.trim());
+            long target = at + sec * 1000L;
+            return target > System.currentTimeMillis() ? target : 0;
+        } catch (Exception e) { return 0; }
+    }
+
     static boolean sfxOn(Context c) { return sp(c).getBoolean("sfx", true); }
 
     /** 오늘·내일 근무를 한 줄로 요약(바뀌었는지 비교용) */
@@ -51,6 +68,8 @@ final class ShiftStore {
             SharedPreferences.Editor e = sp(c).edit();
             String old = sp(c).getString("who", "");
             if (!old.equals(who)) e.remove("remote");
+            JSONObject cd = o.optJSONObject("cd");
+            if (cd != null) e.putString("cd_label", cd.optString("label")).putString("cd_value", cd.optString("value")).putLong("cd_at", System.currentTimeMillis());
             e.putString("who", who).putString("snapshot", json).putBoolean("sfx", o.optBoolean("sfx", true)).apply();
         } catch (Exception ignored) { }
     }
