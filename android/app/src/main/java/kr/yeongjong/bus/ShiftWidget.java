@@ -35,7 +35,9 @@ public class ShiftWidget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
         int[] ids = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidget.class));
         int[] small = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetSmall.class));
-        if (ids.length == 0 && small.length == 0) return;
+        int[] week = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetWeek.class));
+        int[] month = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetMonth.class));
+        if (ids.length + small.length + week.length + month.length == 0) return;
         if (ids.length > 0) {
             RemoteViews v = build(ctx);
             for (int id : ids) m.updateAppWidget(id, v);
@@ -44,6 +46,8 @@ public class ShiftWidget extends AppWidgetProvider {
             RemoteViews v = buildSmall(ctx);
             for (int id : small) m.updateAppWidget(id, v);
         }
+        for (int id : week) m.updateAppWidget(id, CalendarViews.week(ctx));
+        for (int id : month) m.updateAppWidget(id, CalendarViews.month(ctx, m.getAppWidgetOptions(id)));
         scheduleNextTick(ctx);
     }
 

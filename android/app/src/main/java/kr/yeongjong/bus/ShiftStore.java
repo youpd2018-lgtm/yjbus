@@ -100,15 +100,23 @@ final class ShiftStore {
     }
 
     /** date: yyyy-MM-dd. 규칙: 앱에서 직접 고친 근무 > GitHub 근무표 > 앱 화면에 있던 값 */
-    static Day lookup(Context c, String date) {
-        Day d = new Day();
-        JSONObject snap = null, remote = null;
-        try { snap = new JSONObject(sp(c).getString("snapshot", "{}")).optJSONObject("days"); } catch (Exception ignored) { }
-        try {
-            if (who(c).equals(sp(c).getString("remote_who", "")))
-                remote = new JSONObject(sp(c).getString("remote", "{}"));
-        } catch (Exception ignored) { }
+    static Day lookup(Context c, String date) { return new Book(c).get(date); }
 
+    /** 근무 자료를 한 번만 읽어 두고 여러 날짜를 보는 용도(주간·월간 위젯) */
+    static final class Book {
+        private JSONObject snap, remote;
+        Book(Context c) {
+            try { snap = new JSONObject(sp(c).getString("snapshot", "{}")).optJSONObject("days"); } catch (Exception ignored) { }
+            try {
+                if (who(c).equals(sp(c).getString("remote_who", "")))
+                    remote = new JSONObject(sp(c).getString("remote", "{}"));
+            } catch (Exception ignored) { }
+        }
+        Day get(String date) { return find(snap, remote, date); }
+    }
+
+    private static Day find(JSONObject snap, JSONObject remote, String date) {
+        Day d = new Day();
         JSONObject s = snap == null ? null : snap.optJSONObject(date);
         if (s != null && s.optBoolean("edit")) return fill(d, s);
 

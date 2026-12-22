@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
         "var out={who:who,days:{}};" +
         "function ds(o){var d=new Date();d.setDate(d.getDate()+o);" +
         "return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}" +
-        "for(var i=-1;i<=14;i++){var k=ds(i);" +
+        "for(var i=-45;i<=45;i++){var k=ds(i);" +
         "var v=localStorage.getItem('jpil_user_'+who+'_sched_'+k);if(!v)continue;" +
         "try{var o=JSON.parse(v);o.edit=!!localStorage.getItem('jpil_user_'+who+'_schededit_'+k);out.days[k]=o;}catch(e){}}" +
         "try{out.sfx=(typeof window.sfxIsOn==='function')?!!window.sfxIsOn():true;}catch(e){out.sfx=true;}" +
