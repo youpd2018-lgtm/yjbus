@@ -20,10 +20,30 @@ if (!google.script) google.script = {};
     return null;
   }
   window.gasCredentials = creds;
+
+  // 🧪 체험 계정(Auth.js 의 AUTH_DEMO_NAMES 와 같게): 실제 기사 근무표 대신 가상 근무표를 읽는다
+  var DEMO = ['홍간선', '홍지선', '홍가족'];
+  var DEMO_FILES = { 'data/roster/all.json': 'data/roster/demo/all.json', 'data/roster/history/index.json': 'data/roster/demo/index.json' };
+  function isDemo(u) { return !!u && (DEMO.indexOf(u.name) >= 0 || DEMO.indexOf(u.targetDriver) >= 0); }
+  function savedUser() { try { return JSON.parse(localStorage.getItem('yeongjong_logged_user') || 'null'); } catch (e) { return null; } }
+  // 체험 ↔ 실제 계정으로 바뀔 때만: 이 기기에 남은 다른 쪽 근무표를 지우고 새로 연다. 새로 여는 중이면 true
+  window.ybDemoSwitch = function (u) {
+    var demo = isDemo(u), was = localStorage.getItem('yb_demo') === '1';
+    if (demo === was) return false;
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (/^jpil_user_.+_(sched|schededit)_/.test(k) || ['yb_roster_v1', 'yb_daily_roster', 'yb_roster_hist_rev', 'latest_colleague_msg'].indexOf(k) >= 0) localStorage.removeItem(k);
+      });
+      if (demo) localStorage.setItem('yb_demo', '1'); else localStorage.removeItem('yb_demo');
+    } catch (e) { return false; }
+    location.reload();
+    return true;
+  };
   window.fetch = function (input, init) {
     try {
       var base = window.GAS_WEB_APP_URL;
       var url = (typeof input === 'string') ? input : (input && input.url);
+      if (typeof input === 'string' && DEMO_FILES[input] && isDemo(savedUser())) { input = DEMO_FILES[input]; url = input; }
       var c = creds();
       if (base && url && url.indexOf(base) === 0 && c) {
         var method = ((init && init.method) || 'GET').toUpperCase();

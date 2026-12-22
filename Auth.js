@@ -17,6 +17,29 @@ const AUTH_MAX_FAIL_GLOBAL = 20;       // 기사번호만으로 찾는 로그인
 const AUTH_FAIL_WINDOW_SEC = 600;
 const AUTH_MAX_VALUE_CHARS = 40000;    // 한 칸에 저장할 수 있는 글자 수(시트 한도 50,000자보다 작게)
 
+// ---------- 체험 계정 (구글 심사·앱 시험용 가상 인물, 2026-12-22 사용자 지시) ----------
+// 실제 기사와 서로 보이지 않게 나눈다: 체험 계정은 체험 계정만 보고, 다른 기사에게는 체험 계정이 안 보인다(관리자는 모두 봄).
+// 근무표는 data/roster/history/drivers/<이름>.json (tools/build_demo_roster.py). 비밀번호는 여기 적지 않는다(가입할 때 정함).
+// 이름을 바꾸면 js/gas-polyfill.js 의 DEMO 도 같이 바꾼다
+const AUTH_DEMO_DRIVERS = ['홍간선', '홍지선'];
+const AUTH_DEMO_FAMILY = '홍가족';   // 홍간선의 가족
+const AUTH_DEMO_NAMES = AUTH_DEMO_DRIVERS.concat([AUTH_DEMO_FAMILY]);
+function authIsDemo_(u) {
+  return !!u && (AUTH_DEMO_NAMES.indexOf(u.name) >= 0 || (u.userType === 'family' && AUTH_DEMO_DRIVERS.indexOf(u.targetDriver) >= 0));
+}
+// 체험 계정이 부르면 안 되는 요청의 답. 해당 없으면 null
+function authDemoBlock_(p) {
+  const no = '체험 계정에서는 사용할 수 없는 기능입니다.';
+  switch (String(p.action || '')) {
+    case 'load_board_memo': return { success: true, content: '', writer: '' };
+    case 'save_board_memo': case 'save_board_item': case 'delete_my_account': return { success: false, message: no };
+    case 'ask_gemini': return { success: true, answer: '체험 계정에서는 음성 비서를 사용할 수 없습니다.' };
+    case 'get_daily_roster': return { success: false, error: 'demo' };
+    case 'get_notice': return { success: true, notice: null };
+    default: return null;
+  }
+}
+
 function authJson_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -114,7 +137,8 @@ function authPublicUser_(u, withPin) {
 // 가족은 연결된 기사의 쪽을 따른다. 긴급 연락처는 이 목록과 따로라 모두에게 보인다
 function authUsersFor_(viewer, users) {
   const admin = authIsAdmin_(viewer);
-  const list = users.filter(function (u) { return u && u.name; });
+  const demo = authIsDemo_(viewer);
+  const list = users.filter(function (u) { return u && u.name && (admin || authIsDemo_(u) === demo); });   // 체험 계정과 실제 사용자는 서로 안 보임
   let viewerLine = 'ganseon';
   if (viewer) {
     let base = viewer;
@@ -141,6 +165,7 @@ function authOwnNames_(viewer) {
 function authCanRead_(viewer, key) {
   key = String(key || '');
   if (!viewer || !key) return false;
+  if (authIsDemo_(viewer)) return AUTH_DEMO_NAMES.some(function (n) { return key.indexOf('jpil_user_' + n + '_') === 0; });   // 체험 계정은 체험 자료만
   if (key === 'latest_colleague_msg' || key.indexOf('yeongjong_shared_routememo_') === 0) return true;
   // 근무표(고친 근무 포함)는 GitHub에 공개된 정보와 같아서 모든 이름을 허용
   if (/^jpil_user_.+_(sched|schededit)_\d{4}-\d{2}-\d{2}$/.test(key)) return true;
@@ -153,6 +178,7 @@ function authCanWrite_(viewer, key, value) {
   if (!viewer || !key || key.length > 200) return false;
   if (value !== undefined && value !== null && String(value).length > AUTH_MAX_VALUE_CHARS) return false;
   if (key === AUTH_USERS_KEY) return false;
+  if (authIsDemo_(viewer)) return authOwnNames_(viewer).some(function (n) { return key.indexOf('jpil_user_' + n + '_') === 0; });   // 체험 계정은 공용 자료를 못 고침
   if (key === 'latest_colleague_msg' || key.indexOf('yeongjong_shared_routememo_') === 0) return true;
   if (authOwnNames_(viewer).some(function (n) { return key.indexOf('jpil_user_' + n + '_') === 0; })) return true;
   if (viewer.userType !== 'family' && key.indexOf('fcm_' + viewer.name + '_') === 0) return true;
@@ -204,8 +230,11 @@ function authLoginByPin_(pin) {
     const src = users.find(function (u) { return u && u.name === o.name; });
     if (!viewer || authLineOf_(src) !== vLine) delete o.phone;
   });
+  // 체험 계정과 실제 사용자는 서로 안 보이게 (번호가 맞은 사람은 그대로)
+  const vDemo = authIsDemo_(viewer);
+  const shown = list.filter(function (o) { return admin || matched[o.name] || authIsDemo_(o) === vDemo; });
   const data = {};
-  data[AUTH_USERS_KEY] = JSON.stringify(list);
+  data[AUTH_USERS_KEY] = JSON.stringify(shown);
   return { success: true, matched: any, pending: pending, data: data };
 }
 
@@ -227,7 +256,7 @@ function authRegisterDriver_(p) {
   if (!name || name.length > 20) return { success: false, message: '이름을 확인해 주세요.' };
   if (!/^\d{6}$/.test(pin)) return { success: false, message: '기사번호는 숫자 6자리입니다.' };
   if (phone && !/^\d{9,11}$/.test(phone)) return { success: false, message: '연락처는 숫자 9~11자리로 입력해 주세요.' };
-  const roster = authRosterNames_();
+  const roster = AUTH_DEMO_DRIVERS.indexOf(name) >= 0 ? [name] : authRosterNames_();   // 체험 계정은 기사 명단에 없어도 가입 가능(관리자 승인 필요)
   if (roster === null) return { success: false, message: '기사 명단을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.' };
   if (roster.indexOf(name) < 0) return { success: false, message: '기사 명단에 없는 이름입니다. 이름을 확인해 주세요.' };
   const res = authUpdateUsers_(function (list) {
@@ -256,6 +285,7 @@ function authRegisterFamily_(p) {
   const target = authCleanName_(p.target);
   if (!name || name.length > 20) return { success: false, message: '가족 이름을 확인해 주세요.' };
   if (!/^\d{4}$/.test(pin)) return { success: false, message: '가족 비밀번호는 숫자 4자리입니다.' };
+  if (name === AUTH_DEMO_FAMILY ? target !== '홍간선' : AUTH_DEMO_DRIVERS.indexOf(target) >= 0) return { success: false, message: '그 이름의 기사님을 찾지 못했습니다. 이름을 다시 확인해 주세요.' };   // 체험 가족은 홍간선에게만
   // 기사번호 없이 가입하고, 관리자가 승인해야 로그인된다
   const driver = authReadUsers_().find(function (u) { return u && u.name === target && u.userType !== 'family' && u.active !== false; });
   if (!driver) return { success: false, message: '그 이름의 기사님을 찾지 못했습니다. 이름을 다시 확인해 주세요.' };
@@ -444,6 +474,7 @@ function authAdminApproveUser_(viewer, name) {
 
 // 사용자 관련 요청 처리 (doGet/doPost 공통). 해당 없으면 null
 function authHandle_(p, viewer) {
+  if (authIsDemo_(viewer)) { const blocked = authDemoBlock_(p); if (blocked) return blocked; }
   switch (String(p.action || '')) {
     case 'login_by_pin': return authLoginByPin_(p.pin);
     case 'register_driver': return authRegisterDriver_(p);

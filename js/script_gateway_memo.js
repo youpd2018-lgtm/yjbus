@@ -1345,6 +1345,8 @@
         let isFamily = (userName === '위에') || (userObj && userObj.userType === 'family');
         // 서버 요청에 붙일 로그인 정보 저장 (서버가 이름+번호를 확인함)
         if (userObj && userObj.pin) { try { localStorage.setItem('yeongjong_logged_user', JSON.stringify(userObj)); } catch (e) { } }
+        // 체험 계정 ↔ 실제 계정이 바뀌면 이 기기의 근무표를 비우고 새로 연다
+        if (typeof window.ybDemoSwitch === 'function' && window.ybDemoSwitch(userObj)) return;
 
         // 1) 로그인 대문 페이지 숨기기
         const gatewayPage = document.getElementById('gatewayPage');
