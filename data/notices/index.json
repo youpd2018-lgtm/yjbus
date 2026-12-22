@@ -6,7 +6,8 @@
    "images": [
     "img/android_app.png"
    ],
-   "link": "android.html"
+   "link": "android.html",
+   "pin": true
   },
   {
    "date": "2026-12-22",

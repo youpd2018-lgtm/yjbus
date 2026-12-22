@@ -1,6 +1,6 @@
 // ================================================================
 // 📋 [공고문] 근무정보 > 공고문 : data/notices/index.json 의 이미지를 최신 날짜순으로 보여 주고, 누르면 전체 화면
-// - 공고 추가는 tools/add_notice.py (회사가 밴드에 올린 공고 이미지를 그대로 올림). link 가 있는 공고는 사진 대신 그 화면을 연다(android.html = 안드로이드 앱 참여 안내)
+// - 공고 추가는 tools/add_notice.py (회사가 밴드에 올린 공고 이미지를 그대로 올림). pin 이 true 인 공고는 날짜와 상관없이 맨 위. link 가 있는 공고는 사진 대신 그 화면을 연다(android.html = 안드로이드 앱 참여 안내)
 // ================================================================
 (function () {
   const BASE = 'data/notices/';
@@ -16,7 +16,7 @@
   const BADGE = '<span style="background:#ef4444; color:#fff; font-size:11px; font-weight:900; padding:2px 7px; border-radius:999px; letter-spacing:.5px;">NEW</span>';
   function normalize(d) {
     return (d && d.items || []).map(it => Object.assign({}, it, { images: it.images || (it.image ? [it.image] : []) }))
-      .filter(it => it.images.length).sort((a, b) => (b.date + b.images[0]).localeCompare(a.date + a.images[0]));
+      .filter(it => it.images.length).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.date + b.images[0]).localeCompare(a.date + a.images[0]));
   }
   // 근무정보 탭과 [공고문] 버튼에 새 공고 표시
   function paintBadges(items) {
