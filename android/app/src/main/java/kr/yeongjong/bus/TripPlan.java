@@ -28,6 +28,7 @@ final class TripPlan {
         int[] t = {-1, -1, -1};
         String[] place = {"", "", ""};
         long dayStart;
+        int no;   // 회차 번호(1부터)
         int first() { for (int i = 0; i < 3; i++) if (t[i] >= 0) return t[i]; return -1; }
         int last() { for (int i = 2; i >= 0; i--) if (t[i] >= 0) return t[i]; return -1; }
         int mid() { return (t[0] >= 0 && t[1] >= 0 && t[2] >= 0) ? t[1] : -1; }
@@ -111,13 +112,19 @@ final class TripPlan {
             if (am) { from = 0; to = yellow < 0 ? n - 1 : yellow; }
             else { from = yellow < 0 ? 0 : yellow + 1; if (from >= n) from = Math.max(yellow, 0); to = n - 1; }
             long ds = Dates.dayStart(date);
+            int prev = -1;
             for (int i = from; i <= to; i++) {
                 JSONObject r = rounds.getJSONObject(i);
                 JSONArray pl = r.optJSONArray("places");
                 Trip t = new Trip();
                 t.dayStart = ds;
+                t.no = i + 1;
                 for (int k = 0; k < 3; k++) {
                     t.t[k] = toMin(r.optString("time" + (k + 1)));
+                    if (t.t[k] >= 0) {
+                        if (prev >= 0 && t.t[k] < prev - 120) t.t[k] += 1440;   // 자정을 넘긴 시간(웹 화면과 같은 규칙)
+                        prev = t.t[k];
+                    }
                     if (pl != null && k < pl.length()) t.place[k] = pl.optString(k);
                 }
                 if (t.first() >= 0) out.add(t);
@@ -176,6 +183,46 @@ final class TripPlan {
             }
         } catch (Exception ignored) { }
         return out;
+    }
+
+    /** 잠금 화면에 보여 줄 오늘 근무의 지금 상태. 메인 화면의 카운트와 같은 규칙 */
+    static final class Now {
+        ShiftStore.Day day;
+        Summary sum;
+        long showFrom, endAt, target;   // target: 세고 있는 시각(운행 중이면 0)
+        long handAt;                    // 오후 근무의 교대 시각(없으면 0)
+        String label = "";
+        boolean active(long now) { return now >= showFrom && now < endAt + 90000L; }
+    }
+
+    static final long SHOW_LEAD = 2 * 3600000L;   // 근무(오후는 교대) 2시간 전부터 보인다
+
+    /** 오늘 근무. 자정을 넘겨 운행 중이면 어제 근무. 근무가 없으면 null */
+    static Now now(Context c, long now) {
+        Now a = nowOf(c, Dates.ymd(Dates.plusDays(-1)), now);
+        return a != null && a.active(now) ? a : nowOf(c, Dates.ymd(Dates.plusDays(0)), now);
+    }
+
+    static Now nowOf(Context c, String date, long now) {
+        List<Trip> trips = forDate(c, date, false);
+        if (trips.isEmpty()) return null;
+        Now n = new Now();
+        n.day = ShiftStore.lookup(c, date);
+        n.sum = summary(c, n.day);
+        Trip first = trips.get(0);
+        int hand = toMin(n.sum.handover);
+        if (!n.day.time.contains("오전") && hand >= 0) {
+            long at = first.dayStart + hand * 60000L;
+            if (at < first.depAt()) n.handAt = at;
+        }
+        n.showFrom = (n.handAt > 0 ? n.handAt : first.depAt()) - SHOW_LEAD;
+        n.endAt = trips.get(trips.size() - 1).endAt();
+        if (now < n.handAt) { n.target = n.handAt; n.label = "교대까지 남은 시간"; return n; }
+        for (Trip t : trips) {
+            if (now < t.depAt()) { n.target = t.depAt(); n.label = t.no + "회차 출발까지 남은 시간"; return n; }
+            if (now < t.endAt()) { n.label = t.no + "회차"; return n; }
+        }
+        return n;   // 마지막 회차까지 끝남: label 이 비어 있다
     }
 
     /** 오늘 + 내일 회차 */

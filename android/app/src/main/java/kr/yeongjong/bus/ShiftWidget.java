@@ -10,7 +10,7 @@ import android.content.Intent;
 
 import java.util.Calendar;
 
-/** 위젯 2(오늘·내일). 다른 위젯 두 개도 여기 redraw 에서 함께 다시 그린다 */
+/** 위젯 2(오늘·내일). 다른 위젯 세 개도 여기 redraw 에서 함께 다시 그린다 */
 public class ShiftWidget extends AppWidgetProvider {
     static final String ACTION_REFRESH = "kr.yeongjong.bus.REFRESH";
 
@@ -33,10 +33,12 @@ public class ShiftWidget extends AppWidgetProvider {
         int[] ids = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidget.class));
         int[] small = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetSmall.class));
         int[] week = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetWeek.class));
-        if (ids.length + small.length + week.length == 0) return;
+        int[] month = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetMonth.class));
+        if (ids.length + small.length + week.length + month.length == 0) return;
         for (int id : small) m.updateAppWidget(id, WidgetViews.small(ctx, m.getAppWidgetOptions(id)));
         for (int id : ids) m.updateAppWidget(id, WidgetViews.medium(ctx, m.getAppWidgetOptions(id)));
         for (int id : week) m.updateAppWidget(id, WidgetViews.week(ctx, m.getAppWidgetOptions(id)));
+        for (int id : month) m.updateAppWidget(id, WidgetViews.month(ctx, m.getAppWidgetOptions(id)));
         scheduleNextTick(ctx);
     }
 

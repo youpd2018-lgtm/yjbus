@@ -13,7 +13,7 @@ import android.widget.RemoteViews;
 import java.util.Calendar;
 
 /**
- * 위젯 세 가지 그리기. 아이폰 위젯과 같은 디자인(검은 행선지판 + 초록).
+ * 위젯 네 가지 그리기. 아이폰 위젯과 같은 디자인(검은 행선지판 + 초록).
  * 들어가는 것은 노선·순번, 시작 시간, 출발지, 교대 시간, 차량 번호뿐이다(사용자 지시: 이 밖의 정보는 넣지 않음).
  * 한 주는 월요일부터 일요일까지.
  */
@@ -195,12 +195,61 @@ final class WidgetViews {
         clicks(ctx, v, true);
     }
 
-    /** 주간 위젯이 홈 화면에 있으면, 이번 주의 시간표를 미리 받아 둔다. 별도 스레드에서 */
+    /** 4. 이번 달 달력 */
+    static RemoteViews month(Context ctx, Bundle o) {
+        RemoteViews v = layout(ctx, R.layout.widget_month);
+        ShiftStore.Book book = new ShiftStore.Book(ctx);
+        String today = Dates.ymd(Calendar.getInstance());
+        Calendar c = Calendar.getInstance();
+        int month = c.get(Calendar.MONTH), last = c.getActualMaximum(Calendar.DAY_OF_MONTH);
+        c.set(Calendar.DAY_OF_MONTH, 1);
+        int lead = col(c), rows = (lead + last + 6) / 7;
+        float w = width(o, 342), cw = (w - 24) / 7f, ch = (height(o, 554) - 78) / rows;
+        // 칸이 낮으면 순번 줄, 그다음 차량 줄을 빼서 시작·출발지·교대는 늘 보이게 한다
+        boolean seq = ch >= 74, bus = ch >= 60;
+        float k = scale(cw / 45f, ch / (seq ? 90f : bus ? 75f : 60f), 1.25f);
+        c.add(Calendar.DAY_OF_MONTH, -lead);
+        v.removeAllViews(R.id.cal_rows);
+        for (int r = 0; r < rows; r++) {
+            RemoteViews line = layout(ctx, R.layout.widget_month_row);
+            for (int i = 0; i < 7; i++) {
+                RemoteViews x = layout(ctx, R.layout.widget_month_cell);
+                if (c.get(Calendar.MONTH) == month) {
+                    String key = Dates.ymd(c);
+                    Info d = info(ctx, book.get(key));
+                    put(x, R.id.c_date, String.valueOf(c.get(Calendar.DAY_OF_MONTH)), 10.5f * k, cw);
+                    x.setTextColor(R.id.c_date, i == 6 ? RED : GRAY);
+                    put(x, R.id.c_route, d.work ? d.route : "미등록".equals(d.note) ? "" : d.note, 12.5f * k, cw * 0.64f);
+                    x.setTextColor(R.id.c_route, d.work ? INK : GRAY);
+                    put(x, R.id.c_seq, seq ? d.seq : "", 11 * k, cw);
+                    put(x, R.id.c_start, d.start, 15 * k, cw - 2);
+                    put(x, R.id.c_place, shortPlace(d.place), 11 * k, cw - 2);
+                    put(x, R.id.c_swap, d.swap, 13 * k, cw - 2);
+                    put(x, R.id.c_bus, bus ? d.bus : "", 11 * k, cw);
+                    if (key.equals(today)) x.setInt(R.id.c_root, "setBackgroundResource", R.drawable.w_today);
+                }
+                line.addView(R.id.cal_row, x);
+                c.add(Calendar.DAY_OF_MONTH, 1);
+            }
+            v.addView(R.id.cal_rows, line);
+        }
+        title(ctx, v, (month + 1) + "월", "");
+        return v;
+    }
+
+    /** 주간·월간 위젯이 홈 화면에 있으면, 보여 줄 날들의 시간표를 미리 받아 둔다. 별도 스레드에서 */
     static void prefetch(Context ctx) {
-        if (AppWidgetManager.getInstance(ctx).getAppWidgetIds(new ComponentName(ctx, ShiftWidgetWeek.class)).length == 0) return;
+        AppWidgetManager m = AppWidgetManager.getInstance(ctx);
+        boolean week = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetWeek.class)).length > 0;
+        boolean month = m.getAppWidgetIds(new ComponentName(ctx, ShiftWidgetMonth.class)).length > 0;
+        if (!week && !month) return;
         ShiftStore.Book book = new ShiftStore.Book(ctx);
         Calendar c = Calendar.getInstance();
         c.add(Calendar.DAY_OF_MONTH, -col(c));
         for (int i = 0; i < 7; i++) { TripPlan.prefetch(ctx, book.get(Dates.ymd(c))); c.add(Calendar.DAY_OF_MONTH, 1); }
+        if (!month) return;
+        c = Calendar.getInstance();
+        int last = c.getActualMaximum(Calendar.DAY_OF_MONTH);
+        for (int i = 1; i <= last; i++) { c.set(Calendar.DAY_OF_MONTH, i); TripPlan.prefetch(ctx, book.get(Dates.ymd(c))); }
     }
 }

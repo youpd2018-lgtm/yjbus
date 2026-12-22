@@ -25,7 +25,7 @@ final class Notifier {
         a.enableVibration(true);
         nm.createNotificationChannel(a);
         NotificationChannel r = new NotificationChannel(CH_RUN, "운행 중 안내", NotificationManager.IMPORTANCE_LOW);
-        r.setDescription("잠금 화면에 다음 출발·포인트 시간을 보여 줍니다");
+        r.setDescription("잠금 화면에 오늘 근무와 다음 회차 출발까지 남은 시간을 보여 줍니다");
         r.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         r.setShowBadge(false);
         nm.createNotificationChannel(r);

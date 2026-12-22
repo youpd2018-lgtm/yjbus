@@ -13,6 +13,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ import java.util.List;
 /**
  * 운행 안내 서비스(안드로이드 앱 전용).
  * - 화면이 꺼지거나 다른 앱을 쓰는 동안 웹 화면 대신 출발·기점·도착 알림음을 낸다(앱 화면이 보일 땐 웹이 내므로 조용).
- * - 잠금 화면 알림에 다음 포인트 시간(다음 출발 등)과 남은 시간을 보여 준다.
+ * - 잠금 화면에는 오늘 근무만 보여 준다: 근무 일정과 몇 회차 출발까지 남은 시간(메인 화면의 카운트와 같은 규칙).
  * - 위치(GPS)는 전혀 쓰지 않는다.
  */
 public class AlarmService extends Service {
@@ -48,7 +49,7 @@ public class AlarmService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         inst = this;
-        Notification n = buildNotification(null);
+        Notification n = buildNotification();
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(Notifier.ID_RUN, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             else startForeground(Notifier.ID_RUN, n);
@@ -91,6 +92,8 @@ public class AlarmService extends Service {
             add(l, end + 60000L, "post_end_voice");
             for (int k = 0; k < 3; k++) if (t.t[k] >= 0) add(l, t.dayStart + t.t[k] * 60000L + 1000L, null); // 알림 새로고침
         }
+        TripPlan.Now cur = TripPlan.now(this, now);
+        if (cur != null && cur.handAt > 0) add(l, cur.handAt + 1000L, null);
         Collections.sort(l, new Comparator<Ev>() { @Override public int compare(Ev a, Ev b) { return Long.compare(a.at, b.at); } });
         evs = l;
         pos = 0;
@@ -106,11 +109,17 @@ public class AlarmService extends Service {
             lastSync = now;
             new Thread(() -> { Sync.runAll(getApplicationContext()); h.post(this::refreshNotification); }).start();
         }
-        if (pos >= evs.size() || evs.get(pos).at - now > 90 * 60000L) { finish(); return; }
+        TripPlan.Now cur = TripPlan.now(this, now);
+        if (cur == null || !cur.active(now)) { finish(); return; }
+        if (pos >= evs.size()) { h.postDelayed(this::loop, 30000); return; }
         Ev e = evs.get(pos);
         long wait = e.at - now;
-        // 쉬는 동안엔 화면이 꺼져도 CPU를 깨워 둔다(최대 100분)
-        try { if (wl != null && !wl.isHeld()) wl.acquire(100 * 60000L); } catch (Exception ignored) { }
+        // 곧 소리를 낼 때와 운행 중에만 화면이 꺼져도 CPU를 깨워 둔다. 더 오래 남았으면 출발 12분 전·교대 알람이 깨운다
+        boolean near = wait < 15 * 60000L || cur.target == 0;
+        try {
+            if (wl != null && near && !wl.isHeld()) wl.acquire(100 * 60000L);
+            else if (wl != null && !near && wl.isHeld()) wl.release();
+        } catch (Exception ignored) { }
         if (wait > 30000) { h.postDelayed(this::loop, 30000); return; }   // 30초마다 상태 확인
         h.postDelayed(() -> fire(), Math.max(wait, 0));
     }
@@ -146,51 +155,47 @@ public class AlarmService extends Service {
         stopSelf();
     }
 
-    private Notification buildNotification(TripPlan.Point next) {
-        Notification.Builder b = Notifier.builder(this, Notifier.CH_RUN).setOngoing(true).setOnlyAlertOnce(true);
+    /** 오늘 근무와 카운트. 시간은 시스템이 1초마다 알아서 줄인다 */
+    private Notification buildNotification() {
+        Notification.Builder b = Notifier.builder(this, Notifier.CH_RUN).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-        long cdTarget = ShiftStore.cdTarget(this);
-        if (cdTarget > 0 && Build.VERSION.SDK_INT >= 24) {
-            // 메인 화면의 카운트 상자를 그대로: 위에 상태 글자, 아래에 큰 카운트다운(시스템이 1초마다 알아서 줄임)
-            RemoteViews rv = new RemoteViews(getPackageName(), R.layout.notif_countdown);
-            String lab = ShiftStore.cdLabel(this);
-            rv.setTextViewText(R.id.cd_label, lab.isEmpty() ? "남은 시간" : lab);
-            long base = SystemClock.elapsedRealtime() + (cdTarget - System.currentTimeMillis());
-            rv.setChronometer(R.id.cd_time, base, null, true);
-            rv.setChronometerCountDown(R.id.cd_time, true);
-            b.setStyle(new Notification.DecoratedCustomViewStyle()).setCustomContentView(rv).setContentTitle("영종운수");
-            return b.build();
-        }
-        if (next == null) {
-            b.setContentTitle("영종운수 운행 안내").setContentText("근무 정보를 확인하는 중…");
-        } else {
-            b.setContentTitle("다음 " + next.kind + " " + Dates.hm(next.at))
-             .setContentText(next.place.isEmpty() ? "탭하면 앱이 열려요" : next.place);
-            b.setWhen(next.at).setShowWhen(true).setUsesChronometer(true);
-            if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
-            // 이어지는 포인트 시간들(잠금 화면에서 펼치면 보임)
-            List<TripPlan.Point> pts = TripPlan.points(TripPlan.upcoming(this, false));
-            Collections.sort(pts, new Comparator<TripPlan.Point>() { @Override public int compare(TripPlan.Point a, TripPlan.Point c) { return Long.compare(a.at, c.at); } });
-            StringBuilder sb = new StringBuilder();
-            int shown = 0;
-            for (TripPlan.Point p : pts) {
-                if (p.at < next.at) continue;
-                if (shown++ >= 5) break;
-                sb.append(p.kind).append(' ').append(Dates.hm(p.at));
-                if (!p.place.isEmpty()) sb.append("  ").append(p.place);
-                sb.append('\n');
-            }
-            b.setStyle(new Notification.BigTextStyle().bigText(sb.toString().trim()));
-        }
+        long now = System.currentTimeMillis();
+        TripPlan.Now n = null;
+        try { n = TripPlan.now(this, now); } catch (Exception ignored) { }
+        if (n == null) return b.setContentTitle("영종운수").setContentText("오늘 근무를 확인하는 중…").build();
+        String route = n.day.route.replace("평일", "").replace("휴일", "").trim();
+        String head = n.label.isEmpty() ? "오늘 운행이 끝났어요" : n.label;
+        String shift = (route + " " + n.day.seq).trim();
+        String start = (n.sum.start + " " + n.sum.place).trim();
+        String swap = n.sum.handover.isEmpty() ? "" : "교대 " + n.sum.handover;
+        b.setContentTitle(head).setContentText(shift + " · " + start).setSubText("오늘 근무");
+        if (Build.VERSION.SDK_INT < 24) return b.build();
+        b.setStyle(new Notification.DecoratedCustomViewStyle())
+         .setCustomContentView(panel(R.layout.notif_countdown, n, now, head, shift, start, swap))
+         .setCustomBigContentView(panel(R.layout.notif_countdown_big, n, now, head, shift, start, swap));
         return b.build();
     }
 
+    private RemoteViews panel(int layout, TripPlan.Now n, long now, String head, String shift, String start, String swap) {
+        RemoteViews v = new RemoteViews(getPackageName(), layout);
+        boolean count = n.target > 0;
+        v.setTextViewText(R.id.cd_label, head);
+        v.setViewVisibility(R.id.cd_time, count ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.cd_state, count ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.cd_state, n.label.isEmpty() ? "운행종료" : "운행중");
+        if (count) {
+            v.setChronometer(R.id.cd_time, SystemClock.elapsedRealtime() + (n.target - now), null, true);
+            v.setChronometerCountDown(R.id.cd_time, true);
+        }
+        v.setTextViewText(R.id.cd_shift, shift);
+        v.setTextViewText(R.id.cd_bus, n.day.bus);
+        v.setTextViewText(R.id.cd_start, start);
+        v.setTextViewText(R.id.cd_swap, swap);
+        return v;
+    }
+
     private void refreshNotification() {
-        try {
-            List<TripPlan.Point> pts = TripPlan.points(TripPlan.upcoming(this, false));
-            TripPlan.Point next = TripPlan.nextPoint(pts, System.currentTimeMillis());
-            getSystemService(NotificationManager.class).notify(Notifier.ID_RUN, buildNotification(next));
-        } catch (Exception ignored) { }
+        try { getSystemService(NotificationManager.class).notify(Notifier.ID_RUN, buildNotification()); } catch (Exception ignored) { }
     }
 
     @Override public void onDestroy() {
@@ -203,10 +208,7 @@ public class AlarmService extends Service {
     /** 지금 곧(또는 운행 중) 안내가 필요한지 */
     static boolean needed(Context c) {
         long now = System.currentTimeMillis();
-        List<TripPlan.Trip> trips = TripPlan.upcoming(c, false);
-        for (TripPlan.Trip t : trips) {
-            if (t.endAt() + 6 * 60000L > now && t.depAt() - 90 * 60000L < now) return true;
-        }
-        return false;
+        TripPlan.Now n = TripPlan.now(c, now);
+        return n != null && n.active(now);
     }
 }

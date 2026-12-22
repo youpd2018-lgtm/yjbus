@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/w_notif" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="12dp" android:paddingBottom="12dp" >
+<TextView android:id="@+id/cd_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFF" android:textSize="14dp" />
+<Chronometer android:id="@+id/cd_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFC23D" android:textSize="40dp" android:textStyle="bold" />
+<TextView android:id="@+id/cd_state" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFC23D" android:textSize="40dp" android:textStyle="bold" android:visibility="gone" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp" >
+<TextView android:id="@+id/cd_shift" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFF" android:textSize="15dp" android:textStyle="bold" />
+<TextView android:id="@+id/cd_bus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#C7FFFFFF" android:textSize="15dp" android:layout_marginStart="6dp" />
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="3dp" >
+<TextView android:id="@+id/cd_start" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFC23D" android:textSize="15dp" android:textStyle="bold" />
+<TextView android:id="@+id/cd_swap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFF0B0" android:textSize="15dp" android:textStyle="bold" android:layout_marginStart="10dp" />
+</LinearLayout>
+</LinearLayout>
