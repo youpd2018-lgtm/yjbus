@@ -635,8 +635,10 @@ function openRouteMap() {
       var el = document.getElementById('bliRouteNum');
       if (el && el.innerText) route = el.innerText;
     }
+    var mj = route.match(/^\s*(e음\d+|\d{4})/);   // 지선(2201·e음13 등)
     var m = route.match(/(\d{3})\s*([Aa]?)/);
-    if (m) url += '&route=' + (rmRouteNow() || (m[1] + m[2].toUpperCase()));
+    if (mj) url += '&route=' + encodeURIComponent(mj[1]);
+    else if (m) url += '&route=' + (rmRouteNow() || (m[1] + m[2].toUpperCase()));
   } catch (e) { }
 
   // 라이브 모달을 밑에 켜 둔다(운행습관·오차 측정용). 실패해도 지도는 연다
