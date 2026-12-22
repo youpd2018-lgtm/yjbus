@@ -195,7 +195,6 @@ final class TripPlan {
         boolean active(long now) { return now >= showFrom && now < endAt + 90000L; }
     }
 
-    static final long SHOW_LEAD = 2 * 3600000L;   // 근무(오후는 교대) 2시간 전부터 보인다
 
     /** 오늘 근무. 자정을 넘겨 운행 중이면 어제 근무. 근무가 없으면 null */
     static Now now(Context c, long now) {
@@ -215,7 +214,7 @@ final class TripPlan {
             long at = first.dayStart + hand * 60000L;
             if (at < first.depAt()) n.handAt = at;
         }
-        n.showFrom = (n.handAt > 0 ? n.handAt : first.depAt()) - SHOW_LEAD;
+        n.showFrom = first.depAt() - Alarms.HOUR_LEAD;   // 첫 운행 1시간 전 알림부터 근무가 끝날 때까지만(사용자 지시)
         n.endAt = trips.get(trips.size() - 1).endAt();
         if (now < n.handAt) { n.target = n.handAt; n.label = "교대까지"; return n; }
         for (Trip t : trips) {

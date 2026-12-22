@@ -7,7 +7,7 @@ import android.content.Intent;
 
 import java.util.List;
 
-/** 앱이 꺼져 있어도 울리도록 시스템 알람을 맞춘다: 첫 운행 1시간 전 알림 + 근무 2시간 전·교대·출발 12분 전 '운행 안내' 시작 */
+/** 앱이 꺼져 있어도 울리도록 시스템 알람을 맞춘다: 첫 운행 1시간 전 알림 + 교대·출발 12분 전 '운행 안내' 다시 맞추기 */
 final class Alarms {
     static final String ACT_HOUR = "kr.yeongjong.bus.HOUR";
     static final String ACT_SHOW = "kr.yeongjong.bus.SHOW";
@@ -37,10 +37,9 @@ final class Alarms {
                 long at = t.depAt() - START_LEAD;
                 if (at > now && (next == 0 || at < next)) next = at;
             }
-            for (int d = 0; d < 2; d++) {   // 잠금 화면 카운트를 켜는 시각과 교대 시각
+            for (int d = 0; d < 2; d++) {   // 교대 시각에 카운트를 다음 회차로 바꾼다
                 TripPlan.Now n = TripPlan.nowOf(c, Dates.ymd(Dates.plusDays(d)), now);
-                if (n == null) continue;
-                if (n.showFrom > now && (next == 0 || n.showFrom < next)) next = n.showFrom;
+                if (n == null || n.handAt < n.showFrom) continue;
                 if (n.handAt > now && (next == 0 || n.handAt < next)) next = n.handAt;
             }
             set(c, am, ACT_START, 10, next);

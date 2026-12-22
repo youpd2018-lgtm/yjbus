@@ -49,14 +49,15 @@ public class AlarmService extends Service {
         if (s != null) s.h.postDelayed(s::refreshNotification, 1500);
     }
 
-    /** 첫 운행 1시간 전: 카운트 카드가 소리와 함께 위로 떠오른다. 알림을 하나만 써서 다른 알림과 묶여 가려지지 않는다. 카운트가 안 떠 있으면 false */
-    static boolean hourAlert() {
-        final AlarmService s = inst;
-        if (s == null) return false;
-        s.h.post(() -> {
-            try { s.getSystemService(NotificationManager.class).notify(Notifier.ID_RUN, s.buildNotification(true)); } catch (Exception ignored) { }
-        });
-        return true;
+    private long hourUntil = 0;   // 이때까지 '첫 운행 1시간 전' 글자를 함께 보인다
+
+    /** 첫 운행 1시간 전: 카운트 카드가 소리와 함께 처음 나타난다. 알림을 하나만 써서 다른 알림과 묶여 가려지지 않는다. 못 띄우면 false */
+    static boolean startHour(Context c) {
+        try {
+            Intent s = new Intent(c, AlarmService.class).putExtra("hour", true);
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s); else c.startService(s);
+            return true;
+        } catch (Exception e) { return false; }
     }
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -64,7 +65,9 @@ public class AlarmService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         inst = this;
-        Notification n = buildNotification(false);
+        boolean hour = intent != null && intent.getBooleanExtra("hour", false);
+        if (hour) hourUntil = System.currentTimeMillis() + 60000L;
+        Notification n = buildNotification(hour);
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(Notifier.ID_RUN, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             else startForeground(Notifier.ID_RUN, n);
@@ -114,6 +117,7 @@ public class AlarmService extends Service {
         pos = 0;
         while (pos < evs.size() && evs.get(pos).at < now - 3000) pos++;
         refreshNotification();
+        if (hourUntil > now) h.postDelayed(this::refreshNotification, hourUntil - now + 500);
         loop();
     }
 
@@ -171,8 +175,9 @@ public class AlarmService extends Service {
     }
 
     /** 오늘 근무와 카운트. 시간은 시스템이 1초마다 알아서 줄인다 */
-    private Notification buildNotification(boolean hour) {
-        Notification.Builder b = Notifier.builder(this, hour ? Notifier.CH_ALERT : Notifier.CH_RUN).setOngoing(true).setOnlyAlertOnce(!hour).setShowWhen(false);
+    private Notification buildNotification(boolean alert) {
+        boolean hour = System.currentTimeMillis() < hourUntil;
+        Notification.Builder b = Notifier.builder(this, hour ? Notifier.CH_ALERT : Notifier.CH_RUN).setOngoing(true).setOnlyAlertOnce(!alert).setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         long now = System.currentTimeMillis();
         TripPlan.Now n = null;
@@ -183,13 +188,13 @@ public class AlarmService extends Service {
         String shift = (route + " " + n.day.seq).trim();
         String start = (n.sum.start + " " + n.sum.place).trim();
         String swap = n.sum.handover.isEmpty() ? "" : "교대 " + n.sum.handover;
-        if (hour) head = "첫 운행 1시간 전 · " + head;
-        b.setContentTitle(head).setContentText(shift + " · " + start).setSubText("오늘 근무").setGroup("run");
+        String big = hour ? "첫 운행 1시간 전 · " + head : head;
+        b.setContentTitle(big).setContentText(shift + " · " + start).setSubText("오늘 근무").setGroup("run");
         if (Build.VERSION.SDK_INT < 24) return b.build();
         b.setStyle(new Notification.DecoratedCustomViewStyle())
          .setCustomContentView(panel(R.layout.notif_countdown, n, now, head, shift, start + (swap.isEmpty() ? "" : " ·"), swap))
-         .setCustomBigContentView(panel(R.layout.notif_countdown_big, n, now, head, shift, start, swap));
-        if (hour) b.setCustomHeadsUpContentView(panel(R.layout.notif_countdown_big, n, now, head, shift, start, swap));
+         .setCustomBigContentView(panel(R.layout.notif_countdown_big, n, now, big, shift, start, swap));
+        if (hour) b.setCustomHeadsUpContentView(panel(R.layout.notif_countdown_big, n, now, big, shift, start, swap));
         return b.build();
     }
 
