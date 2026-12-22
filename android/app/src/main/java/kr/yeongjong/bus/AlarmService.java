@@ -161,10 +161,10 @@ public class AlarmService extends Service {
         try {
             int id = getResources().getIdentifier(name, "raw", getPackageName());
             if (id == 0) return;
-            MediaPlayer mp = MediaPlayer.create(this, id);
+            // 알람 소리로 낸다(알람 음량을 따름). 소리 종류는 만들 때 정해야 적용된다
+            MediaPlayer mp = MediaPlayer.create(this, id, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(), android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
             if (mp == null) return;
-            mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             mp.setOnCompletionListener(MediaPlayer::release);
             mp.start();
         } catch (Exception ignored) { }
