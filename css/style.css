@@ -3711,12 +3711,17 @@ html .yb2-trip-t.b, html.ui2.senior .yb2-trip-t.b { background: transparent !imp
 #ybInq .iq-send, #ybInq .iq-done { width: 100%; padding: 14px; border: none; border-radius: 12px; background: #2563eb; color: #fff; font-size: 17px; font-weight: 900; }
 #ybInq .iq-done { flex: 0 0 32%; background: #334155; }
 #ybInq .iq-foot button:disabled { opacity: .6; }
-#adminInquiryList .iq-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 4px; border: none; border-bottom: 1px solid #334155; background: none; color: #f8fafc; text-align: left; font-family: inherit; }
-#adminInquiryList .iq-item div { flex: 1; min-width: 0; font-size: 16.5px; }
-#adminInquiryList .iq-item p { margin: 3px 0 0; font-size: 14.5px; color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#adminInquiryList .iq-item time { font-size: 12.5px; color: #94a3b8; white-space: nowrap; }
-#adminInquiryList .iq-st { flex: 0 0 52px; padding: 5px 0; border-radius: 8px; background: #334155; text-align: center; font-size: 13px; font-weight: 800; }
-#adminInquiryList .iq-st.s0 { background: #dc2626; }
-#adminInquiryList .iq-st.s1 { background: #1d4ed8; }
+.iq-item { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 4px; border: none; border-bottom: 1px solid #334155; background: none; color: #f8fafc; text-align: left; font-family: inherit; }
+.iq-item div { flex: 1; min-width: 0; }
+.iq-item small { display: block; font-size: 13px; color: #94a3b8; }
+.iq-item small b { font-size: 16px; color: #f8fafc; }
+.iq-item p { margin: 4px 0 0; font-size: 16.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iq-item.fresh p { font-weight: 800; }
+.iq-st { flex: 0 0 auto; min-width: 48px; padding: 6px 9px; box-sizing: border-box; border-radius: 8px; background: #334155; color: #fff; text-align: center; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+.iq-st.s0.adm { background: #dc2626; }
+.iq-st.s1 { background: #1d4ed8; }
+.iq-st.s2 { background: #15803d; }
+#ybInq .iq-head .iq-st { margin-left: auto; }
+#ybInq .iq-new { margin-bottom: 8px; font-size: 14.5px; font-weight: 800; color: #cbd5e1; }
 .inq-dot { position: relative; }
 .inq-dot::after { content: ''; position: absolute; top: 6px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
