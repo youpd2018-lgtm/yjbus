@@ -11,7 +11,7 @@ const AUTH_USERS_KEY = 'yeongjong_users_db';
 const AUTH_DELETED_ADMIN_KEY = 'yeongjong_deleted_by_admin';   // 관리자가 지운 사용자 기록 (위와 같은 방식)
 const AUTH_NOTICE_KEY = 'yeongjong_notices_v2';   // 공지사항 목록(최신이 맨 앞). 사용자는 앱을 열 때 자기에게 해당하는 최신 공지를 팝업으로 봄
 const AUTH_DELETED_KEY = 'yeongjong_deleted_users';   // 스스로 탈퇴한 사용자 기록(DB 시트에서만 보임, 앱에는 안 내려보냄)
-const AUTH_PUBLIC_ACTIONS = { login_by_pin: true, register_driver: true, register_family: true, get_route_stops: true }; // get_route_stops: 정류장 이름·위치·구간시간(공개 정보)이라 로그인 없이 허용 (사용자 지시 2026-10-02)
+const AUTH_PUBLIC_ACTIONS = { save_signup_push: true, login_by_pin: true, register_driver: true, register_family: true, get_route_stops: true }; // get_route_stops: 정류장 이름·위치·구간시간(공개 정보)이라 로그인 없이 허용 (사용자 지시 2026-10-02)
 const AUTH_MAX_FAIL_PER_NAME = 15;     // 같은 이름으로 10분에 15번 틀리면 잠시 막음
 const AUTH_MAX_FAIL_GLOBAL = 20;       // 기사번호만으로 찾는 로그인은 10분에 20번 틀리면 잠시 막음
 const AUTH_FAIL_WINDOW_SEC = 600;
@@ -276,8 +276,23 @@ function authRegisterDriver_(p) {
     const me = list.find(function (u) { return u && u.name === name; });
     return { success: true, save: true, pending: me.active === false };
   });
-  if (res && res.success && res.pending) authNotifyAdminSignup_(name, '기사');
+  if (res && res.success && res.pending) { authNotifyAdminSignup_(name, '기사'); res.canNotify = true; }   // canNotify: 화면이 '승인되면 알림 받기'를 물어봐도 됨
   return res;
+}
+
+// 승인을 기다리는 사람의 푸시 토큰 저장. 로그인 전이라 이름+기사번호가 대기 중인 가입 신청과 맞을 때만 받는다
+function authSaveSignupPush_(p) {
+  const name = authCleanName_(p.name);
+  const pin = String(p.pin || '').trim();
+  const token = String(p.token || '').trim();
+  if (!name || name.length > 20 || !/^\d{6}$/.test(pin) || !/^[\w:\-]{50,400}$/.test(token)) return { success: false, message: '알림을 켜지 못했습니다.' };
+  const failKey = 'authfail_' + name;
+  if (authCount_(failKey) >= AUTH_MAX_FAIL_PER_NAME) return { success: false, error: 'locked', message: '시도가 너무 많습니다. 10분 뒤에 다시 해 주세요.' };
+  const u = authReadUsers_().find(function (x) { return x && x.name === name && x.userType !== 'family'; });
+  if (!u || String(u.pin || '').trim() !== pin) { authBump_(failKey); return { success: false, message: '가입 신청을 찾지 못했습니다.' }; }
+  if (u.active !== false) return { success: true, approved: true };   // 그새 승인됨: 바로 로그인하면 된다
+  saveToServer('fcm_' + name + '_' + token.slice(-16), JSON.stringify({ driver: name, token: token, updatedAt: new Date().toISOString(), ua: String(p.ua || '').slice(0, 120) }));
+  return { success: true, saved: true };
 }
 
 function authRegisterFamily_(p) {
@@ -467,9 +482,19 @@ function authAdminApproveUser_(viewer, name) {
   const res = authUpdateUsers_(function (list) {
     const u = list.find(function (x) { return x && x.name === name; });
     if (!u) return { success: false, message: '사용자를 찾지 못했습니다.' };
+    const first = u.active === false;
     u.active = true;
-    return { success: true, save: true };
+    return { success: true, save: true, first: first };
   });
+  // 처음 승인될 때만 신청한 사람에게 알린다. 알림이 실패해도 승인은 그대로 둔다
+  if (res && res.success && res.first) {
+    try {
+      res.notified = pushNotifyDriver_(name, {
+        title: '가입이 승인되었습니다', body: name + ' 기사님, 이제 기사번호로 로그인할 수 있어요.',
+        tag: 'approved', ttl: 259200
+      });
+    } catch (e) { console.warn('승인 알림 실패', e); res.notified = 0; }
+  }
   return res;
 }
 
@@ -481,6 +506,7 @@ function authHandle_(p, viewer) {
   switch (String(p.action || '')) {
     case 'login_by_pin': return authLoginByPin_(p.pin);
     case 'register_driver': return authRegisterDriver_(p);
+    case 'save_signup_push': return authSaveSignupPush_(p);
     case 'register_family': return authRegisterFamily_(p);
     case 'update_my_info': return authUpdateMyInfo_(viewer, p);
     case 'update_my_phone': return authUpdateMyPhone_(viewer, p.phone);

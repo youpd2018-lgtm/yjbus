@@ -203,7 +203,7 @@ function pushSendToTokens_(driver, tokens, msg) {
           token: t.token,
           // data 메시지: 서비스 워커(onBackgroundMessage)가 표시
           data: { title: msg.title, body: msg.body, tag: msg.tag, url: msg.url },
-          webpush: { headers: { Urgency: 'high', TTL: '3600' } }
+          webpush: { headers: { Urgency: 'high', TTL: String(msg.ttl || 3600) } }
         }
       })
     });
@@ -336,12 +336,17 @@ function pushAdminSend_(title, body, targets, sender) {
 // 관리자(유재필) 한 명에게 푸시 알림 (새 가입 신청 등). 알림을 켜 둔 기기 모두에 보낸다.
 // ---------------------------------------------------------------
 function pushNotifyAdmin_(title, body) {
+  return pushNotifyDriver_(AUTH_ADMIN_NAME, { title: title, body: body, tag: 'signup-' + Date.now() });
+}
+
+// 한 사람의 기기 모두에 보낸다. msg.ttl(초): 폰이 꺼져 있을 때 알림을 보관할 시간. 보낸 기기 수를 돌려준다
+function pushNotifyDriver_(name, msg) {
   const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName('DB');
   const rows = sheet.getDataRange().getValues();
   const db = {};
   for (let i = 0; i < rows.length; i++) if (rows[i][0]) db[String(rows[i][0])] = rows[i][1];
-  const tokens = pushCollectTokens_(db, AUTH_ADMIN_NAME);
+  const tokens = pushCollectTokens_(db, name);
   if (tokens.length === 0) return 0;
-  const msg = { title: title, body: body, tag: 'signup-' + Date.now(), url: PropertiesService.getScriptProperties().getProperty('APP_URL') || PUSH_DEFAULT_APP_URL };
-  return pushSendToTokens_(AUTH_ADMIN_NAME, tokens, msg);
+  msg.url = PropertiesService.getScriptProperties().getProperty('APP_URL') || PUSH_DEFAULT_APP_URL;
+  return pushSendToTokens_(name, tokens, msg);
 }

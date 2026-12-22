@@ -63,15 +63,51 @@
     return refreshPushToken();
   }
 
+  async function issueToken() {
+    const registration = await navigator.serviceWorker.ready;
+    return getMessaging().getToken({ vapidKey: window.FCM_VAPID_KEY, serviceWorkerRegistration: registration });
+  }
+
+  // 가입 신청을 마친 사람에게 '승인되면 알림 받기'를 묻는다 (2026-12-22 사용자 승인 시안).
+  // 푸시가 안 되는 곳(안드로이드 앱, 홈 화면에 추가하지 않은 아이폰)이나 알림을 막아 둔 폰이면 false → 부른 쪽이 예전 안내를 보여 준다
+  window.askSignupPush = function (name, pin) {
+    if (!isPushSupported() || Notification.permission === 'denied') return false;
+    const w = document.createElement('div');
+    w.id = 'ybReport';
+    w.innerHTML = '<div class="rp-box rp-signup"><div class="rp-ok">✓</div><h2>가입을 신청했어요</h2>' +
+      '<div class="rp-text">관리자가 승인하면 기사번호로 로그인할 수 있어요.<br><br><b>승인되면 이 폰으로 알려 드릴까요?</b></div>' +
+      '<button type="button" class="rp-btn" data-on>승인되면 알림 받기</button><button type="button" class="rp-btn gray" data-x>괜찮아요</button></div>';
+    document.body.appendChild(w);
+    const FAIL = '알림을 켜지 못했어요. 가입 신청은 잘 되었어요.\n승인된 뒤 기사번호로 로그인해 주세요.';
+    w.querySelector('[data-x]').onclick = function () { w.remove(); };
+    const btn = w.querySelector('[data-on]');
+    btn.onclick = function () {
+      btn.disabled = true; btn.textContent = '알림을 켜는 중…';
+      Notification.requestPermission().then(function (p) {
+        if (p !== 'granted') throw new Error('권한 없음');
+        return issueToken();
+      }).then(function (token) {
+        if (!token) throw new Error('토큰 없음');
+        return fetch(window.GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action: 'save_signup_push', name: name, pin: pin, token: token, ua: navigator.userAgent.slice(0, 120) }) });
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (!res || !res.success) throw new Error('저장 실패');
+        w.remove();
+        alert(res.approved ? '벌써 승인되었어요. 기사번호로 로그인해 주세요.' : '알림을 켰어요. 승인되면 바로 알려 드릴게요.');
+      }).catch(function (err) {
+        console.warn('승인 알림 켜기 실패:', err);
+        w.remove();
+        alert(FAIL);
+      });
+    };
+    return true;
+  };
+
   // 권한이 이미 허용된 경우 토큰을 (재)발급하고 서버에 등록
   async function refreshPushToken() {
     if (!isPushSupported() || Notification.permission !== 'granted' || isFamilyLogin()) return null;
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const token = await getMessaging().getToken({
-        vapidKey: window.FCM_VAPID_KEY,
-        serviceWorkerRegistration: registration
-      });
+      const token = await issueToken();
       if (!token) return null;
       try { localStorage.setItem(TOKEN_LS_KEY, token); } catch (e) {}
       saveTokenToServer(token);

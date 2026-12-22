@@ -3671,6 +3671,8 @@ html .yb2-trip-t.b, html.ui2.senior .yb2-trip-t.b { background: transparent !imp
 #ybReport .rp-opt span { display: block; font-size: 13.5px; color: #cbd5e1; margin-top: 4px; word-break: break-word; }
 #ybReport .rp-check input { width: 20px; height: 20px; margin: 0 8px 0 0; vertical-align: -4px; }
 #ybReport .rp-btn { display: block; width: 100%; padding: 15px; margin-top: 12px; border: none; border-radius: 12px; background: #2563eb; color: #fff; font-size: 17px; font-weight: 900; }
+#ybReport .rp-signup { padding-top: 12vh; word-break: keep-all; }
+#ybReport .rp-ok { width: 66px; height: 66px; margin: 0 auto 14px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 38px; line-height: 66px; text-align: center; }
 #ybReport .rp-btn.gray { background: #334155; }
 #ybReport .rp-btn:disabled { opacity: .6; }
 #ybReport .rp-text { background: #1e293b; border-radius: 14px; padding: 16px; font-size: 16px; line-height: 1.65; }
