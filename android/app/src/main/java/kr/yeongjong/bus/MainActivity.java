@@ -27,8 +27,8 @@ import android.window.OnBackInvokedDispatcher;
 
 /** 영종운수 앱 껍데기: 웹 주소를 그대로 열고, 위젯에 쓸 근무 정보를 웹 화면에서 읽어 온다. */
 public class MainActivity extends Activity {
-    static final String HOME = "https://youpd2018-lgtm.github.io/yjbus/?source=app";
-    static final String HOST = "youpd2018-lgtm.github.io";
+    static final String HOME = BuildConfig.HOME_URL;
+    static final String HOST = BuildConfig.HOME_HOST;
     private static final int REQ_LOC = 1, REQ_MIC = 2, REQ_FILE = 3, REQ_NOTI = 4;
 
     static volatile boolean visible = false;

@@ -25,9 +25,21 @@ android {
         }
     }
 
+    buildFeatures { buildConfig true }
+
     buildTypes {
+        // 시험용 앱(PC의 가상 폰 전용): PC에서 띄운 시험 서버(adb reverse tcp:8766)를 열고, 정식 앱과 따로 설치된다
+        debug {
+            applicationIdSuffix '.test'
+            buildConfigField 'String', 'HOME_URL', '"http://localhost:8766/?source=app"'
+            buildConfigField 'String', 'HOME_HOST', '"localhost"'
+            manifestPlaceholders = [cleartext: 'true']
+        }
         release {
             minifyEnabled false
+            buildConfigField 'String', 'HOME_URL', '"https://youpd2018-lgtm.github.io/yjbus/?source=app"'
+            buildConfigField 'String', 'HOME_HOST', '"youpd2018-lgtm.github.io"'
+            manifestPlaceholders = [cleartext: 'false']
             signingConfig System.getenv('KEYSTORE_PATH') ? signingConfigs.release : signingConfigs.debug
         }
     }

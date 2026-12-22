@@ -32,7 +32,7 @@ jobs:
             echo "::warning::서명 키 비밀값이 없어 임시 키로 서명합니다"
           fi
       - name: APK·AAB 빌드
-        run: gradle -p android assembleRelease bundleRelease --no-daemon
+        run: gradle -p android assembleRelease bundleRelease assembleDebug --no-daemon
       - name: 파일 이름 정리
         run: cp android/app/build/outputs/apk/release/app-release.apk yeongjong-bus.apk && cp android/app/build/outputs/bundle/release/app-release.aab yeongjong-bus.aab
       - name: 결과 확인(버전·서명)
@@ -54,7 +54,7 @@ jobs:
       - name: AAB를 결과 브랜치에 두기(PC에서 정식 키로 서명)
         if: github.ref_name == 'claude/play-store-aab'
         run: |
-          mkdir "$RUNNER_TEMP/out" && cp yeongjong-bus.aab "$RUNNER_TEMP/out/" && cd "$RUNNER_TEMP/out"
+          mkdir "$RUNNER_TEMP/out" && cp yeongjong-bus.aab "$RUNNER_TEMP/out/" && cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/yeongjong-bus-test.apk" && cd "$RUNNER_TEMP/out"
           echo "${{ github.sha }}" > source-commit.txt
           git init -q -b out && git add . 
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "AAB 빌드 ${{ github.run_number }}"
