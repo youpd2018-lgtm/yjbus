@@ -136,7 +136,7 @@ function autoResizeTextarea(textareaEl) {
   // 브라우저 뷰포트 하단 여백을 고려한 최대 가용 높이 계산 (화면 끝까지 늘어남)
   const rect = textareaEl.getBoundingClientRect();
   const windowHeight = window.innerHeight || document.documentElement.clientHeight || 800;
-  const maxAvailable = Math.max(220, windowHeight - rect.top - 60);
+  const maxAvailable = Math.max(220, (windowHeight - rect.top) / (window.ybFit || 1) - 60);
 
   const scrollHeight = textareaEl.scrollHeight;
   if (scrollHeight > maxAvailable) {
@@ -656,6 +656,7 @@ function openRouteMap() {
   frame.src = url;
   frame.setAttribute('allow', 'geolocation');
   frame.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100%;height:100dvh;border:0;z-index:10001;background:#0f172a;';
+  if (window.ybFit && window.ybFit !== 1) frame.style.zoom = 1 / window.ybFit;   // 지도는 줄이지 않는다(손가락 위치가 어긋남)
   document.body.appendChild(frame);
 
   var widget = document.getElementById('floatingVoiceWidget');

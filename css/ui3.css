@@ -94,6 +94,7 @@ html.ui3:not(.senior) .yb2-tab-x { display: none; }
 /* ---------- 시간 카운트 박스 (두 줄) ---------- */
 .yb4-cd { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 108px; padding: 6px; border-radius: 26px; background: rgba(0,0,0,0.3); border: 1.5px solid rgba(110,231,183,0.4); color: inherit; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .yb4-cdl { font-size: 22px; font-weight: 800; color: #FED7AA; min-height: 26px; line-height: 26px; white-space: nowrap; }
+.yb4-cdl.long { font-size: 19px; letter-spacing: -0.02em; }
 .yb4-cdl b { color: #fca5a5; font-weight: 900; }
 .yb4-cdv { font-family: 'GMarketSans','GmarketNum',sans-serif; font-size: 46px; font-weight: 700; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px rgba(0,0,0,0.4); white-space: nowrap; }
 

@@ -43,6 +43,7 @@
     wrap = document.createElement('div');
     wrap.id = 'ybNoticeFull';
     wrap.style.cssText = 'position:fixed; inset:0; z-index:100001; background:#000; display:flex; flex-direction:column;';
+    if (window.ybFit && window.ybFit !== 1) wrap.style.zoom = 1 / window.ybFit;   // 사진 확대·이동이 손가락과 어긋나지 않게
     wrap.innerHTML =
       '<div id="ybNoticeStage" style="flex:1; position:relative; overflow:hidden; touch-action:none;">' +
       '<img id="ybNoticeImg" src="' + esc(srcs[0]) + '" alt="' + esc(title) + '" draggable="false" style="position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; user-select:none; -webkit-user-drag:none;">' +

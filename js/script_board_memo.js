@@ -778,9 +778,8 @@ function initVoiceWidgetDrag() {
     const touch = e.touches[0];
     startX = touch.clientX;
     startY = touch.clientY;
-    const rect = widget.getBoundingClientRect();
-    initialX = rect.left;
-    initialY = rect.top;
+    initialX = widget.offsetLeft;
+    initialY = widget.offsetTop;
     hasMovedFar = false;
     wasVoiceWidgetDragged = false;
   }
@@ -794,8 +793,8 @@ function initVoiceWidgetDrag() {
     if (Math.hypot(dx, dy) > 25) {
       hasMovedFar = true;
       wasVoiceWidgetDragged = true;
-      widget.style.left = `${initialX + dx}px`;
-      widget.style.top = `${initialY + dy}px`;
+      widget.style.left = `${initialX + dx / (window.ybFit || 1)}px`;
+      widget.style.top = `${initialY + dy / (window.ybFit || 1)}px`;
       widget.style.right = 'auto';
       widget.style.bottom = 'auto';
       if (window.ytKeepVoiceWidgetOnScreen) window.ytKeepVoiceWidgetOnScreen();
@@ -814,7 +813,8 @@ function initVoiceWidgetDrag() {
   function keepWidgetOnScreen() {
     if (!widget.style.left && !widget.style.top) return;       // 옮긴 적 없으면 기본 자리(오른쪽 아래)라 그대로 둠
     const w = widget.offsetWidth || 76, h = widget.offsetHeight || 76;
-    const maxX = Math.max(0, window.innerWidth - w - 4), maxY = Math.max(0, window.innerHeight - h - 4);
+    const f = window.ybFit || 1;
+    const maxX = Math.max(0, window.innerWidth / f - w - 4), maxY = Math.max(0, window.innerHeight / f - h - 4);
     const x = parseFloat(widget.style.left), y = parseFloat(widget.style.top);
     if (isNaN(x) || isNaN(y)) return;
     widget.style.left = Math.min(Math.max(4, x), maxX) + 'px';

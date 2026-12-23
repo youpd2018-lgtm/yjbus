@@ -281,6 +281,7 @@
         var lh = L.innerHTML;
         if (lh.indexOf('LIVE') >= 0) lh = '여기를 터치하면 라이브 모드로 들어갑니다';   // 운행중 안내 문구
         if (l.innerHTML !== lh) l.innerHTML = lh;
+        l.classList.toggle('long', l.textContent.length > 18);   // 긴 문구는 칸을 넘지 않게 글자를 줄임
         if (v.textContent !== V.textContent) v.textContent = V.textContent;
         if (v.style.color !== V.style.color) v.style.color = V.style.color;
         renderBus();   // 휴무 글자 따라가기

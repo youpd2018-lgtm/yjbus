@@ -215,6 +215,7 @@
 </style>
 <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
 <link rel="stylesheet" href="css/camera.css">
+<script src="js/script_fit.js" data-zoom="0"></script>
 </head>
 <body>
 <div id="rot">폰을 세로로 돌려 주세요</div>
@@ -649,7 +650,7 @@
     const meas = (el, txts) => {
       const c = getComputedStyle(el), sp = document.createElement('span');
       sp.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;padding:0;border:0;';
-      sp.style.fontFamily = c.fontFamily; sp.style.fontSize = c.fontSize; sp.style.fontWeight = c.fontWeight; sp.style.fontStyle = c.fontStyle; sp.style.fontVariantNumeric = c.fontVariantNumeric; sp.style.letterSpacing = c.letterSpacing;
+      sp.style.fontFamily = c.fontFamily; sp.style.fontSize = 'calc(' + c.fontSize + ' * var(--tz, 1))'; sp.style.fontWeight = c.fontWeight; sp.style.fontStyle = c.fontStyle; sp.style.fontVariantNumeric = c.fontVariantNumeric; sp.style.letterSpacing = c.letterSpacing;
       document.body.appendChild(sp); let w = 0;
       txts.forEach(t => { sp.textContent = t; w = Math.max(w, sp.getBoundingClientRect().width); });
       sp.remove(); return Math.ceil(w) + 2;
@@ -692,10 +693,10 @@
   // 거리·이름 글자 크기를 칸 폭에 맞춰 최대한 크게
   function fitText(el, max, min) {
     if (!el) return;
-    let s = max; el.style.fontSize = s + 'px';
+    let s = max; const set = () => { el.style.fontSize = 'calc(' + s + 'px * var(--tz, 1))'; }; set();
     const avail = () => el.clientWidth - 8;
     const w = () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
-    while (s > min && w() > avail()) { s -= 1; el.style.fontSize = s + 'px'; }
+    while (s > min && w() > avail()) { s -= 1; set(); }
   }
   function fitRowA() { fitText($('nextDist'), 44, 18); fitText($('nextName'), 36, 16); }
   { const mo = new MutationObserver(() => { mo.disconnect(); fitRowA(); obs(); }); const obs = () => ['nextDist', 'nextName'].forEach(i => mo.observe($(i), { childList: true, characterData: true, subtree: true })); obs(); fitRowA(); window.addEventListener('resize', fitRowA); setTimeout(fitRowA, 1500); }

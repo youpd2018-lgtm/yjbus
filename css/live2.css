@@ -287,3 +287,5 @@ html.lv2 .yb3-gap-val { color: #94a3b8; }
 @media (orientation: landscape) and (max-height: 520px) {
     html.lv2 .yb3-sb { margin-top: 31px; }
 }
+/* 짧은 폰(js/script_fit.js가 라이브 모드를 줄였을 때): 마이크가 앞차 시간을 가리지 않게 맨 아래로. 기사가 옮겨 둔 자리는 그대로 */
+html.yb-live-fit #floatingVoiceWidget:not([style*="left"]) { bottom: 4px !important; right: 4px !important; zoom: 0.72; }
