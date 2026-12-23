@@ -842,10 +842,8 @@ function renderSingleSeqBox(boxEl, locId, timeId, stop, isTarget, isPast) {
             return;
         }
 
-        if (!duty || !duty.busNo) {
-            if (bisVehicleEl) bisVehicleEl.innerText = "배차 차량 정보 없음";
-            return;
-        }
+        // 차량번호가 비어 있어도(직접 추가한 일정) 정류장·GPS는 그대로 켠다. 정류장 계산에는 노선·순번만 쓰인다 (2026-12-23)
+        if (!duty) return;
 
         // 🔍 [디버그] 조립된 키를 화면에 표시
         const debugKeyEl = document.getElementById('debugAssembledKey');
