@@ -73,7 +73,8 @@ for (d, label), seqs in sorted(by.items()):
     if label not in TT and label not in JISEON: bad.append(f'{d} {label}: 시간표에 없는 노선(종류/대수 확인)')
     if seqs != {str(k) for k in range(1, int(m.group(3)) + 1)}:
         bad.append(f'{d} {label}: 순번이 1~{m.group(3)}과 다름 ({len(seqs)}개: {sorted(map(int, seqs))})')
-    if m.group(1) != '204': kinds.setdefault(d, set()).add(m.group(2))
+    # 방학은 평일의 한 종류(예: 202방학(15대) + 203평일(10대) 같은 날, 2026-12-23)
+    if m.group(1) != '204': kinds.setdefault(d, set()).add('평일' if m.group(2) == '방학' else m.group(2))
 for d, k in sorted(kinds.items()):
     if len(k) > 1: bad.append(f'{d}: 한 날짜에 평일/휴일/방학이 섞여 있음 {sorted(k)}')
 if bad: print('\n'.join(bad)); sys.exit(1)
