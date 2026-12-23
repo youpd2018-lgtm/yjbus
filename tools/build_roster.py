@@ -30,7 +30,7 @@ for n in users:
     old_f = json.load(open(fp, encoding='utf-8')) if os.path.exists(fp) else {}
     d = old_f.get('days', {})
     # reg = 근무표를 올린(등록한) 날짜. 등록된 날짜에 내 이름이 없으면 휴무, 등록 안 한 날짜는 미등록(아무것도 안 보임)
-    reg = set(old_f['reg']) if 'reg' in old_f else (set(d) | {HIST_FROM})
+    reg = set(old_f['reg']) if 'reg' in old_f else set(d)   # 새 가입자는 지금 근무표에 있는 날짜(어제)부터 쌓는다 (재필씨 2026-12-23)
     reg |= csv_dates
     for r in rows:
         if r['기사명'].strip() == n and r['근무형태'].strip() != '휴무' and r['근무일자'].strip() >= HIST_FROM:
