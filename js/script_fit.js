@@ -37,6 +37,14 @@
         if (!v || v.indexOf('--tz') >= 0 || !UNIT.test(v) || REL.test(v)) return;
         st.setProperty('font-size', 'calc((' + v + ') * var(--tz))', st.getPropertyPriority('font-size'));
     }
+    // 휴대폰 배율은 글자에만 곱해지고 em으로 정한 칸(숫자 한 칸 폭 등)에는 안 곱해져, 칸이 글자보다 좁아진다 → 칸에도 곱한다
+    function fixEm(st) {
+        for (var i = st.length - 1; i >= 0; i--) {
+            var p = st[i], v = st.getPropertyValue(p);
+            if (p === 'font-size' || p.indexOf('--') === 0 || v.indexOf('--ts') >= 0 || !/[\d.]em\b/.test(v)) continue;
+            st.setProperty(p, v.replace(/(-?[\d.]+em)\b/g, 'calc($1 * var(--ts))'), st.getPropertyPriority(p));
+        }
+    }
     // 줄인 화면에서는 100vh 같은 화면 단위도 같이 줄어 빈 곳이 생기므로 되돌린다
     function fixUnits(st) {
         for (var i = st.length - 1; i >= 0; i--) {
@@ -49,7 +57,7 @@
         for (var i = 0; i < rules.length; i++) {
             var r = rules[i];
             if (r.type === 5) continue;                       // @font-face
-            if (r.style) { if (inApp && !noZoom) fixUnits(r.style); if (tz !== 1) fixFont(r.style); }
+            if (r.style) { if (inApp && !noZoom) fixUnits(r.style); if (tz !== 1) { fixFont(r.style); if (!/iconify/.test(r.selectorText || '')) fixEm(r.style); } }
             if (r.cssRules && r.cssRules.length) fixRules(r.cssRules);
         }
     }
@@ -104,6 +112,7 @@
         if (s > 1.01 && s < 4) {
             tz = s;
             root.style.setProperty('--tz', 1 / s);
+            root.style.setProperty('--ts', s);
             var base = document.createElement('style');
             base.textContent = ':where(html){font-size:16px}:where(button,input,select,textarea){font-size:13.333px}iconify-icon{zoom:' + s + '}';   // 아이콘은 휴대폰 배율을 안 받으므로 같이 작아지지 않게
             document.head.insertBefore(base, document.head.firstChild);
