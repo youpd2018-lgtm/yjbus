@@ -11,7 +11,9 @@
   function $(id) { return document.getElementById(id); }
   function txt(id) { var e = $(id); return e ? e.innerText.trim() : ''; }
   // 손님 하차벨을 쓰는 기사인가 (손님의견 버튼도 함께 씀). 앱을 열 때 서버 자료와 함께 받아 둔다
+  // 스토어 앱(안드로이드 웹뷰, YJBusApp)에서는 보류(재필씨 2026-12-24): 플레이 '데이터 보안' 답변을 고친 뒤 이 줄을 지운다
   window.ybGuestOn = function () {
+    if (/YJBusApp/.test(navigator.userAgent)) return false;
     var d = String(window.currentDriver || ''), on = '';
     try { on = localStorage.getItem('yb_guest_on') || ''; } catch (e) { }
     return !!d && (d === OWNER || d === on);
