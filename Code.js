@@ -614,11 +614,15 @@ function doPost(e) {
     } else if (e && e.parameter) {
       postData = e.parameter;
     }
+    const guestRes = guestBellPublic_(postData);   // 손님 하차벨: 로그인 없는 손님은 이 세 가지만(GuestBell.js)
+    if (guestRes) return authJson_(guestRes);
     const gate = authGate_(postData);
     if (gate.error) return authJson_(gate.error);
     const viewer = gate.user;
     const authRes = authHandle_(postData || {}, viewer);
     if (authRes) return authJson_(authRes);
+    const bellRes = guestBellDriver_(viewer, postData);
+    if (bellRes) return authJson_(bellRes);
     if (postData && postData.action === 'ask_gemini') {
       const query = postData.query || "";
       const context = postData.context || "";
