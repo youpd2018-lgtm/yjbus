@@ -1,7 +1,16 @@
 name: GAS 배포 (수동)
 
-# 버튼을 눌렀을 때만 실행됩니다. (자동 실행 없음)
+# main 에 서버 코드가 올라오면 자동으로, 또는 버튼을 눌렀을 때 실행됩니다. (2026-12-24 사용자 지시로 자동 추가)
+# 화면 파일(js/, css/, index.html, sw.js, data/)만 바뀌면 실행되지 않습니다.
 on:
+  push:
+    branches: [main]
+    paths:
+      - '*.js'
+      - '!sw.js'
+      - 'appsscript.json'
+      - '.claspignore'
+      - '.github/workflows/deploy-gas.yml'
   workflow_dispatch:
     inputs:
       description:
@@ -12,9 +21,14 @@ on:
 permissions:
   contents: read
 
+# 배포가 겹치면 차례대로
+concurrency:
+  group: deploy-gas
+  cancel-in-progress: false
+
 jobs:
   deploy:
-    # main 브랜치에서, 저장소 주인이 누를 때만 실행
+    # main 브랜치에서, 저장소 주인이 올리거나 누를 때만 실행
     if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
     runs-on: ubuntu-latest
     steps:
@@ -40,7 +54,7 @@ jobs:
       - name: 새 버전으로 배포 (주소 유지)
         env:
           DEPLOY_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
-          DESC: ${{ github.event.inputs.description }}
+          DESC: ${{ github.event.inputs.description || github.sha }}
         run: clasp deploy --deploymentId "$DEPLOY_ID" --description "$DESC"
 
       - name: 로그인 정보 삭제
