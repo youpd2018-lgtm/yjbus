@@ -1,6 +1,15 @@
 {
  "items": [
   {
+   "date": "2026-12-25",
+   "title": "영종운수 스마트 근무표 소개 영상",
+   "images": [
+    "img/intro_video.jpg"
+   ],
+   "link": "intro.html",
+   "pin": true
+  },
+  {
    "date": "2026-12-23",
    "title": "동계방학 기간 감차 안내 (202번)",
    "images": [
