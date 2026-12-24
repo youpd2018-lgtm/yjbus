@@ -78,20 +78,22 @@
     function selectStatsSubView(subViewName) {
         window.currentStatsSubView = subViewName;
 
-        const subViews = ['route', 'weekly', 'allUsers', 'summary', 'notice'];
+        const subViews = ['route', 'weekly', 'allUsers', 'summary', 'notice', 'guest'];
         const viewMap = {
             'route': 'subViewRoute',
             'weekly': 'subViewWeekly',
             'allUsers': 'subViewAllUsers',
             'summary': 'subViewSummary',
-            'notice': 'subViewNotice'
+            'notice': 'subViewNotice',
+            'guest': 'subViewGuest'
         };
         const btnMap = {
             'route': 'btnStatsRoute',
             'weekly': 'btnStatsWeekly',
             'allUsers': 'btnStatsAllUsers',
             'summary': 'btnStatsSummary',
-            'notice': 'btnStatsNotice'
+            'notice': 'btnStatsNotice',
+            'guest': 'btnStatsGuest'
         };
 
         subViews.forEach(v => {
@@ -117,6 +119,8 @@
             if (typeof renderStatsAllUsersTable === 'function') renderStatsAllUsersTable();
         } else if (subViewName === 'notice') {
             if (typeof renderNoticeBoard === 'function') renderNoticeBoard();
+        } else if (subViewName === 'guest') {
+            if (typeof renderGuestReport === 'function') renderGuestReport();
         } else if (subViewName === 'summary') {
             if (typeof renderMonthlyStatsSummary === 'function') renderMonthlyStatsSummary();
         }

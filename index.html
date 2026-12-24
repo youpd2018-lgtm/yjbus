@@ -717,6 +717,11 @@
             <iconify-icon icon="lucide:megaphone" style="font-size: 20px; color: #f97316;"></iconify-icon>
             <span>공고문</span>
           </button>
+          <button type="button" class="stats-action-btn" id="btnStatsGuest" style="display: none;"
+            onclick="selectStatsSubView('guest')">
+            <iconify-icon icon="mdi:star" style="font-size: 20px; color: #facc15;"></iconify-icon>
+            <span>손님의견</span>
+          </button>
         </div>
 
         <!-- [뷰 0] 공고문 (최신 날짜순, 누르면 전체 화면) -->
@@ -726,6 +731,12 @@
             <iconify-icon icon="lucide:megaphone" style="font-size: 18px;"></iconify-icon> 공고문
           </h3>
           <div id="noticeBoardList"></div>
+        </div>
+
+        <!-- [뷰 0-2] 손님의견: 별점·이용 횟수·한마디 (js/script_guest_report.js) -->
+        <div id="subViewGuest" class="stats-sub-view"
+          style="display: none; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 12px 10px;">
+          <div id="guestReportBox"></div>
         </div>
 
         <!-- [뷰 1] 노선별 전체 시간표 -->
@@ -1539,6 +1550,7 @@
     <script src="js/script_live2.js"></script>
     <script src="js/script_stop_bell.js"></script>
     <script src="js/script_guest_bell.js"></script>
+    <script src="js/script_guest_report.js"></script>
     <script src="js/script_timetable_data.js"></script>
     <script src="js/script_roster_data.js"></script>
     <script src="js/script_usage_log.js"></script>
