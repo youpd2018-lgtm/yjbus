@@ -36,10 +36,11 @@ ol{margin:0;padding-left:24px}li{margin:6px 0}
 <label for="date">자격취득일</label><input type="date" id="date" min="1960-01-01">
 <p class="agree">이름, 사진, 자격증번호, 자격취득일이 <b>내 QR을 찍은 손님에게 보입니다.</b> 손님의 별점과 한마디는 서버에 저장됩니다. 언제든지 그만 쓸 수 있습니다.</p>
 <p class="err" id="e2" role="alert" hidden></p><button id="go">동의하고 QR 만들기</button><button type="button" class="txt" id="back" hidden>고치지 않고 돌아가기</button></form></section>
-<div id="s3" hidden><section><h2><span id="who3"></span> 기사님의 QR</h2><img id="sign" alt="스마트 하차벨 QR 안내판"><button type="button" id="save">그림 저장</button><p style="font-size:15px;color:#BFE3D5;margin-top:10px">저장이 안 되면 그림을 길게 눌러 저장하세요. 크기는 가로세로 10cm입니다.</p></section>
+<div id="s3" hidden><section><h2><span id="who3"></span> 기사님의 QR</h2><img id="sign" alt="스마트 하차벨 QR 안내판"><button type="button" id="save">그림 저장</button><button type="button" class="sub" id="pv">손님 화면 미리 보기</button><p style="font-size:15px;color:#BFE3D5;margin-top:10px">저장이 안 되면 그림을 길게 눌러 저장하세요. 크기는 가로세로 10cm입니다.</p></section>
 <section><h2>쓰는 방법</h2><ol><li>인쇄해서 손님이 보는 곳에 붙입니다.</li><li>근무표 앱을 <b>완전히 껐다가 다시 켭니다.</b> (처음 한 번)</li><li>운행할 때 <b>라이브 모드</b>를 켭니다. 켜져 있을 때만 QR이 열립니다.</li></ol></section>
 <button type="button" class="sub" id="edit">내 정보 고치기</button><button type="button" class="txt" id="off">QR 그만 쓰기</button><p class="err" id="e3" role="alert" hidden></p></div>
 </main>
+<div id="pvBox" hidden style="position:fixed;inset:0;z-index:9;background:#022C22;display:flex;flex-direction:column"><iframe id="pvF" title="손님 화면 미리 보기" style="flex:1;width:100%;border:0"></iframe><button type="button" id="pvX" style="margin:0;border-radius:0;flex:none">닫기</button></div>
 <script src="js/app-config.js"></script><script src="lib/qrcode.js"></script>
 <script>
 {
@@ -101,6 +102,10 @@ async function sign(token){
 $('save').onclick=async()=>{const nm=`스마트하차벨_QR_${me.name}_10cm.png`,f=new File([blob],nm,{type:'image/png'});
   if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(x){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+// 손님 화면 미리 보기: bus.html#preview 를 내 정보로 (서버에 아무것도 보내지 않음)
+$('pv').onclick=()=>{const i={name:me.name};if(img)Object.assign(i,{no:$('no').value,date:$('date').value,photo:cv.toDataURL('image/jpeg',.86)});
+  try{sessionStorage.setItem('yb_preview',JSON.stringify(i))}catch(e){}$('pvF').src='bus.html?p='+Date.now()+'#preview';$('pvBox').hidden=false;document.body.style.overflow='hidden'};
+$('pvX').onclick=()=>{$('pvBox').hidden=true;$('pvF').src='about:blank';document.body.style.overflow='';try{sessionStorage.removeItem('yb_preview')}catch(e){}};
 $('edit').onclick=()=>{err('e2');$('back').hidden=false;show('s2')};$('back').onclick=()=>show('s3');
 $('off').onclick=()=>{if(!confirm('QR을 그만 쓸까요?\n사진과 자격증번호를 서버에서 지우고, 손님이 QR을 찍어도 열리지 않습니다.\n다시 등록하면 인쇄해 둔 QR을 그대로 쓸 수 있습니다.'))return;
   run($('off'),'e3',async()=>{const r=await post({action:'guest_off'});if(!r.success)return r.message||'끄지 못했습니다.';img=null;$('no').value=$('date').value='';$('zoom').hidden=$('zh').hidden=true;paint();$('back').hidden=true;show('s2')})};

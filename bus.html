@@ -97,12 +97,22 @@ html:not(:lang(ko)) .bus strong{font-size:18px;overflow-wrap:anywhere}
 <script>
 {
 const $=i=>document.getElementById(i), GAS=window.GAS_WEB_APP_URL;
-const post=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(r=>r.json());
+// 미리 보기(#preview): 서버를 부르지 않고 이 페이지 안에서만 버스가 가는 흉내를 낸다. myqr.html 이 yb_preview 에 기사 정보를 넣어 준다
+const PREVIEW=location.hash==='#preview';
+const demo={idx:0,req:null,rate:0,msg:0,t0:Date.now(),stops:['운서역', '하늘고등학교', '공항고등학교', '공항중학교', '하늘중학교', '영종하늘도서관', '영종하늘체육공원']};
+function fake(b){const D=demo,n=D.stops.length;if(b.action==='guest_view'){D.idx=Math.floor((Date.now()-D.t0)/8000)%n}
+  let ok=true,why='';if(b.act==='stop'){if(b.stop>D.idx)D.req=b.stop;else{ok=false;why='passed'}}
+  if(b.act==='cancel')D.req=null;if(b.act==='rate')D.rate=b.n;if(b.act==='msg'&&++D.msg>3){ok=false;why='limit'}
+  let i={name:'홍길동',no:'123456789',date:'2020-01-01',photo:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98 142"><path fill="#CFE3DA" d="M0 0h98v142H0z"/><circle cx="49" cy="54" r="22" fill="#5F8F7C"/><path fill="#5F8F7C" d="M8 142c0-38 16-56 41-56s41 18 41 56z"/></svg>')};
+  try{i=JSON.parse(sessionStorage.getItem('yb_preview'))||i}catch(e){}
+  const say=D.req!==null&&D.idx===D.req?'arrive':'';const req=D.req!==null&&D.idx<D.req?D.req:null;if(D.req!==null&&D.idx!==D.req&&req===null)D.req=null;
+  return Promise.resolve({ok,why,info:i,view:{mode:'ride',route:'221',dir:D.stops[n-1],bus:'1234',stops:D.stops,end:n-1,idx:D.idx,trip:'preview',req,say,rate:D.rate}})}
+const post=b=>PREVIEW?fake(b):fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(r=>r.json());
 // QR 번호는 주소에서 바로 지우고 이 탭에만 기억한다. 새로고침해도 이어지고, 2시간은 처음 찍은 때부터 센다(서버). QR을 다시 찍으면 새로 시작
 const KEY='yb_bus',LIMIT=7200000;
 let mem=null;
 const save=v=>{mem=v;try{sessionStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
-try{mem=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){}
+if(PREVIEW)mem={sid:'preview',t:Date.now()};else try{mem=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){}
 const scan=()=>{const q=new URLSearchParams(location.hash.slice(1)).get('q');if(!q)return false;save({q,sid:'',t:Date.now()});history.replaceState(null,'',location.pathname);return true};
 scan();addEventListener('hashchange',()=>{if(scan())location.reload()});
 // 기사 정보는 QR에 맞춰 서버가 내려 준다. 등록한 정보가 없는 유재필만 이 페이지 안의 사진과 번호를 쓴다
@@ -191,6 +201,7 @@ $('form').onsubmit=async e=>{e.preventDefault();const v=$('text').value.trim();i
 $('lang').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l,true)};
 // 처음에는 손님 휴대폰 언어를 따르고, 한 번 고르면 그 언어를 기억한다
 let first='';try{first=localStorage.getItem('yb_bus_lang')||''}catch(e){}
+if(PREVIEW){const p=document.createElement('p');p.textContent='미리 보기 · 기사님께 전달되지 않습니다';p.style.cssText='margin:0;padding:8px;text-align:center;background:#FFE34D;color:#022C22;font-weight:700;font-size:15px';document.body.prepend(p)}
 setLang(first||({ko:'ko',zh:'zh'})[(navigator.language||'').slice(0,2).toLowerCase()]||'en');
 poll();
 }
