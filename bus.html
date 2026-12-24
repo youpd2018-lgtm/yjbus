@@ -72,6 +72,7 @@ html:not(:lang(ko)) dl{gap:3px 9px}html:not(:lang(ko)) dt{font-size:13px;line-he
 html:not(:lang(ko)) dd{font-size:15px;line-height:20px;white-space:normal;padding-top:3px}html:not(:lang(ko)) dd.n{font-size:20px;line-height:24px;padding-top:0}
 html:not(:lang(ko)) .bus strong{font-size:18px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#tip strong{display:block;font-size:22px;line-height:1.35;color:#fff;margin:2px 0 6px}#tip strong i{font-style:normal;font-size:34px;color:#FFE34D;margin:0 5px;vertical-align:-2px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#FFFBD1"/><stop offset=".35" stop-color="#FFE34D"/><stop offset="1" stop-color="#FFB800"/></linearGradient></defs></svg>
 <main>
@@ -112,7 +113,7 @@ const bus='<svg viewBox="0 3 62 40"><path d="M6 5H55Q58.500 5 59 8.500L60 21V32Q
 const T={
 ko:{card:'버스 운전자격증명',k1:'성명',k2:'회사명',k3:'자격증번호',k4:'자격취득일',date:'2024년 12월 19일',how:'오늘 운전 어떠셨나요?',bell:'스마트 하차벨',msg:'기사님께 한마디',send:'보내기',ph:'고마운 점, 바라는 점',
  star:n=>n+'점',rate0:'별을 누르면 바로 저장됩니다',rate:n=>`<b>✓ ${n}점이 저장되었습니다</b><br>잘못 눌렀으면 다시 눌러 바꾸세요`,dir:x=>x+' 방면 운행 중',busNo:n=>`차량 번호 ${n}호`,
- now:'현재 정류장',to:'내릴 정류장',end:'종점',chk:'확인 중',choose:'내릴 정류장 선택',lit:x=>`<b>${x}</b> 하차를 기사님께 전달했습니다.<br>취소하려면 STOP을 한 번 더 누르세요.`,
+ now:'현재 정류장',to:'내릴 정류장',end:'종점',chk:'확인 중',choose:'내릴 정류장 선택',lit:(x,n)=>`<b>${x}</b><strong><i>${n}</i>정류장 남았습니다</strong>취소하려면 STOP을 한 번 더 누르세요.`,
  thanks:'기사님께 전달했습니다. 감사합니다.',limit:'한마디는 세 번까지 보낼 수 있습니다.',nosend:'전달하지 못했습니다. 다시 눌러 주세요.',
  load:'<h1>연결 중</h1>',closed:{end:'<h1>이용이 끝났습니다</h1><p>오늘도 이용해 주셔서 감사합니다.</p><p>다시 타셨다면<br><b>버스 안의 QR</b>을 새로 찍어 주세요.</p>',
  off:'<h1>지금은<br>운행 중이 아닙니다</h1><p>이 QR은 기사님이 운행 중일 때만<br>사용할 수 있습니다.</p><p>내리실 때는 버스에 있는<br><b>하차벨</b>을 눌러 주세요.</p>'},
@@ -120,7 +121,7 @@ ko:{card:'버스 운전자격증명',k1:'성명',k2:'회사명',k3:'자격증번
  none:'<b>내릴 정류장을 먼저 골라 주세요.</b><br>정류장 이름을 누르면 고를 수 있습니다.',last:'<b>종점입니다.</b><br>차가 완전히 멈춘 뒤 일어나 주세요.',cancel:'<b>하차를 취소했습니다.</b><br>다시 등록하려면 정류장을 골라 주세요.',arrive:'<b>내리실 정류장입니다.</b><br>차가 완전히 멈춘 뒤 일어나 주세요.'}},
 en:{card:'Bus Driver Certificate',k1:'Name',k2:'Company',k3:'License No.',k4:'Issued',date:'Dec 19, 2024',how:'How was your ride today?',bell:'Smart Stop Bell',msg:'Message to the driver',send:'Send',ph:'Thanks or suggestions',
  star:n=>n+(n>1?' stars':' star'),rate0:'Tap a star to save your rating',rate:n=>`<b>✓ ${n} star${n>1?'s':''} saved</b><br>Tap again to change it`,dir:x=>'To '+x,busNo:n=>'Bus No. '+n,
- now:'Current stop',to:'Getting off at',end:'Last stop',chk:'Checking',choose:'Choose your stop',lit:x=>`The driver has been told you are getting off at <b>${x}</b>.<br>Press STOP again to cancel.`,
+ now:'Current stop',to:'Getting off at',end:'Last stop',chk:'Checking',choose:'Choose your stop',lit:(x,n)=>`<b>${x}</b><strong><i>${n}</i> stop${n>1?'s':''} to go</strong>Press STOP again to cancel.`,
  thanks:'Sent to the driver. Thank you.',limit:'You can send up to three messages.',nosend:'Not sent. Please try again.',
  load:'<h1>Connecting</h1>',closed:{end:'<h1>Session ended</h1><p>Thank you for riding with us.</p><p>If you are on the bus again,<br>please scan the <b>QR code on the bus</b>.</p>',
  off:'<h1>This bus is not<br>in service now</h1><p>This QR code works only while<br>the driver is on a trip.</p><p>To get off, please press the<br><b>stop bell</b> on the bus.</p>'},
@@ -128,7 +129,7 @@ en:{card:'Bus Driver Certificate',k1:'Name',k2:'Company',k3:'License No.',k4:'Is
  none:'<b>Please choose your stop first.</b><br>Tap the stop name to choose.',last:'<b>This is the last stop.</b><br>Please stand up after the bus has fully stopped.',cancel:'<b>Your stop request is cancelled.</b><br>Choose a stop to request again.',arrive:'<b>This is your stop.</b><br>Please stand up after the bus has fully stopped.'}},
 zh:{card:'公交车驾驶员资格证',k1:'姓名',k2:'公司',k3:'证件号码',k4:'取得日期',date:'2024年12月19日',how:'今天的乘车体验如何？',bell:'智能下车铃',msg:'给司机留言',send:'发送',ph:'感谢或建议',
  star:n=>n+'星',rate0:'点击星星即可保存评分',rate:n=>`<b>✓ 已保存${n}星</b><br>如需更改，请重新点击`,dir:x=>'开往 '+x,busNo:n=>'车辆编号 '+n,
- now:'当前车站',to:'下车车站',end:'终点站',chk:'确认中',choose:'选择下车车站',lit:x=>`已通知司机您将在 <b>${x}</b> 下车。<br>如需取消，请再按一次STOP。`,
+ now:'当前车站',to:'下车车站',end:'终点站',chk:'确认中',choose:'选择下车车站',lit:(x,n)=>`<b>${x}</b><strong>还有<i>${n}</i>站</strong>如需取消，请再按一次STOP。`,
  thanks:'已转达给司机，谢谢。',limit:'最多可以发送三次留言。',nosend:'发送失败，请重试。',
  load:'<h1>连接中</h1>',closed:{end:'<h1>使用已结束</h1><p>感谢您的乘坐。</p><p>如果您再次乘车，<br>请重新扫描<b>车内的二维码</b>。</p>',
  off:'<h1>现在不在<br>运行中</h1><p>此二维码仅在司机行车时<br>可以使用。</p><p>下车时请按<br>车上的<b>下车铃</b>。</p>'},
@@ -162,7 +163,7 @@ function draw(){
   const key=[S.trip,S.idx,S.end].join();
   if(key!==listKey&&document.activeElement!==$('sel')||!listKey){listKey=key;$('sel').innerHTML='<option value="">'+t.choose+'</option>'+S.stops.map((n,i)=>has&&i>S.idx&&i<=S.end?`<option value="${i}">${esc(L==='ko'?n:nm(n))}</option>`:'').join('')}
   $('sel').value=pick===null?'':pick;
-  $('tip').innerHTML=!has?t.tip.gps:last?t.tip.last:lit?t.lit(esc(L==='ko'?S.stops[S.req]:nm(S.stops[S.req]))):t.tip[say||(pick===null?S.say:'')||''];
+  $('tip').innerHTML=!has?t.tip.gps:last?t.tip.last:lit?t.lit(esc(L==='ko'?S.stops[S.req]:nm(S.stops[S.req])),S.req-S.idx):t.tip[say||(pick===null?S.say:'')||''];
   $('sent').hidden=!sent; $('sent').textContent=sent?t[sent]:'';
 }
 async function api(b){try{const j=await post({action:'guest_act',sid:mem.sid,...b});if(j.view)S=j.view;if(j.ok&&b.act==='cancel')S.say='cancel';return j}catch(e){return {ok:false,why:'fail'}}}
