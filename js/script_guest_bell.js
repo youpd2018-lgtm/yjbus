@@ -1,19 +1,25 @@
 // ================================================================
 // 🔔 [손님 하차벨 연결] script_guest_bell.js  (2026-12-24 사용자 지시, 서버: GuestBell.js)
-// - 시험 중: 아래 DRIVERS 에 적힌 기사의 폰에서만, 라이브 모드가 열려 있을 때만 움직인다. 다른 기사 앱에서는 아무 일도 하지 않는다.
+// - 유재필과 myqr.html 에서 QR을 등록한 기사(서버가 yb_guest_on 으로 알려 줌)의 폰에서만, 라이브 모드가 열려 있을 때만 움직인다. 다른 기사 앱에서는 아무 일도 하지 않는다.
 // - 지금 정류장 '순번'(lastPassedStopIndex)만 서버에 보내고, 손님이 등록한 하차 정류장을 받아 온다. 좌표는 보내지 않는다.
 // - 손님이 누른 순간에는 아무 알림도 없다. 내릴 정류장이 '바로 다음'이 되면 기존 하차벨(script_stop_bell.js)을 기사가 누른 것처럼 켠다.
 //   앞 정류장 때문에 벨이 켜져 있으면 저절로 꺼지는 순간 다시 켠다.
 // ================================================================
 (function () {
-  var DRIVERS = ['유재필'], EVERY_MS = 4000, NEAR_M = 80;
+  var OWNER = '유재필', EVERY_MS = 4000, NEAR_M = 80;
   var armed = null, trip = '', full = true, busy = 0, last = 0;
   function $(id) { return document.getElementById(id); }
   function txt(id) { var e = $(id); return e ? e.innerText.trim() : ''; }
+  // 손님 하차벨을 쓰는 기사인가 (손님의견 버튼도 함께 씀). 앱을 열 때 서버 자료와 함께 받아 둔다
+  window.ybGuestOn = function () {
+    var d = String(window.currentDriver || ''), on = '';
+    try { on = localStorage.getItem('yb_guest_on') || ''; } catch (e) { }
+    return !!d && (d === OWNER || d === on);
+  };
   function allowed() {
     if (typeof isFamilyUser !== 'undefined' && isFamilyUser) return false;
     if (window.ybTestDrive && window.ybTestDrive.isOn() && !window.__gbTest) return false;   // 가상 운행은 보내지 않는다
-    return DRIVERS.indexOf(String(window.currentDriver || '')) >= 0;
+    return window.ybGuestOn();
   }
   function liveOpen() { var m = $('liveModal'); return !!(m && m.classList.contains('active') && m.style.display !== 'none'); }
   function index() { var i = window.lastPassedStopIndex; return typeof i === 'number' && i >= 0 ? i : null; }

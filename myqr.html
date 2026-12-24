@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>나만의 QR 만들기 · 영종운수</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="나만의 QR 만들기"><meta property="og:description" content="영종운수 기사님용 · 스마트 하차벨">
+<!-- 기사용: 내 정보를 넣으면 손님용 QR 안내판(10cm)을 만든다 (2026-12-24 사용자 지시). 서버: GuestBell.js guest_profile / guest_save / guest_off, 손님 화면: bus.html -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#064E3B,#022C22) fixed;color:#fff;font:500 17px/1.55 'Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:460px;margin:0 auto;padding:26px 16px 48px}
+h1{margin:0 0 4px;font-size:28px;font-weight:900;line-height:1.3}h2{margin:0 0 14px;font-size:21px;font-weight:900}p{margin:0}
+.lead{color:#BFE3D5;margin-bottom:20px}
+section{background:rgba(0,0,0,.28);border:1.5px solid rgba(110,231,183,.4);border-radius:20px;padding:18px 16px;margin-bottom:14px}
+label,.lb{display:block;font-weight:700;margin:16px 0 6px}label small{display:block;font-size:14px;font-weight:500;color:#9FD6C2}
+input[type=tel],input[type=date]{width:100%;height:54px;font:700 20px 'Noto Sans KR',sans-serif;color:#fff;background:#04382B;border:1.5px solid rgba(255,255,255,.45);border-radius:13px;padding:0 14px;-webkit-appearance:none;appearance:none}
+#pin{text-align:center;font-size:28px;letter-spacing:6px}
+button,.btn{font:900 18px 'Noto Sans KR',sans-serif;cursor:pointer;width:100%;min-height:56px;border:0;border-radius:14px;background:#6EE7B7;color:#022C22;padding:10px 14px;margin-top:16px;display:block;text-align:center}
+button:disabled{opacity:.5}button.sub,.btn.sub{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55);font-weight:700;font-size:17px;min-height:50px}
+button.txt{background:none;color:#BFE3D5;font-weight:500;font-size:16px;text-decoration:underline;min-height:44px;margin-top:6px}
+:focus-visible{outline:3px solid #FFE34D;outline-offset:2px}
+.err{color:#FFC4BC;font-weight:700;margin-top:12px}
+.ph{display:flex;gap:14px;align-items:center}.ph canvas{width:126px;height:182.6px;border-radius:12px;background:#04382B;flex:none;touch-action:none;cursor:grab}
+.ph>div{flex:1}.ph .btn{margin:0}.ph small{display:block;font-size:14px;color:#9FD6C2;margin-top:8px}
+input[type=range]{width:100%;height:36px;accent-color:#6EE7B7;margin-top:6px}
+.agree{margin-top:18px;font-size:15px;color:#CDE9DE;border-top:1px solid rgba(255,255,255,.2);padding-top:14px}
+#sign{display:block;width:100%;border-radius:7%}
+ol{margin:0;padding-left:24px}li{margin:6px 0}
+</style></head><body><main>
+<h1>나만의 QR 만들기</h1><p class="lead">영종운수 기사님용 · 스마트 하차벨</p>
+<section id="s1"><form id="f1"><h2>기사번호 6자리를 넣어 주세요</h2><input type="tel" id="pin" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="기사번호 6자리"><p class="err" id="e1" role="alert" hidden></p><button>다음</button></form></section>
+<section id="s2" hidden><form id="f2"><h2><span id="who"></span> 기사님 정보</h2>
+<div class="lb">사진</div><div class="ph"><canvas id="cv" width="294" height="426" role="img" aria-label="사진 미리보기"></canvas><div><label class="btn sub" for="file">사진 고르기</label><input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"><small id="zh" hidden>사진을 밀어 얼굴을 맞추고, 아래 막대로 크기를 바꿉니다.</small><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="사진 크기" hidden></div></div>
+<label for="no">자격증번호<small>버스에 걸린 운전자격증명에 적혀 있습니다.</small></label><input type="tel" id="no" inputmode="numeric" maxlength="12" autocomplete="off">
+<label for="date">자격취득일</label><input type="date" id="date" min="1960-01-01">
+<p class="agree">이름, 사진, 자격증번호, 자격취득일이 <b>내 QR을 찍은 손님에게 보입니다.</b> 손님의 별점과 한마디는 서버에 저장됩니다. 언제든지 그만 쓸 수 있습니다.</p>
+<p class="err" id="e2" role="alert" hidden></p><button id="go">동의하고 QR 만들기</button><button type="button" class="txt" id="back" hidden>고치지 않고 돌아가기</button></form></section>
+<div id="s3" hidden><section><h2><span id="who3"></span> 기사님의 QR</h2><img id="sign" alt="스마트 하차벨 QR 안내판"><button type="button" id="save">그림 저장</button><p style="font-size:15px;color:#BFE3D5;margin-top:10px">저장이 안 되면 그림을 길게 눌러 저장하세요. 크기는 가로세로 10cm입니다.</p></section>
+<section><h2>쓰는 방법</h2><ol><li>인쇄해서 손님이 보는 곳에 붙입니다.</li><li>근무표 앱을 <b>완전히 껐다가 다시 켭니다.</b> (처음 한 번)</li><li>운행할 때 <b>라이브 모드</b>를 켭니다. 켜져 있을 때만 QR이 열립니다.</li></ol></section>
+<button type="button" class="sub" id="edit">내 정보 고치기</button><button type="button" class="txt" id="off">QR 그만 쓰기</button><p class="err" id="e3" role="alert" hidden></p></div>
+</main>
+<script src="js/app-config.js"></script><script src="lib/qrcode.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),PAGE='https://youpd2018-lgtm.github.io/yjbus/bus.html#q=';
+let me=null,busy=false,img=null,view={x:0,y:0,z:1},blob=null;
+const err=(i,t)=>{$(i).textContent=t||'';$(i).hidden=!t};
+const post=b=>fetch(window.GAS_WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...b,...(me?{u:me.name,p:me.pin}:{})})}).then(r=>r.json());
+const show=n=>{['s1','s2','s3'].forEach(i=>{$(i).hidden=i!==n});scrollTo(0,0)};
+// 한 번에 하나만: 누른 단추를 잠그고, 실패하면 이유를 보여 준다
+async function run(btn,e,fn){if(busy)return;busy=true;err(e);const t=btn.textContent;btn.disabled=true;btn.textContent='잠시만 기다려 주세요';
+  try{const m=await fn();if(m)err(e,m)}catch(x){err(e,'연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.')}btn.disabled=false;btn.textContent=t;busy=false}
+const today=new Date();$('date').max=new Date(today-today.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+['pin','no'].forEach(i=>{$(i).oninput=e=>{const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v}});
+
+$('f1').onsubmit=e=>{e.preventDefault();run($('f1').querySelector('button'),'e1',async()=>{
+  const pin=$('pin').value;if(!/^\d{6}$/.test(pin))return '기사번호 6자리를 넣어 주세요.';
+  me=null;const r=await post({action:'login_by_pin',pin});
+  let list=r.data&&r.data.yeongjong_users_db;if(typeof list==='string')list=JSON.parse(list);
+  const u=(Array.isArray(list)?list:[]).find(x=>x.pin===pin&&x.userType!=='family'&&x.active!==false);
+  if(r.pending)return '가입은 되었지만 아직 승인 전입니다. 승인된 뒤에 다시 해 주세요.';
+  if(!r.success||!u)return r.message||'맞는 기사번호가 없습니다. 근무표 앱에 가입하고 승인받은 번호를 넣어 주세요.';
+  me={name:u.name,pin};const p=await post({action:'guest_profile'});
+  if(!p.success){me=null;return p.message||'지금은 쓸 수 없습니다.'}
+  $('pin').value='';$('who').textContent=$('who3').textContent=me.name;
+  if(p.info&&p.info.no)await fill(p.info);
+  if(p.on){await sign(p.token);show('s3')}else show('s2')})};
+async function fill(i){$('no').value=i.no;$('date').value=i.date;await load(i.photo)}
+
+// 사진: 98:142 칸에 채우고, 밀기와 막대로 맞춘다
+const cv=$('cv'),cx=cv.getContext('2d');
+function load(src){return new Promise((ok,no)=>{const m=new Image();m.onload=()=>{img=m;view={x:0,y:0,z:1};$('zoom').value=1;$('zoom').hidden=$('zh').hidden=false;paint();ok()};m.onerror=no;m.src=src})}
+function paint(){cx.fillStyle='#fff';cx.fillRect(0,0,294,426);if(!img)return;const k=Math.max(294/img.naturalWidth,426/img.naturalHeight)*view.z,w=img.naturalWidth*k,h=img.naturalHeight*k,lx=(w-294)/2,ly=(h-426)/2;
+  view.x=Math.min(lx,Math.max(-lx,view.x));view.y=Math.min(ly,Math.max(-ly,view.y));cx.imageSmoothingQuality='high';cx.drawImage(img,view.x-lx,view.y-ly,w,h)}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;err('e2');const u=URL.createObjectURL(f);try{await load(u)}catch(x){err('e2','이 사진은 열 수 없습니다. 다른 사진을 골라 주세요.')}URL.revokeObjectURL(u);e.target.value=''};
+$('zoom').oninput=e=>{const z=+e.target.value,r=z/view.z;view.x*=r;view.y*=r;view.z=z;paint()};
+let drag=null;cv.onpointerdown=e=>{if(!img)return $('file').click();drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const s=294/cv.clientWidth;view.x+=(e.clientX-drag[0])*s;view.y+=(e.clientY-drag[1])*s;drag=[e.clientX,e.clientY];paint()};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+
+$('f2').onsubmit=e=>{e.preventDefault();run($('go'),'e2',async()=>{
+  if(!img)return '사진을 골라 주세요.';
+  if(!/^\d{8,12}$/.test($('no').value))return '자격증번호를 확인해 주세요.';
+  if(!$('date').value||$('date').value>$('date').max)return '자격취득일을 확인해 주세요.';
+  let q=.86,photo;do{photo=cv.toDataURL('image/jpeg',q);q-=.08}while(photo.length>44000&&q>.2);
+  const r=await post({action:'guest_save',no:$('no').value,date:$('date').value,photo});
+  if(!r.success)return r.message||'저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+  await sign(r.token);show('s3')})};
+
+// 안내판 그림: icons/guest_sign.png(10cm = 2362칸) 위에 QR과 이름만 그린다
+async function sign(token){
+  const bg=new Image();bg.src='icons/guest_sign.png';await bg.decode();
+  const name=`(주)영종운수 ${me.name} 기사입니다.`;try{await document.fonts.load('900 113px "Noto Sans KR"',name)}catch(x){}
+  const c=document.createElement('canvas');c.width=c.height=2362;const g=c.getContext('2d'),mm=23.62;g.drawImage(bg,0,0,2362,2362);
+  const q=qrcode(0,'M');q.addData(PAGE+token);q.make();
+  const n=q.getModuleCount(),u=Math.floor(43*mm/n),x0=Math.round(31.998*mm-u*n/2),y0=Math.round(51.168*mm-u*n/2);g.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+k*u,y0+r*u,u,u);
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 113px "Noto Sans KR","Malgun Gothic",sans-serif';g.fillText(name,1181,85.2*mm,2100);
+  blob=await new Promise(r=>c.toBlob(r,'image/png'));$('sign').src=c.toDataURL('image/png')}
+$('save').onclick=async()=>{const nm=`스마트하차벨_QR_${me.name}_10cm.png`,f=new File([blob],nm,{type:'image/png'});
+  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(x){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+$('edit').onclick=()=>{err('e2');$('back').hidden=false;show('s2')};$('back').onclick=()=>show('s3');
+$('off').onclick=()=>{if(!confirm('QR을 그만 쓸까요?\n사진과 자격증번호를 서버에서 지우고, 손님이 QR을 찍어도 열리지 않습니다.\n다시 등록하면 인쇄해 둔 QR을 그대로 쓸 수 있습니다.'))return;
+  run($('off'),'e3',async()=>{const r=await post({action:'guest_off'});if(!r.success)return r.message||'끄지 못했습니다.';img=null;$('no').value=$('date').value='';$('zoom').hidden=$('zh').hidden=true;paint();$('back').hidden=true;show('s2')})};
+}
+</script></body></html>

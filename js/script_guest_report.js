@@ -1,13 +1,13 @@
 // ================================================================
 // 🙂 [손님의견] script_guest_report.js  (2026-12-24 사용자 지시, 서버: GuestBell.js guest_report)
 // - 근무정보 > [손님의견]: 내가 받은 별점(주간·월간·전체), 이용 횟수(QR로 들어온 손님), 손님 한마디(최신 200개).
-// - 시험 중: 아래 DRIVERS 기사에게만 버튼이 보인다(공고문 버튼이 반으로 줄고 그 옆). 본인 것만 서버가 내려 준다.
+// - 손님 하차벨을 쓰는 기사(ybGuestOn)에게만 버튼이 보인다(공고문 버튼이 반으로 줄고 그 옆). 본인 것만 서버가 내려 준다.
 // ================================================================
 (function () {
-  var DRIVERS = ['유재필'], data = null, owner = '', kind = 'week', off = 0, seq = 0;
+  var data = null, owner = '', kind = 'week', off = 0, seq = 0;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function allowed() { return !(typeof isFamilyUser !== 'undefined' && isFamilyUser) && DRIVERS.indexOf(String(window.currentDriver || '')) >= 0; }
+  function allowed() { return !(typeof isFamilyUser !== 'undefined' && isFamilyUser) && !!(window.ybGuestOn && window.ybGuestOn()); }
 
   function paintButton() {
     var b = $('btnStatsGuest'), n = $('btnStatsNotice'), on = allowed();

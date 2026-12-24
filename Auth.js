@@ -194,6 +194,7 @@ function authFilterDb_(viewer, db) {
     if (authCanRead_(viewer, k)) out[k] = db[k];
   });
   out[AUTH_USERS_KEY] = JSON.stringify(authUsersFor_(viewer, authReadUsers_()));
+  try { out.yb_guest_on = viewer && viewer.userType !== 'family' && gbDrivers_().indexOf(viewer.name) >= 0 ? viewer.name : ''; } catch (e) { }   // 손님 하차벨을 쓰는 기사인지(GuestBell.js)
   return out;
 }
 

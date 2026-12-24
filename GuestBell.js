@@ -1,17 +1,21 @@
 // ================================================================
-// 🔔 [손님 하차벨] GuestBell.js  (2026-12-24 사용자 지시, 시험 중: GB_DRIVERS 에 적힌 기사만)
+// 🔔 [손님 하차벨] GuestBell.js  (2026-12-24 사용자 지시, 쓰는 기사: 유재필 + myqr.html 에서 등록한 기사)
 // - 버스 안 QR로 연 손님 화면 ↔ 기사 라이브 모드(js/script_guest_bell.js)를 잇는다.
 // - 기사 앱은 지금 정류장 '순번'만 보낸다(좌표는 보내지 않는다). 손님은 로그인 없이 guest_open / guest_view / guest_act 만 쓸 수 있다.
 // - 운행 상태·하차 등록은 캐시에만 두고(시트에 안 남김), 별점은 시트 '손님별점'에 손님 1명당 한 줄,
 //   날짜·기사·노선별 QR 이용자 수와 별점은 시트 '손님하루기록'에 하루 한 줄, 한마디는 시트 '손님한마디'에 남긴다.
 // - 이용 번호(sid)는 QR을 찍은 때부터 2시간. 라이브 모드 신호가 3분 끊기면 '운행 중이 아닙니다'.
 // ================================================================
-var GB_DRIVERS = ['유재필'];
+var GB_OWNER = '유재필', GB_MAX = 10;        // 유재필은 등록 없이 늘 쓴다. 다른 기사는 myqr.html 에서 등록(모두 10명까지, 서버 동시 실행 30개 한도 때문)
 var GB_SESSION_SEC = 7200, GB_GRACE_MS = 180000, GB_KEEP_SEC = 21600;
 var GB_RATE_SHEET = '손님별점', GB_RATE_HEAD = ['날짜', '시각', '기사', '노선', '방면', '차량', '최종 별점', '누른 횟수', '누른 순서', '이용번호'];
 var GB_MSG_SHEET = '손님한마디', GB_MSG_HEAD = ['날짜', '시각', '기사', '노선', '차량', '내용'];
 var GB_DAY_SHEET = '손님하루기록', GB_DAY_HEAD = ['날짜', '기사', '노선', 'QR 이용자 수', '별점 준 손님 수', '평균 별점'];
 
+var GB_INFO_SHEET = '손님기사정보', GB_INFO_HEAD = ['기사', '자격증번호', '취득일', '사진', '등록일시'];
+
+function gbList_() { try { var a = JSON.parse(PropertiesService.getScriptProperties().getProperty('GB_LIST') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function gbDrivers_() { return [GB_OWNER].concat(gbList_().filter(function (n) { return n !== GB_OWNER; })); }
 function gbGet_(k) { try { return JSON.parse(CacheService.getScriptCache().get(k) || 'null'); } catch (e) { return null; } }
 function gbPut_(k, v, sec) { CacheService.getScriptCache().put(k, JSON.stringify(v), sec); }
 function gbLocked_(fn) { var l = LockService.getScriptLock(); l.waitLock(8000); try { return fn(); } finally { l.releaseLock(); } }
@@ -27,14 +31,15 @@ function guestBellPublic_(p) {
     if (!s || Date.now() - s.at > GB_SESSION_SEC * 1000) return { ok: false, view: { mode: 'end' } };
     var st = gbGet_('gb_st_' + s.d);
     if (!gbRunning_(st)) return { ok: false, view: { mode: 'off' } };
-    return p.action === 'guest_act' ? gbAct_(sid, s, st, p) : { ok: true, view: gbView_(sid, s, st) };
+    return p.action === 'guest_act' ? gbAct_(sid, s, st, p)
+      : p.info ? { ok: true, view: gbView_(sid, s, st), info: gbInfo_(s.d) } : { ok: true, view: gbView_(sid, s, st) };
   } catch (e) { return { ok: false, why: 'fail' }; }
 }
 
 function gbOpen_(q) {
   if (q.length < 20) return { ok: false, view: { mode: 'off' } };
   var props = PropertiesService.getScriptProperties();
-  var d = GB_DRIVERS.filter(function (n) { return props.getProperty('GB_TOKEN_' + n) === q; })[0];
+  var d = gbDrivers_().filter(function (n) { return props.getProperty('GB_TOKEN_' + n) === q; })[0];
   var st = d ? gbGet_('gb_st_' + d) : null;
   if (!gbRunning_(st)) return { ok: false, view: { mode: 'off' } };
   var n = Number(gbGet_('gb_open_' + d) || 0);
@@ -43,7 +48,7 @@ function gbOpen_(q) {
   var sid = Utilities.getUuid().replace(/-/g, ''), s = { d: d, at: Date.now(), r: [], m: 0 };
   gbPut_('gb_s_' + sid, s, GB_SESSION_SEC);
   try { gbLocked_(function () { gbDay_(gbNow_()[0], d, st.route, true); }); } catch (e) { }
-  return { ok: true, sid: sid, view: gbView_(sid, s, st) };
+  return { ok: true, sid: sid, view: gbView_(sid, s, st), info: gbInfo_(d) };
 }
 
 function gbView_(sid, s, st) {
@@ -153,17 +158,69 @@ function gbDayRate_(sh, date, d, route) {
   } catch (e) { }
 }
 
-// ---------- 기사(로그인함, GB_DRIVERS 만) ----------
+// ---------- 기사 정보(손님 화면 맨 위 카드): 시트 '손님기사정보'에 기사 한 명당 한 줄 ----------
+function gbInfoRow_(sh, d) {
+  var last = sh.getLastRow(), i;
+  if (last >= 2) { var v = sh.getRange(2, 1, last - 1, 1).getDisplayValues(); for (i = 0; i < v.length; i++) if (v[i][0] === d) return i + 2; }
+  return 0;
+}
+// 유재필은 등록한 줄이 없으면 이름만 준다(사진·번호는 bus.html 안에 있음)
+function gbInfo_(d) {
+  var c = gbGet_('gb_p_' + d);
+  if (c) return c;
+  var sh = gbSheet_(GB_INFO_SHEET, GB_INFO_HEAD), r = gbInfoRow_(sh, d), o = { name: d };
+  if (r) { var v = sh.getRange(r, 1, 1, 4).getDisplayValues()[0]; o.no = v[1]; o.date = v[2]; o.photo = v[3]; }
+  gbPut_('gb_p_' + d, o, GB_KEEP_SEC);
+  return o;
+}
+function gbToken_(d) {      // 개인 QR 번호: 공개 저장소에 적지 않고 서버에서 만들어 보관
+  var props = PropertiesService.getScriptProperties(), k = 'GB_TOKEN_' + d, t = props.getProperty(k);
+  if (!t) { t = Utilities.getUuid().replace(/-/g, ''); props.setProperty(k, t); }
+  return t;
+}
+function gbSaveInfo_(d, p) {
+  var no = String(p.no || '').trim(), date = String(p.date || ''), photo = String(p.photo || '');
+  if (!/^\d{8,12}$/.test(no)) return { success: false, message: '자격증번호를 숫자로만 넣어 주세요.' };
+  if (!/^(19|20)\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) return { success: false, message: '자격취득일을 골라 주세요.' };
+  if (photo.length > 45000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/]{500,}={0,2}$/.test(photo)) return { success: false, message: '사진을 다시 골라 주세요.' };
+  return gbLocked_(function () {
+    var list = gbList_();
+    if (d !== GB_OWNER && list.indexOf(d) < 0) {
+      if (gbDrivers_().length >= GB_MAX) return { success: false, message: '지금은 등록할 수 있는 인원이 찼습니다. 유재필 기사에게 알려 주세요.' };
+      list.push(d);
+    }
+    var sh = gbSheet_(GB_INFO_SHEET, GB_INFO_HEAD), row = [d, no, date, photo, gbNow_().join(' ')], r = gbInfoRow_(sh, d);
+    if (r) sh.getRange(r, 1, 1, 5).setValues([row]); else gbAppend_(GB_INFO_SHEET, GB_INFO_HEAD, row);
+    PropertiesService.getScriptProperties().setProperty('GB_LIST', JSON.stringify(list));
+    CacheService.getScriptCache().remove('gb_p_' + d);
+    return { success: true, token: gbToken_(d) };
+  });
+}
+// 그만 쓰기·탈퇴: 사진과 번호를 지우고 QR을 닫는다. QR 번호는 남겨서 다시 등록하면 인쇄해 둔 QR을 그대로 쓴다(탈퇴면 번호도 지움)
+function gbForget_(d, token) {
+  var props = PropertiesService.getScriptProperties(), c = CacheService.getScriptCache(), sh = gbSheet_(GB_INFO_SHEET, GB_INFO_HEAD), r = gbInfoRow_(sh, d);
+  props.setProperty('GB_LIST', JSON.stringify(gbList_().filter(function (n) { return n !== d; })));
+  if (r) sh.getRange(r, 1, 1, 5).setValues([['', '', '', '', '']]);
+  if (token) props.deleteProperty('GB_TOKEN_' + d);
+  ['gb_p_', 'gb_st_', 'gb_rq_'].forEach(function (k) { c.remove(k + d); });
+}
+
+// ---------- 기사(로그인함) ----------
 function guestBellDriver_(viewer, p) {
-  if (!p || (p.action !== 'guest_sync' && p.action !== 'guest_token' && p.action !== 'guest_report')) return null;
-  if (!viewer || viewer.userType === 'family' || GB_DRIVERS.indexOf(viewer.name) < 0) return { success: false, error: 'forbidden' };
-  var d = viewer.name;
-  if (p.action === 'guest_report') return gbReport_(d);
-  if (p.action === 'guest_token') {      // 개인 QR 번호: 공개 저장소에 적지 않고 서버에서 만들어 보관
-    var props = PropertiesService.getScriptProperties(), k = 'GB_TOKEN_' + d, t = props.getProperty(k);
-    if (!t) { t = Utilities.getUuid().replace(/-/g, ''); props.setProperty(k, t); }
-    return { success: true, token: t };
+  if (!p || ['guest_sync', 'guest_token', 'guest_report', 'guest_profile', 'guest_save', 'guest_off'].indexOf(p.action) < 0) return null;
+  if (!viewer || viewer.userType === 'family' || authIsDemo_(viewer)) return { success: false, error: 'forbidden', message: '기사님만 쓸 수 있습니다.' };
+  var d = viewer.name, on = gbDrivers_().indexOf(d) >= 0;
+  // myqr.html: 로그인한 기사 누구나 본인 것만 등록·확인·그만 쓰기
+  if (p.action === 'guest_profile') return on ? { success: true, on: true, info: gbInfo_(d), token: gbToken_(d) } : { success: true, on: false, info: { name: d } };
+  if (p.action === 'guest_save') return gbSaveInfo_(d, p);
+  if (p.action === 'guest_off') {
+    if (d === GB_OWNER) return { success: false, message: '관리자 QR은 끌 수 없습니다.' };
+    gbLocked_(function () { gbForget_(d, false); });
+    return { success: true };
   }
+  if (!on) return { success: false, error: 'forbidden' };
+  if (p.action === 'guest_report') return gbReport_(d);
+  if (p.action === 'guest_token') return { success: true, token: gbToken_(d) };
   var st = gbGet_('gb_st_' + d), trip = String(p.trip || '').slice(0, 80), idx = typeof p.idx === 'number' ? p.idx : null;
   if (!trip) return { success: false, error: 'no trip' };
   if (!st || st.trip !== trip) {

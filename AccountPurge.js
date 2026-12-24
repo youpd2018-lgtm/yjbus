@@ -67,8 +67,9 @@ function purgeData_(names) {
     var k = String(r[0] || '');
     return names.some(function (n) { return k.indexOf('jpil_user_' + n + '_') === 0 || k.indexOf('fcm_' + n + '_') === 0; });
   });
+  names.forEach(function (n) { gbForget_(n, true); });   // 손님 하차벨 QR·사진·자격증번호 (GuestBell.js)
   // 이름 칸이 있는 기록 시트: [시트 이름, 이름 칸(0부터)]
-  [['운행상태', 1], ['정류장습관', 1], ['운행습관', 1], ['사용기록', 1], ['색선택', 2], ['문의', 2]].forEach(function (s) {
+  [['운행상태', 1], ['정류장습관', 1], ['운행습관', 1], ['사용기록', 1], ['색선택', 2], ['문의', 2], ['손님별점', 2], ['손님한마디', 2], ['손님하루기록', 1]].forEach(function (s) {
     purgeRows_(ss.getSheetByName(s[0]), function (r, i) { return i > 0 && has[String(r[s[1]] || '').trim()] === true; });
   });
   // 함께 쓰는 메모는 내용은 두고 글쓴이 이름만 지운다(이력 줄은 '시각|대상|이름' 꼴의 키에도 이름이 있다)
