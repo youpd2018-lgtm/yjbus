@@ -129,6 +129,19 @@
         g.addEventListener('click', function () { var on = !bell; setBell(on); speakOnce(on ? '하차 등록' : '하차 등록 취소'); });
         setInterval(tick, 1000);
     }
+    // 손님 하차벨(script_guest_bell.js)은 화면을 만지지 않아도 벨을 켠다. 아이폰은 앱을 연 뒤 한 번도 터치로 음성을 낸 적이 없으면
+    // 음성을 막으므로, 첫 터치 때 소리 없는 음성을 한 번 내어 미리 풀어 둔다 (2026-12-24)
+    function primeVoice() {
+        ['touchend', 'click'].forEach(function (ev) { document.removeEventListener(ev, primeVoice, true); });
+        try {
+            var s = window.speechSynthesis;
+            if (!s || s.speaking || s.pending) return;
+            var u = new SpeechSynthesisUtterance(' ');
+            u.lang = 'ko-KR'; u.volume = 0; u.rate = 10;
+            s.speak(u);
+        } catch (e) { }
+    }
+    ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, primeVoice, true); });
     window.YbStopBell = { set: setBell, isOn: function () { return bell; } };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
