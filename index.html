@@ -805,6 +805,11 @@
               다음 <iconify-icon icon="mdi:chevron-right" style="font-size: 15px;"></iconify-icon>
             </button>
           </div>
+          <!-- 간선/지선 고르기 (처음에는 내 쪽) -->
+          <div class="myinfo-seg" id="allUsersLineSeg" style="margin: 0 0 10px;">
+            <button type="button" data-line="ganseon" onclick="pickAllUsersLine('ganseon')">간선</button>
+            <button type="button" data-line="jiseon" onclick="pickAllUsersLine('jiseon')">지선</button>
+          </div>
           <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
             <div id="allUsersCardsContainer" style="display: flex; flex-direction: column; gap: 0; border-top: 1px solid #475569;"></div>
           </div>

@@ -1,8 +1,9 @@
 // ================================================================
 // 🚌 간선/지선 나눠 보기 (2026-12-17 사용자 지시)
-// - 지선 기사는 지선 근무·시간표만, 간선 기사는 간선 근무·시간표만 본다
+// - 노선시간표: 지선 기사는 지선만, 간선 기사는 간선만 본다
+// - 모든 사용자: 처음에는 내 쪽, [간선][지선] 단추로 다른 쪽도 본다 (2026-12-26, script_stats_view.js)
 // - 기사 연락처도 같은 쪽만 (서버 Auth.js authUsersFor_ 가 다른 쪽 번호를 빼고 보냄). 긴급 연락처는 모두
-// - 관리자(유재필)는 관리 때문에 모두 본다. 가족은 연결된 기사의 구분을 따른다
+// - 관리자(유재필)는 노선시간표를 모두 본다. 가족은 연결된 기사의 구분을 따른다
 // - 노선 구분: 2201·2202·2251 같은 22xx, e음, 영종(공영) = 지선, 나머지 = 간선
 // ================================================================
 (function () {
@@ -37,11 +38,5 @@
     if (!Array.isArray(list) || isAdmin()) return list || [];
     const me = myLine();
     return list.filter(r => routeLine(r) === me);
-  };
-  // 기사(사용자) 목록에서 내 쪽 기사만
-  window.ybLineUsers = function (list) {
-    if (!Array.isArray(list) || isAdmin()) return list || [];
-    const me = myLine();
-    return list.filter(u => !u || u.userType === 'family' || (u.line === 'jiseon' ? 'jiseon' : 'ganseon') === me);
   };
 })();

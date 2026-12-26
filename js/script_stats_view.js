@@ -116,6 +116,7 @@
         } else if (subViewName === 'weekly') {
             if (typeof renderWeeklySchedule === 'function') renderWeeklySchedule();
         } else if (subViewName === 'allUsers') {
+            window.allUsersLine = null;   // 새로 열면 다시 내 쪽부터
             if (typeof renderStatsAllUsersTable === 'function') renderStatsAllUsersTable();
         } else if (subViewName === 'notice') {
             if (typeof renderNoticeBoard === 'function') renderNoticeBoard();
@@ -781,6 +782,12 @@ function renderEditRouteOptions() {
         if (typeof renderStatsAllUsersTable === 'function') renderStatsAllUsersTable();
     };
 
+    // [모든 사용자] 간선/지선 단추
+    window.pickAllUsersLine = function (line) {
+        window.allUsersLine = line;
+        renderStatsAllUsersTable();
+    };
+
     function renderStatsAllUsersTable() {
         let targetDate = window.allUsersSelectedDate || (document.getElementById('searchDate')?.value ? new Date(document.getElementById('searchDate').value) : new Date());
         window.allUsersSelectedDate = targetDate;
@@ -793,7 +800,10 @@ function renderEditRouteOptions() {
         dateDisplays.forEach(el => el.innerText = `${targetDateStr} (${dayLabel})`);
 
         let rawUsers = typeof getUsersList === 'function' ? getUsersList().filter(u => u.userType !== 'family') : [];
-        if (typeof window.ybLineUsers === 'function') rawUsers = window.ybLineUsers(rawUsers);   // 간선/지선 나눠 보기
+        // 간선/지선 고르기: 누르기 전에는 내 쪽, 누르면 고른 쪽 (2026-12-26 사용자 지시)
+        const viewLine = window.allUsersLine || (typeof window.ybMyLine === 'function' ? window.ybMyLine() : 'ganseon');
+        document.querySelectorAll('#allUsersLineSeg button').forEach(b => b.classList.toggle('on', b.getAttribute('data-line') === viewLine));
+        rawUsers = rawUsers.filter(u => (u.line === 'jiseon' ? 'jiseon' : 'ganseon') === viewLine);
         const containers = document.querySelectorAll('#allUsersCardsContainer');
 
         if (rawUsers.length === 0) {
