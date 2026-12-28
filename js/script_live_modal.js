@@ -832,7 +832,7 @@ function renderSingleSeqBox(boxEl, locId, timeId, stop, isTarget, isPast) {
             if (liveModalRoute) liveModalRoute.innerText = "-";
 
             // 교통 소통정보 티커도 "휴식" 모드
-            window.liveTrafficAlerts = ["🏖️ [운행 휴무] 오늘은 운행일이 아닙니다. 푹 쉬세요!"];
+            window.liveTrafficAlerts = ["🏖️ [운행 휴무] 오늘은 운행일이 아닙니다."];
             if (typeof renderMessages === 'function' && typeof currentMsgRotationList !== 'undefined') {
                 const baseMsgs = currentMsgRotationList; // loading 제거 완료된 리스트
                 renderMessages(baseMsgs);

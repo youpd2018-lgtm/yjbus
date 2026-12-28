@@ -329,7 +329,7 @@
         if (!L || !V || !l || !v) return;
         renderBus();   // 휴무 글자 따라가기
         var lh = L.innerHTML, vt = V.textContent, rest = $('yb4Bus') && $('yb4Bus').classList.contains('rest');
-        if (rest) { var nd = nextDuty(); lh = nd ? '다음 근무 ' + nd.day : ''; vt = nd ? nd.time : '푹 쉬세요'; }   // '휴무'는 위 그림에 크게 있음
+        if (rest) { var nd = nextDuty(); lh = nd ? '다음 근무 ' + nd.day : ''; vt = nd ? nd.time : ''; }   // '휴무'는 위 그림에 크게 있음
         if (lh.indexOf('LIVE') >= 0) lh = '여기를 터치하면 라이브 모드로 들어갑니다';   // 운행중 안내 문구
         if (l.innerHTML !== lh) l.innerHTML = lh;
         l.classList.toggle('long', l.textContent.length > 18);   // 긴 문구는 칸을 넘지 않게 글자를 줄임
