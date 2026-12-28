@@ -68,8 +68,7 @@
 
     // ---- 시작 / 종료 / 교대 ----
     function renderTimes() {
-        setTxt('yb4Start', txt('yb2Start'));
-        setTxt('yb4End', txt('yb2End'));
+        renderPlaces();
         // 시간표에서 빨강인 시작·종료 시간은 빨강 글자로 (교대는 항상 노란색)
         // (노안모드가 쓰는 옛 칸 yb2Start/yb2End 에도 같은 규칙 적용)
         [['yb4Start', 'bliStartTime'], ['yb4End', 'bliEndTime'], ['yb2Start', 'bliStartTime'], ['yb2End', 'bliEndTime']].forEach(function (p) {
@@ -79,6 +78,31 @@
         setTxt('yb4Hand', showPartner ? partnerText() : txt('yb2Hand'));
         renderArc();
         renderStops();
+    }
+
+    // ---- 시작·종료 시간을 누르면 시작 장소·종료 장소 (다시 누르면 시간, 2026-12-28 사용자 지시) ----
+    var placeOn = [false, false];
+    function placeText(end) {
+        var t = txt(end ? 'yb2End' : 'yb2Start');
+        try {
+            var me = null;
+            try { me = (typeof isFamilyUser !== 'undefined' && isFamilyUser) ? targetDriverName : currentDriver; } catch (e) { }
+            if (!me) me = localStorage.getItem('loggedInUser');
+            var sd = JSON.parse(localStorage.getItem('jpil_user_' + me + '_sched_' + $('searchDate').value) || 'null');
+            var rounds = (sd && window.ytTimetableRounds && window.ytTimetableRounds(sd.route, sd.seq)) || [], heads = sd ? getHeaderArray(sd.route, sd.seq) : [];
+            var cells = [];
+            rounds.forEach(function (r) { for (var c = 1; c <= 3; c++) if (r['time' + c]) cells.push([String(r['time' + c]).trim(), (r.places || heads)[c - 1] || heads[c - 1]]); });
+            if (end) cells.reverse();
+            var hit = cells.filter(function (x) { return x[0] === t; })[0];
+            return (hit && hit[1]) || t;
+        } catch (e) { return t; }
+    }
+    function renderPlaces() {
+        ['yb4Start', 'yb4End'].forEach(function (id, j) {
+            var t = txt(j ? 'yb2End' : 'yb2Start'), v = placeOn[j] ? placeText(j === 1) : t, el = $(id);
+            setTxt(id, v);
+            if (el) el.classList.toggle('place', v !== t);
+        });
     }
 
     // ---- 교대 시간을 누르면 교대자 이름 (다시 누르면 교대 시간) ----
@@ -117,7 +141,7 @@
                     renderStops();
                     return;
                 }
-                if (!cell.classList.contains('hand')) return;   // 시작·종료·교대: 노란 교대 시간만
+                if (!cell.classList.contains('hand')) { placeOn[j] = !placeOn[j]; renderPlaces(); return; }   // 시작·종료: 장소
                 showPartner = !showPartner;
                 setTxt('yb4Hand', showPartner ? partnerText() : txt('yb2Hand'));
             });
@@ -127,7 +151,7 @@
         var box = document.querySelector('.yb4-stats'); if (!box) return;
         var cells = box.querySelectorAll('.yb4-st'), stops = box.classList.contains('stops');
         for (var j = 0; j < cells.length; j++) {
-            var ok = stops ? !!(lastPicked && lastPicked[j] && lastPicked[j].color === 'yellow') : cells[j].classList.contains('hand');
+            var ok = stops ? !!(lastPicked && lastPicked[j] && lastPicked[j].color === 'yellow') : true;
             cells[j].style.cursor = ok ? 'pointer' : '';
         }
     }
@@ -236,7 +260,7 @@
         var on = !!picked && picked.length > 0;
         var was = box.classList.contains('stops');
         box.classList.toggle('stops', on);
-        if (on) showPartner = false;
+        if (on) { showPartner = false; placeOn = [false, false]; ['yb4Start', 'yb4End'].forEach(function (id) { var e = $(id); if (e) e.classList.remove('place'); }); }
         var labels = ['시작', '종료', '교대'];
         for (var j = 0; j < 3; j++) {
             var cell = cells[j]; if (!cell) continue;

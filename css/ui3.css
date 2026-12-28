@@ -110,6 +110,9 @@ html.ui3:not(.senior) #yb2Btns .yb2-btn.on { background: rgba(255,255,255,0.9); 
 .yb4-st.hand .yb4-sl, .yb4-st.hand .yb4-sv { color: #FDE047; }
 /* 시간표(GitHub)에서 빨강인 시작·종료 시간은 빨강 글자 */
 .yb4-sv.red { color: #FF5A5A; }
+/* 시작·종료를 누르면 나오는 장소 이름: 칸 안에 들어가게 작게(두 줄까지), 높이는 시간과 같게 */
+.yb4-st { min-width: 0; }
+.yb4-sv.place { display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 4px; font-size: 17px; line-height: 18px; word-break: keep-all; overflow-wrap: anywhere; }
 
 html.ui3:not(.senior) .yb2-date-main { letter-spacing: -0.6px; white-space: nowrap; }
 
