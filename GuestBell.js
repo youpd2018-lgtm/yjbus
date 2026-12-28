@@ -4,6 +4,7 @@
 // - 기사 앱은 지금 정류장 '순번'만 보낸다(좌표는 보내지 않는다). 손님은 로그인 없이 guest_open / guest_view / guest_act 만 쓸 수 있다.
 // - 운행 상태·하차 등록은 캐시에만 두고(시트에 안 남김), 별점은 시트 '손님별점'에 손님 1명당 한 줄,
 //   날짜·기사·노선별 QR 이용자 수와 별점은 시트 '손님하루기록'에 하루 한 줄, 한마디는 시트 '손님한마디'에 남긴다.
+// - 라이브 모드가 꺼져 있어도 앱이 화면에 켜져 있으면(근무일, 쉬는 시간 포함) 등록을 받는다(2026-12-28, main). 위치를 모르므로 손님 화면에 현재 정류장은 안 나온다.
 // - 이용 번호(sid)는 QR을 찍은 때부터 2시간. 라이브 모드 신호가 3분 끊기면 '운행 중이 아닙니다'.
 // ================================================================
 var GB_OWNER = '유재필', GB_MAX = 10;        // 유재필은 등록 없이 늘 쓴다. 다른 기사는 myqr.html 에서 등록(모두 10명까지, 서버 동시 실행 30개 한도 때문)
@@ -20,6 +21,10 @@ function gbGet_(k) { try { return JSON.parse(CacheService.getScriptCache().get(k
 function gbPut_(k, v, sec) { CacheService.getScriptCache().put(k, JSON.stringify(v), sec); }
 function gbLocked_(fn) { var l = LockService.getScriptLock(); l.waitLock(8000); try { return fn(); } finally { l.releaseLock(); } }
 function gbRunning_(st) { return !!st && Date.now() - st.seen <= GB_GRACE_MS; }
+// 손님이 고를 수 있는 정류장의 바로 앞 번호. 라이브 모드 = 지금 정류장, 메인 화면(위치 모름) = -1(노선의 모든 정류장, 사용자 지시)
+function gbAt_(st) { return st.main ? -1 : st.idx; }
+// 아직 유효한 하차 등록인가. r.m = 메인 화면일 때 한 등록(방면을 모르므로 정류장 이름만 뜻이 있다)
+function gbAlive_(r, st) { return r.t === st.trip && (st.main && !!r.m || st.idx === null || r.i > st.idx); }
 
 // ---------- 손님(로그인 없음) ----------
 function guestBellPublic_(p) {
@@ -52,10 +57,10 @@ function gbOpen_(q) {
 }
 
 function gbView_(sid, s, st) {
-  var r = (gbGet_('gb_rq_' + s.d) || {})[sid], live = !!r && r.t === st.trip, has = st.idx !== null;
+  var r = (gbGet_('gb_rq_' + s.d) || {})[sid], live = !!r && r.t === st.trip, at = gbAt_(st), has = at !== null;
   return {
-    mode: 'ride', route: st.route, dir: st.dir, bus: st.bus, stops: st.stops, end: st.end, idx: st.idx, trip: st.trip,
-    req: live && !(has && st.idx >= r.i) ? r.i : null, say: live && has && st.idx === r.i ? 'arrive' : '', rate: s.r.length ? s.r[s.r.length - 1] : 0
+    mode: 'ride', route: st.route, dir: st.dir, bus: st.bus, stops: st.stops, end: st.end, idx: at, trip: st.trip, main: !!st.main,
+    req: live && gbAlive_(r, st) ? r.i : null, say: live && has && !st.main && at === r.i ? 'arrive' : '', rate: s.r.length ? s.r[s.r.length - 1] : 0
   };
 }
 
@@ -64,12 +69,12 @@ function gbSaveSession_(sid, s) { gbPut_('gb_s_' + sid, s, Math.max(1, Math.roun
 function gbAct_(sid, s, st, p) {
   var no = function (why) { return { ok: false, why: why, view: gbView_(sid, s, st) }; };
   if (p.act === 'stop' || p.act === 'cancel') {
-    var i = p.stop;
-    if (p.act === 'stop' && !(typeof i === 'number' && i % 1 === 0 && st.idx !== null && i > st.idx && i <= st.end && p.trip === st.trip)) return no('passed');
+    var i = p.stop, at = gbAt_(st);
+    if (p.act === 'stop' && !(typeof i === 'number' && i % 1 === 0 && at !== null && i > at && i <= st.end && p.trip === st.trip)) return no('passed');
     gbLocked_(function () {
       var all = gbGet_('gb_rq_' + s.d) || {}, keep = {};
       Object.keys(all).forEach(function (k) { if (all[k].t === st.trip && k !== sid) keep[k] = all[k]; });
-      if (p.act === 'stop') keep[sid] = { i: i, t: st.trip };
+      if (p.act === 'stop') keep[sid] = st.main ? { i: i, t: st.trip, m: 1 } : { i: i, t: st.trip };
       gbPut_('gb_rq_' + s.d, keep, GB_KEEP_SEC);
     });
   } else if (p.act === 'rate') {
@@ -221,8 +226,10 @@ function guestBellDriver_(viewer, p) {
   if (!on) return { success: false, error: 'forbidden' };
   if (p.action === 'guest_report') return gbReport_(d);
   if (p.action === 'guest_token') return { success: true, token: gbToken_(d) };
-  var st = gbGet_('gb_st_' + d), trip = String(p.trip || '').slice(0, 80), idx = typeof p.idx === 'number' ? p.idx : null;
+  var st = gbGet_('gb_st_' + d), trip = String(p.trip || '').slice(0, 80), idx = typeof p.idx === 'number' ? p.idx : null, main = !!p.main;
   if (!trip) return { success: false, error: 'no trip' };
+  // 다른 폰·창에서 라이브 모드를 쓰는 중이면 메인 화면 신호는 무시한다
+  if (main && st && st.liveAt && Date.now() - st.liveAt < 20000) return { success: true, pend: [] };
   if (!st || st.trip !== trip) {
     if (!Array.isArray(p.stops) || !p.stops.length || p.stops.length > 300) return { success: true, need: true, pend: [] };
     st = { trip: trip, idx: null, stops: p.stops.map(function (x) { return String(x).slice(0, 60); }) };
@@ -230,9 +237,25 @@ function guestBellDriver_(viewer, p) {
   st.route = String(p.route || '').slice(0, 20); st.bus = String(p.bus || '').slice(0, 10);
   if (idx !== null && idx >= 0 && idx < st.stops.length) st.idx = idx;
   var end = Number(p.end); st.end = end > 0 && end < st.stops.length ? end : st.stops.length - 1;
-  st.dir = st.stops[st.end]; st.seen = Date.now();
+  st.dir = main ? '' : st.stops[st.end]; st.seen = Date.now(); st.main = main;
+  if (!main) st.liveAt = st.seen;
   gbPut_('gb_st_' + d, st, GB_KEEP_SEC);
   var rq = gbGet_('gb_rq_' + d) || {}, pend = [];
-  Object.keys(rq).forEach(function (k) { var r = rq[k]; if (r.t === trip && (st.idx === null || r.i > st.idx) && pend.indexOf(r.i) < 0) pend.push(r.i); });
+  if (!main && st.idx !== null && Object.keys(rq).some(function (k) { return rq[k].m; })) rq = gbToLive_(d, st);
+  Object.keys(rq).forEach(function (k) { var r = rq[k]; if (gbAlive_(r, st) && pend.indexOf(r.i) < 0) pend.push(r.i); });
   return { success: true, pend: pend };
+}
+// 라이브 모드를 켜면 메인 화면 때 받은 등록을 이번 방면에서 이름이 같은 앞쪽 정류장으로 맞춘다(없으면 지운다)
+function gbToLive_(d, st) {
+  return gbLocked_(function () {
+    var all = gbGet_('gb_rq_' + d) || {}, keep = {};
+    Object.keys(all).forEach(function (k) {
+      var r = all[k], j;
+      if (!r.m) { keep[k] = r; return; }
+      if (r.t !== st.trip) return;
+      for (j = st.idx + 1; j <= st.end; j++) if (st.stops[j] === st.stops[r.i]) { keep[k] = { i: j, t: r.t }; return; }
+    });
+    gbPut_('gb_rq_' + d, keep, GB_KEEP_SEC);
+    return keep;
+  });
 }
