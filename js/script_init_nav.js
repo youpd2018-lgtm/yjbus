@@ -111,7 +111,13 @@
 
     // [화면 꺼짐 방지 활성화 함수]
     // 운행 중 화면이 저절로 꺼져서 연결이 끊어지는 것을 방지합니다.
+    // PC(윈도우·맥 등)에서는 쓰지 않는다: 앱을 띄워 두면 모니터가 안 꺼지던 문제 (2026-12-29). 터치가 되는 맥은 아이패드라 그대로 켠다.
+    function isDesktopPc() {
+        const ua = navigator.userAgent || '', touch = (navigator.maxTouchPoints || 0) > 1;
+        return /Windows NT/.test(ua) || (/Macintosh|X11|CrOS/.test(ua) && !touch);
+    }
     async function requestWakeLock() {
+        if (isDesktopPc()) return;
         try {
             if ('wakeLock' in navigator) {
                 wakeLock = await navigator.wakeLock.request('screen');
