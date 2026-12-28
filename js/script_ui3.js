@@ -37,13 +37,38 @@
         }
     }
 
+    // ---- 휴무일: 박스 안에 계절 창가 그림 + '휴무' (간선·지선 같음). 미등록·운행종료 등은 그림 없이 비워 둠 ----
+    var OFFS = ['휴무', '휴일', '연차', '공가', '병가'];
+    function renderRest(bus, off) {
+        var el = $('yb4Rest'), on = off && txt('yb2CdV') === '휴무';
+        bus.classList.toggle('rest', on);
+        if (!el || !on) return;
+        var inp = $('searchDate'), m = inp && inp.value ? +inp.value.split('-')[1] : new Date().getMonth() + 1;
+        var s = m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+        if (el.getAttribute('data-s') !== s) { el.setAttribute('data-s', s); el.style.backgroundImage = 'url(img/rest_' + s + '.webp)'; }
+    }
+    // 휴무일 아래 박스: 보고 있는 날 다음의 첫 근무 (45일 안, 없으면 null)
+    function nextDuty() {
+        var inp = $('searchDate'); if (!inp || !inp.value) return null;
+        var p = inp.value.split('-'), z = function (n) { return (n < 10 ? '0' : '') + n; };
+        for (var i = 1; i <= 45; i++) {
+            var d = new Date(+p[0], +p[1] - 1, +p[2] + i), k = 'sched_' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()), o = null;
+            try { o = JSON.parse(localStorage.getItem(typeof getDriverKey === 'function' ? getDriverKey(k) : k)); } catch (e) { }
+            if (!o || !o.route || o.route === '-' || OFFS.indexOf(o.workType) >= 0) continue;
+            var t = null; try { t = calculateStartAndHandoverTime(o.route, o.seq, o.time); } catch (e) { }
+            return { day: (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'.charAt(d.getDay()) + ')', time: t && t.startTime && t.startTime !== '-' ? t.startTime : o.route + '번' };
+        }
+        return null;
+    }
+
     // ---- 노선·순번·대수·차량번호 ----
     function renderBus() {
         var bus = $('yb4Bus');
         if (!bus) return;
         var route = txt('yb2Route');
         var working = route !== '' && route !== '-';
-        bus.classList.toggle('off', !working);   // 휴무·미등록 등: 박스 안은 비워 둠
+        bus.classList.toggle('off', !working);   // 휴무·미등록 등
+        renderRest(bus, !working);
         setTxt('yb4Route', working ? route : '');
         // 평일 16대 / 6순번
         var sub = txt('yb2Sub'), seq = txt('yb2Seq'), lbl = txt('yb2SeqLbl');
@@ -302,13 +327,15 @@
     function renderCd() {
         var L = $('yb2CdL'), V = $('yb2CdV'), l = $('yb4CdL'), v = $('yb4CdV');
         if (!L || !V || !l || !v) return;
-        var lh = L.innerHTML;
+        renderBus();   // 휴무 글자 따라가기
+        var lh = L.innerHTML, vt = V.textContent, rest = $('yb4Bus') && $('yb4Bus').classList.contains('rest');
+        if (rest) { var nd = nextDuty(); lh = nd ? '다음 근무 ' + nd.day : ''; vt = nd ? nd.time : '푹 쉬세요'; }   // '휴무'는 위 그림에 크게 있음
         if (lh.indexOf('LIVE') >= 0) lh = '여기를 터치하면 라이브 모드로 들어갑니다';   // 운행중 안내 문구
         if (l.innerHTML !== lh) l.innerHTML = lh;
         l.classList.toggle('long', l.textContent.length > 18);   // 긴 문구는 칸을 넘지 않게 글자를 줄임
-        if (v.textContent !== V.textContent) v.textContent = V.textContent;
-        if (v.style.color !== V.style.color) v.style.color = V.style.color;
-        renderBus();   // 휴무 글자 따라가기
+        if (v.textContent !== vt) v.textContent = vt;
+        var vc = rest ? '' : V.style.color;
+        if (v.style.color !== vc) v.style.color = vc;
     }
 
     // ---- 하루 진행선: 처음엔 선이 꽉 차 있고, 시간이 지날수록 색이 빠짐 ----
@@ -348,6 +375,7 @@
         html.classList.toggle('yb4-today', txt('yb2DateRel') === '오늘');
         var s = $('searchDate'), i = $('yb4DateIn');
         if (s && i && i.value !== s.value) i.value = s.value;
+        renderCd();   // 휴무일끼리 넘길 때도 계절 그림과 다음 근무가 바뀌게
         renderArc();
     }
     window.yb4GoToday = function () {

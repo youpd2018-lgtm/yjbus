@@ -81,8 +81,13 @@ html.ui3:not(.senior) .yb2-tab-x { display: none; }
 .yb4-pick-row b { font-size: calc(var(--u) * 17); font-weight: 900; white-space: nowrap; }
 .yb4-pick-h { font-size: calc(var(--u) * 15); font-weight: 800; color: rgba(255,255,255,0.6); }
 
-/* 휴무·미등록·운행종료 등 (근무 없음): 박스 안은 비워 둠 — 안내는 아래 카운트 박스에서 */
+/* 미등록·운행종료 등 (근무 없음): 박스 안은 비워 둠 — 안내는 아래 카운트 박스에서 */
 #yb4Bus.off .yb4-txt { display: none; }
+/* 휴무: 계절 창가 그림(img/rest_*.webp, 만드는 법 D:\YJBusApp\휴무그림) + 창밖 하늘에 '휴무' */
+.yb4-rest { display: none; position: absolute; left: calc(var(--u) * 11); right: calc(var(--u) * 11); top: calc(var(--u) * 11); bottom: calc(var(--u) * 11); border-radius: calc(var(--u) * 20); background: #05402F 50% 50% / cover no-repeat; overflow: hidden; pointer-events: none; box-shadow: 0 0 0 2px rgba(0,0,0,0.35); }
+#yb4Bus.rest .yb4-rest { display: block; }
+#yb4Bus.bz .yb4-rest { display: none; }
+.yb4-rest b { position: absolute; left: 0; right: 0; top: 11%; text-align: center; font-family: 'GMarketSans','GmarketNum',sans-serif; font-size: calc(var(--u) * 64); font-weight: 700; line-height: 1; letter-spacing: calc(var(--u) * 10); text-indent: calc(var(--u) * 10); color: rgba(255,255,255,0.5); text-shadow: 0 0 calc(var(--u) * 18) rgba(10,30,50,0.35); }
 
 /* ---------- 시작 / 종료 / 교대 ---------- */
 .yb4-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; border-top: 1px solid rgba(255,255,255,0.22); border-bottom: 1px solid rgba(255,255,255,0.22); padding: 8px 0; }
