@@ -83,11 +83,15 @@ html.ui3:not(.senior) .yb2-tab-x { display: none; }
 
 /* 미등록·운행종료 등 (근무 없음): 박스 안은 비워 둠 — 안내는 아래 카운트 박스에서 */
 #yb4Bus.off .yb4-txt { display: none; }
-/* 휴무: 계절 창가 그림(img/rest_*.webp, 만드는 법 D:\YJBusApp\휴무그림) + 창밖 하늘에 '휴무' */
-.yb4-rest { display: none; position: absolute; left: calc(var(--u) * 11); right: calc(var(--u) * 11); top: calc(var(--u) * 11); bottom: calc(var(--u) * 11); border-radius: calc(var(--u) * 20); background: #05402F 50% 50% / cover no-repeat; overflow: hidden; pointer-events: none; box-shadow: 0 0 0 2px rgba(0,0,0,0.35); }
+/* 휴무: 박스 자체가 창문. 계절 풍경(img/rest_*.webp) + '휴무' + 앞으로 튀어나온 창턱·커피·버스(img/sill_*.webp). 만드는 법 D:\YJBusApp\휴무그림\창문만들기.py */
+.yb4-rest { display: none; position: absolute; inset: 0; border-radius: calc(var(--u) * 25); background: #05402F 50% 0 / cover no-repeat; pointer-events: none; }
+.yb4-rest::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,0) 58%, rgba(255,255,255,0.13) 58.5%, rgba(255,255,255,0.05) 70%, rgba(255,255,255,0) 70.5%); box-shadow: inset 0 calc(var(--u) * 5) calc(var(--u) * 12) rgba(0,0,0,0.5), inset 0 0 0 calc(var(--u) * 1.5) rgba(0,0,0,0.35); }
 #yb4Bus.rest .yb4-rest { display: block; }
+#yb4Bus.rest .yb4-face, #yb4Bus.rest .yb4-ring { display: none; }
 #yb4Bus.bz .yb4-rest { display: none; }
-.yb4-rest b { position: absolute; left: 0; right: 0; top: 11%; text-align: center; font-family: 'GMarketSans','GmarketNum',sans-serif; font-size: calc(var(--u) * 64); font-weight: 700; line-height: 1; letter-spacing: calc(var(--u) * 10); text-indent: calc(var(--u) * 10); color: rgba(255,255,255,0.5); text-shadow: 0 0 calc(var(--u) * 18) rgba(10,30,50,0.35); }
+.yb4-rest b { position: absolute; left: 0; right: 0; top: 12%; text-align: center; font-family: 'GMarketSans','GmarketNum',sans-serif; font-size: calc(var(--u) * 78); font-weight: 700; line-height: 1; letter-spacing: calc(var(--u) * 12); text-indent: calc(var(--u) * 12); color: rgba(255,255,255,0.5); text-shadow: 0 0 calc(var(--u) * 18) rgba(10,30,50,0.35); }
+.yb4-rest i { position: absolute; left: calc(var(--u) * -12); width: calc(var(--u) * 376); aspect-ratio: 1170 / 395; bottom: calc(var(--u) * -20); background: url(../img/sill_warm.webp) 0 0 / 100% 100% no-repeat; }
+.yb4-rest[data-s="summer"] i { background-image: url(../img/sill_ice.webp); }
 
 /* ---------- 시작 / 종료 / 교대 ---------- */
 .yb4-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; border-top: 1px solid rgba(255,255,255,0.22); border-bottom: 1px solid rgba(255,255,255,0.22); padding: 8px 0; }

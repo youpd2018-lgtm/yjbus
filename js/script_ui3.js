@@ -45,7 +45,7 @@
         if (!el || !on) return;
         var inp = $('searchDate'), m = inp && inp.value ? +inp.value.split('-')[1] : new Date().getMonth() + 1;
         var s = m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
-        if (el.getAttribute('data-s') !== s) { el.setAttribute('data-s', s); el.style.backgroundImage = 'url(img/rest_' + s + '.webp)'; }
+        if (el.getAttribute('data-s') !== s) { el.setAttribute('data-s', s); el.style.backgroundImage = 'url(img/rest_' + s + '.webp?v=2)'; }
     }
     // 휴무일 아래 박스: 보고 있는 날 다음의 첫 근무 (45일 안, 없으면 null)
     function nextDuty() {

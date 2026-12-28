@@ -965,7 +965,7 @@
 
         let liveAccordionTitle = document.getElementById('liveAccordionTitle');
         if (liveAccordionTitle && schedData) {
-            if (schedData.workType === '휴무' || schedData.workType === '미등록') {
+            if (['휴무', '휴일', '연차', '공가', '병가', '미등록'].indexOf(schedData.workType) >= 0) {
                 liveAccordionTitle.innerHTML = `<iconify-icon icon="mdi:timetable" class="app-icon"></iconify-icon> 공유 운행 시간표`;
             } else {
                 liveAccordionTitle.innerHTML = `<iconify-icon icon="mdi:timetable" class="app-icon"></iconify-icon> ${schedData.route} ${schedData.seq}`;
@@ -975,7 +975,7 @@
         let workType = schedData ? schedData.workType : '미등록';
 
         // 2. 휴무일 처리
-        if (workType === '휴무') {
+        if (['휴무', '휴일', '연차', '공가', '병가'].indexOf(workType) >= 0) {   // 쉬는 날은 모두 같은 휴무 화면(2026-12-28)
             liveCardStatus.innerText = '☕ 휴무일';
             if (liveCardTimeLeft) liveCardTimeLeft.innerText = '-';
             if (liveCardTimeSub) liveCardTimeSub.innerText = '휴무';
