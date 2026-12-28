@@ -70,6 +70,17 @@
   }
   function limitOf(c) { return c.wetLimit && wxBad() ? c.wetLimit : c.limit; }
 
+  // 구간단속을 이미 벗어났는지(2026-12-28): 끝점 80m 안에서 GPS가 끊기면(화면 꺼짐 등) 끝난 줄 모르고 막대가 최대 1시간 남던 문제.
+  //   시작→끝 방향으로 잰 위치가 끝을 지났거나, 시작 뒤로 돌아갔거나, 길에서 크게 벗어났거나, 반대로 달리면 끝난 것으로 본다.
+  function leftSection(sc, pos) {
+    var k = Math.cos(sc.start.lat * Math.PI / 180), M = 111195;
+    var ex = (sc.end.lng - sc.start.lng) * k * M, ey = (sc.end.lat - sc.start.lat) * M, L = Math.sqrt(ex * ex + ey * ey) || 1;
+    var px = (pos.lon - sc.start.lng) * k * M, py = (pos.lat - sc.start.lat) * M;
+    var along = (px * ex + py * ey) / L, side = Math.abs(px * ey - py * ex) / L;
+    if (along >= L || along < -200 || side > 1200) return true;
+    return heading != null && pos.speed != null && pos.speed >= 20 && Math.abs(((bear(sc.start.lat, sc.start.lng, sc.end.lat, sc.end.lng) - heading + 540) % 360) - 180) > 120;
+  }
+
   // pos = { lat, lon, speed(km/h), heading }, route = 노선 이름(예: '202'), el = 알림 칸
   function update(pos, route, el) {
     if (!el) return; load();
@@ -105,7 +116,7 @@
         if (st) {   // 구간 안
           var step = dist(st.last.lat, st.last.lon, pos.lat, pos.lon);
           if (step > 3) { st.dist += step; st.last = { lat: pos.lat, lon: pos.lon }; }
-          if (de <= 80 || nowT - st.t0 > 3600000) { delete secState[sc.name]; return; }
+          if (de <= 80 || nowT - st.t0 > 3600000 || leftSection(sc, pos)) { delete secState[sc.name]; return; }
           inSec = { sc: sc, st: st, left: de }; return;
         }
         if (heading == null || (pos.speed != null && pos.speed < 5)) return;
