@@ -604,7 +604,7 @@ function loadBoardItems(cat) { loadFolderMemoTab(cat === 'ROUTE' ? 'route' : (ca
 // ================================================================
 // 🧭 [노선지도 버튼] 오늘 내 근무 노선의 지도(route_map.html)를 앱 위에 덮어 연다
 // - 아래에 라이브 모달을 같이 켜 둔다 → GPS·오차·운행습관 측정이 지도를 보는 동안에도 계속 돌아간다
-// - 지도 화면에는 1초마다 시간카운트·오차배지를 넘겨 준다(구차장 마이크는 앱의 것을 그대로 쓴다)
+// - 지도 화면에는 1초마다 시간카운트·오차배지를 넘겨 준다. 구차장 버튼은 감추고 하차벨 버튼을 쓴다
 // ================================================================
 var _rm = null;   // { frame, timer, micStyle }
 
@@ -662,6 +662,7 @@ function openRouteMap() {
   var widget = document.getElementById('floatingVoiceWidget');
   _rm = { frame: frame, timer: null, widget: widget, micStyle: widget ? widget.getAttribute('style') : null };
   _rm.timer = setInterval(pushRouteMapLive, 1000);
+  document.documentElement.classList.add('rm-open');   // 지도에서는 구차장 버튼을 감춘다(css/live2.css, 2026-12-29 사용자 지시)
   window.addEventListener('message', routeMapMessage);
   return false;
 }
@@ -672,6 +673,7 @@ function closeRouteMap() {
   window.removeEventListener('message', routeMapMessage);
   try { _rm.frame.remove(); } catch (e) { }
   _rm = null;
+  document.documentElement.classList.remove('rm-open');
   try { if (typeof closeLiveModal === 'function') closeLiveModal(); } catch (e) { }
 }
 
@@ -687,7 +689,7 @@ function pushRouteMapLive() {
       if (/^\d{1,2}:\d{2}/.test(ctx)) syncLiveDelayBadgeWithTargetTime(ctx, cn ? cn.textContent.trim() : '');
     }
   } catch (e) { }
-  var msg = { type: 'rm-live', time: t ? t.textContent.trim() : '', delay: '', dc: '', db: '', dbd: '' };
+  var msg = { type: 'rm-live', time: t ? t.textContent.trim() : '', delay: '', dc: '', db: '', dbd: '', bell: !!(window.YbStopBell && window.YbStopBell.isOn()) };
   try { var rn = rmRouteNow(); if (rn) msg.route = rn; } catch (e) { }
   if (b) {
     var cs = getComputedStyle(b);
@@ -765,7 +767,11 @@ function routeMapMessage(ev) {
   var d = ev.data;
   if (d.type === 'rm-close') closeRouteMap();
   if (d.type === 'rm-ready') pushRouteMapLive();   // 지도가 막 열렸으면 1초 기다리지 않고 바로 값을 보내 준다
-  // 구차장 마이크는 다른 화면과 똑같이(원래 크기, 손가락으로 옮길 수 있음) 앱 위에 그대로 떠 있다
+  if (d.type === 'rm-bell') {   // 지도의 하차벨 버튼 = 라이브 모드의 시간 카운트 원을 누른 것과 똑같다(등록·취소·음성)
+    var g = document.getElementById('yb3Gauge');
+    if (g) g.click();
+    pushRouteMapLive();
+  }
 }
 
 // 노선지도 버튼: 테스트가 끝날 때까지 관리자(유재필)에게만 보인다 (2026-10-10 재필씨 지시)
