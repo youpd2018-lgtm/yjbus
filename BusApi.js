@@ -16,6 +16,38 @@ const YEONGJONG_ROUTE_MAP = {
   "282": "ICB368000066"   // 282번 정규 (우미린1단지후문 ~ 석남역)
 };
 
+// 🚌 0. 국토부(TAGO) 자료 받기 (2026-12-29: 서버 이전으로 주소가 바뀜, 옛 주소는 2027-03-29쯤 중지 예정)
+// 새 주소를 먼저 쓰고, 안 되면 옛 주소로 받는다. 새 주소는 기능 이름의 첫 글자가 대문자(Get...)다.
+// 옛 주소가 끊긴 뒤에는 oldUrl 부분만 지우면 된다.
+const TAGO_HOST = "https://apis.data.go.kr/1613000/";
+function tagoOk_(text) {
+  return /<resultCode>\s*0+\s*<\/resultCode>|"resultCode"\s*:\s*"?0+"?\s*[,}]/i.test(text);
+}
+const TAGO_USED = {};   // 이번 요청에서 어느 주소로 받았는지(new/old/fail), 관리자 확인용
+function tagoFetch_(service, op, query) {   // service: BusLcInfo | BusRouteInfo, op: getRouteNoList 등(옛 이름)
+  const cache = CacheService.getScriptCache();
+  const offKey = "TAGO_NEW_OFF_" + service;
+  const newUrl = TAGO_HOST + service + "/" + op.charAt(0).toUpperCase() + op.slice(1) + query;
+  const oldUrl = TAGO_HOST + service + "InqireService/" + op + query;
+  let first = "";
+  if (!cache.get(offKey)) {
+    try { first = UrlFetchApp.fetch(newUrl, { muteHttpExceptions: true }).getContentText(); } catch (e) { first = ""; }
+    if (tagoOk_(first)) { TAGO_USED[service] = "new"; return first; }
+    // 인증키가 새 주소에서 거절되면 10분 동안은 옛 주소만 쓴다(매번 두 번 부르지 않게)
+    if (/SERVICE_KEY|SERVICE_ACCESS_DENIED|Unauthorized|Forbidden/i.test(first)) cache.put(offKey, "1", 600);
+    Logger.log("⚠️ TAGO 새 주소 실패(" + service + "), 옛 주소로 다시 받음");
+  }
+  TAGO_USED[service] = "fail";
+  try {
+    const second = UrlFetchApp.fetch(oldUrl, { muteHttpExceptions: true }).getContentText();
+    if (tagoOk_(second)) { TAGO_USED[service] = "old"; return second; }
+    return first || second;
+  } catch (e) {
+    if (first) return first;
+    throw new Error("TAGO 자료를 받지 못함");   // 주소(키 포함)가 섞이지 않게 새로 쓴다
+  }
+}
+
 // 🚌 1. TAGO 노선번호 조회 API로 정식 routeId 취득 (직결 맵 우선 + 정확 일치 폴백)
 function getTagoRouteId(routeNo) {
   if (!routeNo) return null;
@@ -35,14 +67,12 @@ function getTagoRouteId(routeNo) {
 
   try {
     var serviceKey = typeof BUS_SERVICE_KEY !== 'undefined' ? BUS_SERVICE_KEY : "";
-    var url = "http://apis.data.go.kr/1613000/BusRouteInfoInqireService/getRouteNoList"
-      + "?serviceKey=" + serviceKey
+    var query = "?serviceKey=" + serviceKey
       + "&cityCode=23"
       + "&routeNo=" + cleanNo
       + "&_type=xml";
 
-    var response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-    var xmlText = response.getContentText();
+    var xmlText = tagoFetch_("BusRouteInfo", "getRouteNoList", query);
 
     // 💡 항목별로 파싱하여 routeno가 완전 일치하는 routeid만 추출
     var itemRegex = /<item>([\s\S]*?)<\/item>/gi;
@@ -91,16 +121,14 @@ function getIncheonBusLive(routeShort, targetPlateNo) {
       return "ERROR_ROUTE_ID_NOT_FOUND";
     }
 
-    var url = "http://apis.data.go.kr/1613000/BusLcInfoInqireService/getRouteAcctoBusLcList"
-      + "?serviceKey=" + serviceKey
+    var query = "?serviceKey=" + serviceKey
       + "&cityCode=23"
       + "&routeId=" + routeId
       + "&numOfRows=100"
       + "&pageNo=1"
       + "&_type=xml";
 
-    var response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-    var xmlText = response.getContentText();
+    var xmlText = tagoFetch_("BusLcInfo", "getRouteAcctoBusLcList", query);
 
     // 💡 [스마트 트윈 안테나 폴백]
     // 202A 또는 203A 조회 시, 타겟 차량번호가 202A/203A에 잡히지 않으면
@@ -115,15 +143,13 @@ function getIncheonBusLive(routeShort, targetPlateNo) {
         var regularRouteId = YEONGJONG_ROUTE_MAP[regularRoute];
         if (regularRouteId) {
           try {
-            var fallbackUrl = "http://apis.data.go.kr/1613000/BusLcInfoInqireService/getRouteAcctoBusLcList"
-              + "?serviceKey=" + serviceKey
+            var fallbackQuery = "?serviceKey=" + serviceKey
               + "&cityCode=23"
               + "&routeId=" + regularRouteId
               + "&numOfRows=100"
               + "&pageNo=1"
               + "&_type=xml";
-            var fallbackRes = UrlFetchApp.fetch(fallbackUrl, { muteHttpExceptions: true });
-            var fallbackXml = fallbackRes.getContentText();
+            var fallbackXml = tagoFetch_("BusLcInfo", "getRouteAcctoBusLcList", fallbackQuery);
             if (fallbackXml.indexOf(cleanPlate) !== -1) {
               Logger.log("📡 [트윈 안테나 감지] " + cleanRoute + " 대신 정규 " + regularRoute + "에서 차량 " + cleanPlate + " 포착 성공!");
               return fallbackXml; // 정규 노선에서 차량 발견 시 반환
@@ -241,9 +267,8 @@ function getTagoRouteStops(routeNo) {
   if (!key) return { success: false, error: 'BUS_SERVICE_KEY 없음' };
   var no = String(routeNo || '').trim();
   if (!no) return { success: false, error: '노선번호 없음' };
-  function getJson(url) {
-    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-    var t = res.getContentText();
+  function getJson(op, query) {
+    var t = tagoFetch_('BusRouteInfo', op, query);
     try { return JSON.parse(t); } catch (e) { throw new Error('응답 형식 오류: ' + t.slice(0, 200)); }
   }
   function items(j) {
@@ -251,7 +276,6 @@ function getTagoRouteStops(routeNo) {
     return !it ? [] : (Array.isArray(it) ? it : [it]);
   }
   try {
-    var base = 'http://apis.data.go.kr/1613000/BusRouteInfoInqireService/';
     // 이름이 조금 달라도 찾도록(공백·'번'·이음/e음 차이), 못 찾으면 비슷한 후보 이름을 알려 줌
     function norm(x) { return String(x || '').replace(/\s|번/g, '').replace(/^인천/, '').replace(/^이음/, 'e음').toLowerCase(); }
     var tries = [no];
@@ -259,18 +283,19 @@ function getTagoRouteStops(routeNo) {
     if (m) tries.push('이음' + m[1], m[1]);
     var routes = [], cands = [];
     for (var ti = 0; ti < tries.length && !routes.length; ti++) {
-      var all = items(getJson(base + 'getRouteNoList?serviceKey=' + key + '&cityCode=23&routeNo=' + encodeURIComponent(tries[ti]) + '&numOfRows=100&_type=json'));
+      var all = items(getJson('getRouteNoList', '?serviceKey=' + key + '&cityCode=23&routeNo=' + encodeURIComponent(tries[ti]) + '&numOfRows=100&_type=json'));
       all.forEach(function (r) { var c = String(r.routeno) + '(' + (r.routetp || '') + ')'; if (cands.indexOf(c) < 0) cands.push(c); });
       routes = all.filter(function (r) { return norm(r.routeno) === norm(no); });
     }
     if (!routes.length) return { success: false, error: no + '번 노선을 국토부 자료에서 찾지 못함' + (cands.length ? ' (비슷한 이름: ' + cands.slice(0, 15).join(', ') + ')' : ' (비슷한 이름도 없음)') };
     var out = routes.map(function (r) {
-      var st = items(getJson(base + 'getRouteAcctoThrghSttnList?serviceKey=' + key + '&cityCode=23&routeId=' + encodeURIComponent(r.routeid) + '&numOfRows=500&_type=json'))
+      var st = items(getJson('getRouteAcctoThrghSttnList', '?serviceKey=' + key + '&cityCode=23&routeId=' + encodeURIComponent(r.routeid) + '&numOfRows=500&_type=json'))
         .map(function (s) { return { ord: Number(s.nodeord), name: s.nodenm, id: s.nodeid, no: s.nodeno || '', lat: Number(s.gpslati), lng: Number(s.gpslong), updown: s.updowncd }; })
         .sort(function (a, b) { return a.ord - b.ord; });
       return { routeNo: String(r.routeno), routeId: r.routeid, type: r.routetp || '', start: r.startnodenm || '', end: r.endnodenm || '', first: r.startvehicletime || '', last: r.endvehicletime || '', stops: st };
     });
-    return { success: true, routeNo: no, routes: out, fetchedAt: new Date().toISOString() };
+    getIncheonBusLive('202');   // 위치 자료도 어느 주소로 받는지 함께 확인
+    return { success: true, api: TAGO_USED, routeNo: no, routes: out, fetchedAt: new Date().toISOString() };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
