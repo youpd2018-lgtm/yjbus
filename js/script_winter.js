@@ -4,9 +4,10 @@
     try { if (window.parent !== window) q += ' ' + window.parent.location.search; } catch (e) {}
     // 모든 기사에게 항상 켬(재필씨가 바꾸자고 할 때까지, 2026-12-15 사용자 지시). ?winter=0 은 끔.
     var on = !/[?&]winter=0/.test(q);
-    if (!on) return;
+    if (!on || window.ybNewYear) return;   // 새해 효과(js/script_newyear.js)가 켜져 있으면 쉼
 
     function lights() {
+        if (window.ybNewYear) return;
         var bus = document.getElementById('yb4Bus');
         if (!bus || bus.querySelector('.yb4-lights')) return;
         var N = 13, W = 362, pts = [], i, s = '', b = '';
@@ -59,6 +60,7 @@
             return true;
         }
         function tick(t) {
+            if (window.ybNewYear) return;
             requestAnimationFrame(tick);
             if (t - last < 33) return; last = t;
             cx.clearRect(0, 0, W, H);
