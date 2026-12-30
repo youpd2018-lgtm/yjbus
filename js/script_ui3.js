@@ -56,7 +56,7 @@
             try { o = JSON.parse(localStorage.getItem(typeof getDriverKey === 'function' ? getDriverKey(k) : k)); } catch (e) { }
             if (!o || !o.route || o.route === '-' || OFFS.indexOf(o.workType) >= 0) continue;
             var t = null; try { t = calculateStartAndHandoverTime(o.route, o.seq, o.time); } catch (e) { }
-            return { day: (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'.charAt(d.getDay()) + ')', time: t && t.startTime && t.startTime !== '-' ? t.startTime : o.route + '번' };
+            return { day: (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'.charAt(d.getDay()) + ')', time: t && t.startTime && t.startTime !== '-' ? t.startTime : '', route: String(o.route).replace(/(평일|휴일)?\s*(\(.*\))?$/, '') + '번' };
         }
         return null;
     }
@@ -328,12 +328,16 @@
         var L = $('yb2CdL'), V = $('yb2CdV'), l = $('yb4CdL'), v = $('yb4CdV');
         if (!L || !V || !l || !v) return;
         renderBus();   // 휴무 글자 따라가기
-        var lh = L.innerHTML, vt = V.textContent, rest = $('yb4Bus') && $('yb4Bus').classList.contains('rest');
-        if (rest) { var nd = nextDuty(); lh = nd ? '다음 근무 ' + nd.day : ''; vt = nd ? nd.time : ''; }   // '휴무'는 위 그림에 크게 있음
+        var lh = L.innerHTML, vt = V.textContent, rest = $('yb4Bus') && $('yb4Bus').classList.contains('rest'), nd = null;
+        if (rest) { nd = nextDuty(); lh = nd ? '다음 근무 ' + nd.day : ''; vt = nd ? nd.time + nd.route : ''; }   // '휴무'는 위 그림에 크게 있음
         if (lh.indexOf('LIVE') >= 0) lh = '여기를 터치하면 라이브 모드로 들어갑니다';   // 운행중 안내 문구
         if (l.innerHTML !== lh) l.innerHTML = lh;
         l.classList.toggle('long', l.textContent.length > 18);   // 긴 문구는 칸을 넘지 않게 글자를 줄임
-        if (v.textContent !== vt) v.textContent = vt;
+        v.classList.toggle('next', !!rest);
+        if (v.textContent !== vt) {
+            v.textContent = rest && nd ? nd.time : vt;
+            if (rest && nd) { var rb = document.createElement('b'); rb.textContent = nd.route; v.appendChild(rb); }   // 시작 시간 옆에 노선 번호
+        }
         var vc = rest ? '' : V.style.color;
         if (v.style.color !== vc) v.style.color = vc;
     }

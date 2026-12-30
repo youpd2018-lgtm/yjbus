@@ -107,6 +107,8 @@ html.ui3:not(.senior) .yb2-tab-x { display: none; }
 .yb4-cdl.long { font-size: 19px; letter-spacing: -0.02em; }
 .yb4-cdl b { color: #fca5a5; font-weight: 900; }
 .yb4-cdv { font-family: 'GMarketSans','GmarketNum',sans-serif; font-size: 46px; font-weight: 700; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px rgba(0,0,0,0.4); white-space: nowrap; }
+.yb4-cdv.next { font-size: 36px; display: flex; align-items: baseline; justify-content: center; gap: 14px; }   /* 휴무일: 다음 근무 시작 시간 + 노선 번호 */
+.yb4-cdv.next b { font-weight: 700; color: #6EE7B7; }
 
 /* ---------- 시간표 페이지 아래 메뉴 (노선정보 / 교대정보 / 메모) ---------- */
 html.ui3:not(.senior).ui2-table #yb2Btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 8px; }
