@@ -87,6 +87,7 @@ html.ui3:not(.senior) .yb2-tab-x { display: none; }
 .yb4-rest { display: none; position: absolute; inset: 0; border-radius: calc(var(--u) * 25); background: #05402F 50% 0 / cover no-repeat; pointer-events: none; }
 .yb4-rest::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,0) 58%, rgba(255,255,255,0.13) 58.5%, rgba(255,255,255,0.05) 70%, rgba(255,255,255,0) 70.5%); box-shadow: inset 0 calc(var(--u) * 5) calc(var(--u) * 12) rgba(0,0,0,0.5), inset 0 0 0 calc(var(--u) * 1.5) rgba(0,0,0,0.35); }
 #yb4Bus.rest .yb4-rest { display: block; }
+#yb4Bus.rest ~ .yb4-stats { display: none; }   /* 휴무일엔 시작·종료·교대 줄 없음 */
 #yb4Bus.rest .yb4-face, #yb4Bus.rest .yb4-ring { display: none; }
 #yb4Bus.bz .yb4-rest { display: none; }
 .yb4-rest b { position: absolute; left: 0; right: 0; top: 12%; text-align: center; font-family: 'GMarketSans','GmarketNum',sans-serif; font-size: calc(var(--u) * 78); font-weight: 700; line-height: 1; letter-spacing: calc(var(--u) * 12); text-indent: calc(var(--u) * 12); color: rgba(255,255,255,0.5); text-shadow: 0 0 calc(var(--u) * 18) rgba(10,30,50,0.35); }

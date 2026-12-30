@@ -192,7 +192,7 @@
         var saved = localStorage.getItem(getDriverKey('sched_' + inp.value));
         if (!saved) return null;
         var sched; try { sched = JSON.parse(saved); } catch (e) { return null; }
-        if (!sched || !sched.route || !sched.seq) return null;
+        if (!sched || !sched.route || !sched.seq || sched.route === '-' || OFFS.indexOf(sched.workType) >= 0 || OFFS.indexOf(sched.route) >= 0) return null;   // 휴무일엔 정류장 시간이 없음(기본 시간표 06:00~ 이 나오던 것 막기)
         var list = customGetItem(sched.route, sched.seq), heads = getHeaderArray(sched.route, sched.seq);
         var cols = heads ? heads.length : 0;
         if (!list || !list.length || !cols) return null;
