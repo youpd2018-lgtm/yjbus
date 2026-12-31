@@ -10,7 +10,7 @@
     function css() {
         var u = function (n) { return 'calc(var(--u)*' + n + ')'; }, st = document.createElement('style');
         st.textContent =
-            '.nyL{position:absolute;left:0;top:' + u(-16) + ';width:100%;height:' + u(80) + ';pointer-events:none;z-index:4}.nyL svg{width:100%;height:100%;overflow:visible}' +
+            '.nyL{position:absolute;left:0;top:' + u(263) + ';width:100%;height:' + u(80) + ';pointer-events:none;z-index:4}.nyL svg{width:100%;height:100%;overflow:visible}' +
             '.nyL g{animation:nyS 3.2s ease-in-out infinite}@keyframes nyS{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}' +
             '.nyB{position:absolute;right:' + u(6) + ';top:0;height:' + u(34) + ';display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;z-index:5;pointer-events:none}' +
             ".nyB b{font-family:'GMarketSans',sans-serif;font-size:" + u(25) + ";font-weight:700;background:linear-gradient(100deg,#ffe9a6 20%,#f5b82e 45%,#fff6d6 55%,#f0a91f 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nyH 4s linear infinite}@keyframes nyH{from{background-position:210% 0}to{background-position:-10% 0}}" +
@@ -24,7 +24,7 @@
         var bus = document.getElementById('yb4Bus'), drive = document.getElementById('yb4Drive');
         if (!bus || !drive || bus.querySelector('.nyL')) return;
         var W = 362, pts = [], s = '', g = '', i;
-        for (i = 0; i <= 120; i++) {   // 줄: 카드 윗선을 따라 세 번 처짐
+        for (i = 0; i <= 120; i++) {   // 줄: 카드 바로 밑에 세 번 처짐 (노선 번호를 가려 아래로 옮김, 재필씨 2026-12-31)
             var x = 14 + (W - 28) * i / 120, y = 50 + 9 * Math.sin(Math.PI * ((i / 40) % 1));
             pts.push([x, y]); s += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
         }
