@@ -13,6 +13,10 @@
   function markSeen(id) { try { const a = seenList(); if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem(SEEN_KEY, JSON.stringify(a.slice(-200))); } } catch (e) { } }
   function nid(it) { return it.date + '|' + it.title; }
   function isNew(it) { return seenList().indexOf(nid(it)) < 0; }
+  // 탭·[공고문] 버튼의 NEW는 목록을 한 번 열어 보면 꺼지고, 그 뒤에 새 공고가 올라오면 다시 켜진다 (목록 안의 NEW는 공고마다 열어 봐야 꺼짐)
+  const LISTED_KEY = 'yb_notice_listed_v1';
+  function listedIds() { try { return JSON.parse(localStorage.getItem(LISTED_KEY) || '[]'); } catch (e) { return []; } }
+  function markListed(items) { try { localStorage.setItem(LISTED_KEY, JSON.stringify(items.map(nid))); } catch (e) { } }
   const BADGE = '<span style="background:#ef4444; color:#fff; font-size:11px; font-weight:900; padding:2px 7px; border-radius:999px; letter-spacing:.5px;">NEW</span>';
   function normalize(d) {
     return (d && d.items || []).map(it => Object.assign({}, it, { images: it.images || (it.image ? [it.image] : []) }))
@@ -20,7 +24,8 @@
   }
   // 근무정보 탭과 [공고문] 버튼에 새 공고 표시
   function paintBadges(items) {
-    const n = items.filter(isNew).length;
+    const listed = listedIds();
+    const n = items.filter(it => isNew(it) && listed.indexOf(nid(it)) < 0).length;
     const btn = document.querySelector('#btnStatsNotice span');
     const tab = document.querySelector('#tabStats span');
     [[btn, 'ybNoticeBtnNew'], [tab, 'ybNoticeTabNew']].forEach(function (x) {
@@ -149,6 +154,7 @@
       .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
       .then(d => {
         const items = normalize(d);
+        markListed(items);
         paintBadges(items);
         if (!items.length) {
           box.innerHTML = '<p style="font-size:13px; color:#94a3b8; text-align:center; margin:12px 0;">등록된 공고문이 없습니다.</p>';
