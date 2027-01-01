@@ -58,11 +58,22 @@
         try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) { }
     }
 
+    // 위(원)와 아래(하차 →·정류장 이름)를 늘 같이 빨갛게/원래대로 (2027-01-01 사용자 지시)
+    //   빨강 = 기사가 누름(bell) 또는 손님이 예약한 정류장이 바로 다음(guestNext, script_guest_bell.js 가 알려 줌)
+    //   정류장 50m쯤 앞에서 그 정류장이 '다음'에서 '현재' 칸으로 옮겨 가므로, 그때는 '현재' 칸을 빨갛게 한다(엉뚱한 다음 정류장을 가리키지 않게)
+    var guestNext = false;
+    function paint() {
+        var lp = window.lastPassedStopIndex, tgt = said !== null ? said : regFloor;
+        var cur = bell && tgt !== null && typeof lp === 'number' && lp >= tgt;
+        var g = $('yb3Gauge'), s = document.querySelector('#yb3 .yb3-stops');
+        if (g) { g.classList.toggle('yb3-bell', bell || guestNext); g.setAttribute('aria-pressed', String(bell)); }
+        if (s) { s.classList.toggle('yb3-guest', guestNext || (bell && !cur)); s.classList.toggle('yb3-guest-cur', cur); }
+    }
+
     function setBell(on, silent) {
         bell = !!on; prevD = {}; said = null; said50 = false; minD = Infinity; lastAt = 0; regFloor = null;
         if (!bell) { clearTimeout(speakTimer); if (!silent) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } } }
-        var g = $('yb3Gauge');
-        if (g) { g.classList.toggle('yb3-bell', bell); g.setAttribute('aria-pressed', String(bell)); }
+        paint();
         if (bell) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { } }
     }
 
@@ -127,7 +138,7 @@
         g.setAttribute('role', 'button'); g.setAttribute('aria-pressed', 'false');
         g.setAttribute('aria-label', '하차벨 등록');
         g.addEventListener('click', function () { var on = !bell; setBell(on); speakOnce(on ? '하차 등록' : '하차 등록 취소'); });
-        setInterval(tick, 1000);
+        setInterval(function () { try { tick(); } finally { paint(); } }, 1000);
     }
     // 손님 하차벨(script_guest_bell.js)은 화면을 만지지 않아도 벨을 켠다. 아이폰은 앱을 연 뒤 한 번도 터치로 음성을 낸 적이 없으면
     // 음성을 막으므로, 첫 터치 때 소리 없는 음성을 한 번 내어 미리 풀어 둔다 (2026-12-24)
@@ -142,6 +153,6 @@
         } catch (e) { }
     }
     ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, primeVoice, true); });
-    window.YbStopBell = { set: setBell, isOn: function () { return bell; } };
+    window.YbStopBell = { set: setBell, isOn: function () { return bell; }, guest: function (on) { if (guestNext !== !!on) { guestNext = !!on; paint(); } } };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

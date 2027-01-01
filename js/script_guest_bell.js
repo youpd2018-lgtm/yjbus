@@ -41,10 +41,10 @@
     if (armed !== null && pend.indexOf(armed) < 0) { if (bell.isOn()) press(); armed = null; }   // 손님이 모두 취소함
     if (armed === null && pend.indexOf(idx + 1) >= 0 && !bell.isOn() && !tooNear(idx + 1)) { armed = idx + 1; press(); }
   }
-  // 다음 정류장에 내릴 손님이 있으면 신호등 아래 '하차 →' 와 다음 정류장 이름을 빨갛게(css/live2.css .yb3-guest)
+  // 다음 정류장에 내릴 손님이 있으면 원과 '하차 →'·다음 정류장 이름을 같이 빨갛게(칠하는 일은 script_stop_bell.js paint)
   function showNext(pend) {
-    var idx = index(), el = document.querySelector('#yb3 .yb3-stops');
-    if (el) el.classList.toggle('yb3-guest', idx !== null && pend.indexOf(idx + 1) >= 0);
+    var idx = index();
+    if (window.YbStopBell) window.YbStopBell.guest(idx !== null && pend.indexOf(idx + 1) >= 0);
   }
   // ---------- 메인 화면(라이브 모드 꺼짐) ----------
   // 지금 회차 번호(1부터). 쉬는 날이거나 근무가 끝났으면 0. 앱의 회차 번호는 도착 시각이 되자마자 다음으로 넘어가므로 쓰지 않고 시간표로 직접 고른다
