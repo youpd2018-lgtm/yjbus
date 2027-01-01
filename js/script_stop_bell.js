@@ -67,6 +67,7 @@
         var cur = bell && tgt !== null && typeof lp === 'number' && lp >= tgt;
         var g = $('yb3Gauge'), s = document.querySelector('#yb3 .yb3-stops');
         if (g) { g.classList.toggle('yb3-bell', bell || guestNext); g.setAttribute('aria-pressed', String(bell)); }
+        var b = $('yb3Stop'); if (b) { b.classList.toggle('lit', bell || guestNext); b.setAttribute('aria-pressed', String(bell)); }   // 가운데 STOP 버튼 불(2027-01-01)
         if (s) { s.classList.toggle('yb3-guest', guestNext || (bell && !cur)); s.classList.toggle('yb3-guest-cur', cur); }
     }
 
@@ -135,6 +136,7 @@
     function init() {
         var g = $('yb3Gauge');
         if (!g) return;
+        var sb = $('yb3Stop'); if (sb) sb.addEventListener('click', function () { g.click(); });   // STOP 버튼 = 원을 누른 것과 같음
         g.setAttribute('role', 'button'); g.setAttribute('aria-pressed', 'false');
         g.setAttribute('aria-label', '하차벨 등록');
         g.addEventListener('click', function () { var on = !bell; setBell(on); speakOnce(on ? '하차 등록' : '하차 등록 취소'); });

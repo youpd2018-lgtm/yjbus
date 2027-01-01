@@ -310,14 +310,17 @@ html.lv2 .yb3-gap-val { color: #94a3b8; }
 /* 짧은 폰(js/script_fit.js가 라이브 모드를 줄였을 때): 마이크가 앞차 시간을 가리지 않게 맨 아래로. 기사가 옮겨 둔 자리는 그대로 */
 html.yb-live-fit #floatingVoiceWidget:not([style*="left"]) { bottom: 4px !important; right: 4px !important; zoom: 0.72; }
 
-/* 하차 등록(2026-12-28, 2027-01-01 사용자 지시): 신호등 아래 '하차 →'와 내릴 정류장 이름을 빨간 박스 + 흰 글씨로(첫차·막차 시간의 빨간 글씨와 겹치지 않게). 시간은 흰색 그대로 */
-.yb3-off { visibility: hidden; display: flex; align-items: center; gap: 2px; margin: auto 0; padding: 5px 6px; border-radius: 10px; background: #ef4444; font-size: 19px; font-weight: 900; line-height: 1.2; color: #fff; white-space: nowrap; }
-.yb3-off b { font-size: 20px; line-height: 1; }
-.yb3-stops.yb3-guest .yb3-off, .yb3-stops.yb3-guest-cur .yb3-off { visibility: visible; }
+/* 가운데 STOP 버튼(2027-01-01 사용자 지시): 교통 신호등 대신. 평소 꺼져 있고 하차가 등록되면 불이 켜진다(js/script_stop_bell.js) */
+.yb3-stopbtn { display: grid; place-items: center; width: 76px; height: 76px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.yb3-stopbtn svg { grid-area: 1/1; width: 76px; height: 76px; transition: opacity 0.15s; }
+.yb3-stopbtn .bell:not(.on) { filter: brightness(0.62) saturate(0.8) drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
+.yb3-stopbtn .on { opacity: 0; filter: drop-shadow(0 0 10px #ff3c32); }
+.yb3-stopbtn.lit .on { opacity: 1; }
+.yb3-stopbtn:active { transform: scale(0.94); }
+@media (max-width: 374px) { .yb3-stopbtn, .yb3-stopbtn svg { width: 64px; height: 64px; } }
+@media (orientation: landscape) { html.lv2 .yb3-stopbtn, html.lv2 .yb3-stopbtn svg { width: 66px; height: 66px; } }
+/* 내릴 정류장 이름을 빨간 박스 + 흰 글씨로. 다음(yb3-guest)과 현재(yb3-guest-cur)가 둘 다 예약이면 양쪽 다 켜진다. 화살표는 2027-01-01 뺌 */
 .yb3-stops.yb3-guest .yb3-stop.r .yb3-sn, .yb3-stops.yb3-guest-cur .yb3-stop:not(.r) .yb3-sn { box-sizing: border-box; padding: 1px 7px; border-radius: 8px; background: #ef4444; color: #fff; font-weight: 900; text-shadow: none; }
-/* 내릴 정류장이 '현재' 칸으로 옮겨 온 뒤(50m 앞~정차): 화살표도 왼쪽으로 */
-.yb3-stops.yb3-guest-cur:not(.yb3-guest) .yb3-off { flex-direction: row-reverse; }
-.yb3-stops.yb3-guest-cur:not(.yb3-guest) .yb3-off b { transform: scaleX(-1); }
 
 /* 노선지도를 보는 동안 구차장 버튼 감춤(2026-12-29 사용자 지시, 지도 오른쪽 하차벨 버튼으로 대신) */
 html.rm-open #floatingVoiceWidget { display: none !important; }
