@@ -90,6 +90,7 @@
             playTag(name);
         } catch (e) { }
     }
+    window.sfxLoad = function (name, url) { SOUNDS[name] = url; loadBuffer(name); };   // 노선지도 회전 안내 음성처럼 필요할 때만 받는 소리
     window.sfxPlay = play;   // 점검용: sfxPlay('depart') / sfxPlay('arrive')
 
     // ---------- 회차 시각에 맞춰 재생 ----------

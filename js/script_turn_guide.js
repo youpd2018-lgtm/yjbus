@@ -2,7 +2,7 @@
 // ↰ [회전 안내] script_turn_guide.js  (2027-01-01 사용자 지시)
 // - 라이브 모드의 원에서 노란 화살표가 뻗어 나와 200m 앞부터 좌회전·우회전·유턴과 남은 거리를 보여 준다. 한글·음성 없음.
 // - 원이 빨갛게 되어 있으면(하차 등록) 화살표의 시작 부분도 빨강에서 노랑으로 이어진다.
-// - 자료: data/turns/<노선>.json (회전마다 종류 t 와 그 앞 260m 길 p). 길 위 30m 안에 있고 같은 쪽으로 가고 있을 때만 나온다.
+// - 자료: data/turns/<노선>.json (D:\\YJBusApp\\tools\\build_turns.py 로 만듦. 회전마다 종류 t, 그 앞 560m 길 p, 돌고 난 길 o, 다음 회전까지 거리 g). 길 위 30m 안에 있고 같은 쪽으로 가고 있을 때만 나온다.
 // - 지금은 재필씨 폰에서만 보인다(TRIAL). 노선지도에도 회전 안내를 넣고 '테스트 중' 공고를 올릴 때 TRIAL 을 null 로 바꿔 모두에게 연다(2027-01-01 사용자 지시).
 // ================================================================
 (function () {
@@ -24,23 +24,23 @@
   function prep(t) {      // 미터 좌표로 바꾸고 끝(회전 지점)까지 남은 길이를 미리 재 둔다
     var e = t.p[t.p.length - 1], kx = 111320 * Math.cos(e[0] * Math.PI / 180), q = t.p.map(function (c) { return [(c[1] - e[1]) * kx, (c[0] - e[0]) * 111000]; }), left = [0];
     for (var i = q.length - 2; i >= 0; i--) left.unshift(left[0] + Math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]));
-    return { t: t.t, lat: e[0], lon: e[1], kx: kx, q: q, left: left };
+    return { t: t.t, lat: e[0], lon: e[1], kx: kx, q: q, left: left, p: t.p, o: t.o, g: t.g };
   }
   function diff(a, b) { return Math.abs(((a - b + 540) % 360) - 180); }
   // 지금 자리(lat, lon)와 진행 방향 hd(북쪽 0도)로 가장 가까운 앞 회전을 찾는다
-  function find(turns, lat, lon, hd) {
-    var best = null;
+  function find(turns, lat, lon, hd, max) {
+    var best = null; max = max || SHOW_M;
     if (hd === null || hd === undefined || isNaN(hd)) return null;
     for (var n = 0; n < turns.length; n++) {
       var t = turns[n], x = (lon - t.lon) * t.kx, y = (lat - t.lat) * 111000, side = SIDE_M, m = null;
-      if (Math.abs(x) > 300 || Math.abs(y) > 300) continue;
+      if (Math.abs(x) > max + 60 || Math.abs(y) > max + 60) continue;
       for (var i = 0; i < t.q.length - 1; i++) {
         var a = t.q[i], b = t.q[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
         if (!L || diff(Math.atan2(dx, dy) * 180 / Math.PI, hd) > TURN_DEG) continue;
         var f = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)), d = Math.hypot(x - a[0] - dx * f, y - a[1] - dy * f);
         if (d < side) { side = d; m = t.left[i] - Math.sqrt(L) * f; }
       }
-      if (m !== null && m > END_M && m <= SHOW_M && (!best || m < best.m)) best = { t: t.t, m: m, n: n };
+      if (m !== null && m > END_M && m <= max && (!best || m < best.m)) best = { t: t.t, m: m, n: n };
     }
     return best;
   }
@@ -69,7 +69,10 @@
     }
     if (b) { var ts = el.querySelector('tspan'), v = String(m); if (ts && ts.textContent !== v) ts.textContent = v; }
   }
+  // 라이브 모드의 화살표는 재필씨 결정으로 꺼 둠(2027-01-01: 길 안내는 노선지도에서만, 지우지 말고 보관). 다시 켜려면 LIVE 를 true 로, css/live2.css 의 .yb3-flow 숨김 줄도 지운다.
+  var LIVE = false;
   function tick() {
+    if (!LIVE) return;
     var modal = $('liveModal'), g = window.lastGpsPosition, b = null, now = Date.now();
     if (!modal || !modal.classList.contains('active') || !allowed() || !g || !g.time || now - new Date(g.time).getTime() > 8000) { last = null; if (key) draw(null); return; }
     var turns = load(window.ybLiveRoute ? window.ybLiveRoute() : '');
@@ -88,5 +91,5 @@
     draw(b, b ? Math.max(10, Math.round(b.m / 10) * 10) : 0, !!(gauge && gauge.classList.contains('yb3-bell')));
   }
   setInterval(function () { try { tick(); } catch (e) { console.warn('[회전 안내]', e); } }, 500);
-  window.YbTurn = { find: find, prep: prep, draw: draw };
+  window.YbTurn = { find: find, prep: prep, draw: draw, load: load, trial: TRIAL };   // 노선지도(js/script_turn_map.js)도 같이 쓴다
 })();

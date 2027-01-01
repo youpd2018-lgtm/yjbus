@@ -248,12 +248,13 @@ html.lv2 .yb3-gap-val { color: #94a3b8; }
 }
 
 /* 시간 경과 효과 멈춤(2027-01-01 사용자 지시): 원은 늘 꽉 찬 원. 되살리려면 이 줄만 지운다 */
-.yb3-ring-fill { stroke-dasharray: 856 1000 !important; }
+.yb3-gauge.yb3-bell .yb3-ring-fill { stroke-dasharray: 856 1000 !important; }   /* 하차 등록 중에만 꽉 찬 원, 평소에는 시간 경과에 따라 줄어듦(2027-01-01 재필씨: 예전으로) */
 
 /* 원을 따라 천천히 흐르는 불빛(2027-01-01 사용자 지시): 7초에 한 바퀴. 회전 화살표가 나오면 쉰다 */
 .yb3-flow { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(230,255,244,0) 78%, rgba(230,255,244,0.62) 99.6%, rgba(230,255,244,0) 100%); -webkit-mask: radial-gradient(closest-side, transparent 85.6%, #000 86.6%, #000 94.8%, transparent 95.8%); mask: radial-gradient(closest-side, transparent 85.6%, #000 86.6%, #000 94.8%, transparent 95.8%); animation: yb3Flow 7s linear infinite; transition: opacity 0.4s; }
 @keyframes yb3Flow { to { transform: rotate(360deg); } }
 .yb-turning .yb3-flow { opacity: 0; animation-play-state: paused; }
+.yb3-flow { display: none; }   /* 흐르는 불빛은 꺼 두고 보관(2027-01-01 재필씨). 켜려면 이 줄을 지운다 */
 /* 회전 안내 화살표(js/script_turn_guide.js) */
 #ybTurn { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
 .yb-turning #ybTurn { opacity: 1; }
