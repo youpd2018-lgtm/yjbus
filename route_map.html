@@ -200,6 +200,22 @@
   .cam.sig { border-color: #f59e0b; } .cam.oth { border-color: #64748b; font-size: 9px; }
   #camAlert { position: absolute; left: 8px; right: 8px; top: calc(68px + var(--sat) + 90px); z-index: 21; }
   body:not(.hasAnc) #camAlert { top: calc(68px + var(--sat) + 8px); }
+  /* 회전 안내 배너(2027-01-01 사용자 지시: 티맵·카카오내비처럼). js/script_turn_map.js */
+  #turn { display: none; position: absolute; left: 8px; right: 8px; top: calc(68px + var(--sat) + 90px); z-index: 21; align-items: center; gap: 14px; height: 92px; padding: 0 16px 0 14px; box-sizing: border-box; border-radius: 16px; background: linear-gradient(180deg, #2f7bff 0%, #1459dd 100%); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.5); font-family: var(--app-font); }
+  body:not(.hasAnc) #turn { top: calc(68px + var(--sat) + 8px); }
+  body.hasTurn #turn { display: flex; }
+  body.hasTurn #camAlert { transform: translateY(100px); }
+  #turn svg { flex: 0 0 auto; width: 70px; height: 70px; }
+  #turn path { fill: none; stroke: #fff; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
+  #turn .d { flex: 1 1 auto; display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+  #turnDist { font-size: 46px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+  #turnDist small { font-size: 26px; }
+  #turnName { font-size: 30px; font-weight: 800; }
+  #turnNext { display: none; flex: 0 0 auto; flex-direction: column; align-items: center; padding: 7px 10px 5px; border-radius: 12px; background: rgba(0,0,0,.25); }
+  #turnNext.on { display: flex; }
+  #turnNext i { font-style: normal; font-size: 14px; font-weight: 800; }
+  #turnNext svg { width: 38px; height: 38px; }
+  @media (max-width: 374px) { #turn { gap: 8px; padding: 0 10px; } #turn > svg { width: 56px; height: 56px; } #turnDist { font-size: 38px; } #turnName { font-size: 25px; } }
   #gap { display: none; align-items: stretch; min-height: 58px; background: rgba(0,0,0,.28); box-shadow: inset 0 3px 8px rgba(0,0,0,.55); border-top: 2px solid rgba(110,231,183,.55); }
   body.hasGap #gap { display: flex; }
   #gap .gs { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 6px; }
@@ -239,6 +255,7 @@
   <div class="tb"><button id="tipClose">닫기</button><button id="tipNever">다음부터 알리지 않기</button></div>
 </div>
 <div id="anc"><div class="c"><span class="n"></span><b class="t"></b></div><div class="c mid"><span class="n"></span><b class="t"></b></div><div class="c"><span class="n"></span><b class="t"></b></div></div>
+<div id="turn" aria-hidden="true"><svg viewBox="0 0 64 64"><path id="turnIcon"/></svg><div class="d"><b id="turnDist"></b><span id="turnName"></span></div><div class="nx" id="turnNext"><i>이어서</i><svg viewBox="0 0 64 64"><path/></svg></div></div>
 <div id="camAlert" class="yb-cam"></div>
 <div id="view"><div id="map"></div></div>
 <button id="mapBell" type="button" aria-label="하차벨 등록" aria-pressed="false"><svg class="bell" viewBox="0 0 130 130" aria-hidden="true"><defs><radialGradient id="mbg1" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#D9604A"/><stop offset=".55" stop-color="#B8321F"/><stop offset="1" stop-color="#86190F"/></radialGradient><linearGradient id="mbr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A5A"/><stop offset=".3" stop-color="#E3141C"/><stop offset="1" stop-color="#A50A12"/></linearGradient></defs>
@@ -264,6 +281,7 @@
 <script src="js/gas-polyfill.js"></script>
 <script src="js/script_std_calc.js"></script>
 <script src="js/script_camera_alert.js"></script>
+<script src="js/script_turn_guide.js"></script>
 <script>
   // 카카오 JavaScript 키 (사이트 주소 제한이 걸려 있어 코드에 있어도 안전)
   const KAKAO_JS_KEY = 'e5b58be31dc1470a91e6f354662a32e6';
@@ -543,7 +561,9 @@
 
   let pendingFix = null;
   let lastOwnFix = 0, lastParentFix = 0, gpsWatchId = null;
+  let fixAt = 0;   // 마지막으로 위치를 받은 때(회전 안내가 오래된 위치로 나오지 않게)
   function onPos(lat, lon, speedKmh, hd, fromParent) {
+    fixAt = Date.now();
     $('spdNum').textContent = speedKmh != null ? Math.round(speedKmh) : '-';
     if (!fromParent) lastOwnFix = Date.now();
     if (!map) { me = { lat, lon, speed: speedKmh }; pendingFix = [lat, lon, speedKmh, hd]; return; }   // 지도가 아직 안 떴으면 위치만 기억(지도 뜬 뒤 다시 처리)
@@ -726,5 +746,6 @@
     document.body.style.setProperty('--ac', a <= 5 ? '#6EE7B7' : (a <= 10 ? '#FCD34D' : '#FDA4AF'));
   }
 </script>
+<script src="js/script_turn_map.js"></script>
 </body>
 </html>

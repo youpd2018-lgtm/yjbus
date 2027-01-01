@@ -3,10 +3,10 @@
 // - 라이브 모드의 원에서 노란 화살표가 뻗어 나와 200m 앞부터 좌회전·우회전·유턴과 남은 거리를 보여 준다. 한글·음성 없음.
 // - 원이 빨갛게 되어 있으면(하차 등록) 화살표의 시작 부분도 빨강에서 노랑으로 이어진다.
 // - 자료: data/turns/<노선>.json (D:\\YJBusApp\\tools\\build_turns.py 로 만듦. 회전마다 종류 t, 그 앞 560m 길 p, 돌고 난 길 o, 다음 회전까지 거리 g). 길 위 30m 안에 있고 같은 쪽으로 가고 있을 때만 나온다.
-// - 지금은 재필씨 폰에서만 보인다(TRIAL). 노선지도에도 회전 안내를 넣고 '테스트 중' 공고를 올릴 때 TRIAL 을 null 로 바꿔 모두에게 연다(2027-01-01 사용자 지시).
+// - 2027-01-01 재필씨: 공고 없이 노선지도에서 모두에게 연다(TRIAL=null). 한 사람에게만 보이게 하려면 TRIAL 에 이름을 적는다. 틀린 곳은 data/turns 에서 고친다.
 // ================================================================
 (function () {
-  var TRIAL = ['유재필'];
+  var TRIAL = null;
   var ROUTES = ['202', '202A', '203', '203A', '204', '205', '206', '221', '281', '282', '2201', '2202', '2251', 'e음13', 'e음15', 'e음16'], SHOW_M = 200, END_M = 8, SIDE_M = 30, TURN_DEG = 50;
   var data = {}, last = null, head = null, key = '', hideAt = 0;
   function $(id) { return document.getElementById(id); }
@@ -24,15 +24,17 @@
   function prep(t) {      // 미터 좌표로 바꾸고 끝(회전 지점)까지 남은 길이를 미리 재 둔다
     var e = t.p[t.p.length - 1], kx = 111320 * Math.cos(e[0] * Math.PI / 180), q = t.p.map(function (c) { return [(c[1] - e[1]) * kx, (c[0] - e[0]) * 111000]; }), left = [0];
     for (var i = q.length - 2; i >= 0; i--) left.unshift(left[0] + Math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]));
-    return { t: t.t, lat: e[0], lon: e[1], kx: kx, q: q, left: left, p: t.p, o: t.o, g: t.g };
+    return { t: t.t, lat: e[0], lon: e[1], kx: kx, q: q, left: left, p: t.p, o: t.o, g: t.g, s: t.s };
   }
   function diff(a, b) { return Math.abs(((a - b + 540) % 360) - 180); }
   // 지금 자리(lat, lon)와 진행 방향 hd(북쪽 0도)로 가장 가까운 앞 회전을 찾는다
-  function find(turns, lat, lon, hd, max) {
+  // seg = 방금 지난 정류장 번호(노선지도). 있으면 그 앞 1개 ~ 뒤 4개 정류장 사이의 회전만 본다
+  function find(turns, lat, lon, hd, max, seg) {
     var best = null; max = max || SHOW_M;
     if (hd === null || hd === undefined || isNaN(hd)) return null;
     for (var n = 0; n < turns.length; n++) {
       var t = turns[n], x = (lon - t.lon) * t.kx, y = (lat - t.lat) * 111000, side = SIDE_M, m = null;
+      if (typeof seg === 'number' && (t.s < seg - 1 || t.s > seg + 4)) continue;
       if (Math.abs(x) > max + 60 || Math.abs(y) > max + 60) continue;
       for (var i = 0; i < t.q.length - 1; i++) {
         var a = t.q[i], b = t.q[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
