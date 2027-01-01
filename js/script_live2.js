@@ -296,6 +296,14 @@
       return m[1] + m[2].toUpperCase();
     } catch (e) { return ''; }
   }
+  window.ybLiveRoute = function () {   // 회전 안내(script_turn_guide.js)용: 지선(2201·e음13 등)까지 알아본다
+    try {
+      var d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var sd = JSON.parse(localStorage.getItem(getDriverKey('sched_' + day)) || 'null'), m = String(sd && sd.route || '').match(/^\s*(e음\d+|\d{4})/);
+      if (m && sd.workType !== '휴무') return m[1];
+    } catch (e) { }
+    return todayRoute();
+  };
   function coverGap(el) {   // 배차간격 박스 위치·크기 그대로 그 위에 덮음 (배차간격 박스가 없으면 제자리)
     var gap = $('yb3Gap');
     if (el.classList.contains('on') && gap && !gap.hidden && gap.offsetWidth > 0) {
